@@ -26,6 +26,7 @@ import { ActionDirectory } from '../action';
 import { InspectionDirectory } from '../inspection';
 import { SafetyEventDirectory } from '../safety-event';
 import { RiskAssessmentDirectory } from '../risk-assessment';
+import { PermitDirectory } from '../permit';
 import { ProjectDirectory } from '../project';
 
 const signedIn = authenticate(validateIdentitySession);
@@ -69,6 +70,8 @@ type Target =
   | { kind: 'risk_assessment' }
   /** Sprint 12: My risk assessments, Review due. */
   | { kind: 'my_risk_assessments' }
+  /** Sprint 13: the permit page, if the reader may still see the permit (T-111). */
+  | { kind: 'permit' }
   | {
       kind: 'company';
       permission: 'roles.view' | 'users.view' | 'subscription.view' | 'workforce.view' | null;
@@ -167,6 +170,22 @@ const TARGETS: Record<NotificationType, Target> = {
   'risk_assessment.team_added': { kind: 'risk_assessment' },
   'risk_assessment.review_due': { kind: 'risk_assessment' },
   'risk_assessment.comment_added': { kind: 'risk_assessment' },
+  // Sprint 13 (O-226)
+  'permit.submitted': { kind: 'permit' },
+  'permit.approval_required': { kind: 'permit' },
+  'permit.changes_requested': { kind: 'permit' },
+  'permit.rejected': { kind: 'permit' },
+  'permit.approved': { kind: 'permit' },
+  'permit.activated': { kind: 'permit' },
+  'permit.suspended': { kind: 'permit' },
+  'permit.resumed': { kind: 'permit' },
+  'permit.extended': { kind: 'permit' },
+  'permit.closure_requested': { kind: 'permit' },
+  'permit.closed': { kind: 'permit' },
+  'permit.expiring': { kind: 'permit' },
+  'permit.expired': { kind: 'permit' },
+  'permit.risk_assessment_changed': { kind: 'permit' },
+  'permit.comment_added': { kind: 'permit' },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {
@@ -192,6 +211,17 @@ async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<Not
       );
       return projectId
         ? { route: `/projects/${projectId}/risk-assessments/${row.entityId}`, access: true }
+        : { route: null, access: false };
+    }
+    case 'permit': {
+      if (!row.entityId) return { route: null, access: false };
+      const projectId = await new PermitDirectory(createDatabase(c.env.DB), resolver).viewableProject(
+        c.get('principal'),
+        company.id,
+        row.entityId,
+      );
+      return projectId
+        ? { route: `/projects/${projectId}/permits/${row.entityId}`, access: true }
         : { route: null, access: false };
     }
     case 'my_safety_events':

@@ -25,6 +25,8 @@ export * from './risk-assessments/risk-assessment-contracts';
 export * from './safety-events/safety-event-contracts';
 export * from './tenancy/registration-contracts';
 export * from './tenancy/slug';
+export * from './permits/permit-contracts';
+export * from './permits/permit-seeds';
 export * from './users/user-contracts';
 export * from './utils/date';
 export * from './utils/id';

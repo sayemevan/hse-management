@@ -55,3 +55,18 @@ export function nextIsoDate(isoDate: string): string {
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
 }
+
+/** Sprint 13 (T-112): the `YYYY-MM-DDTHH:mm` wall-clock value of an instant in a time zone. */
+export function zonedDateTimeInput(epochMs: number, timeZone: string): string {
+  return new Date(epochMs + zoneOffsetMs(epochMs, timeZone)).toISOString().slice(0, 16);
+}
+
+/** Sprint 13 (T-112): the instant of a wall-clock `YYYY-MM-DDTHH:mm` in a time zone. */
+export function instantFromZoned(value: string, timeZone: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, y, mo, d, h, mi] = match.map(Number) as [number, number, number, number, number, number];
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const first = guess - zoneOffsetMs(guess, timeZone);
+  return guess - zoneOffsetMs(first, timeZone);
+}

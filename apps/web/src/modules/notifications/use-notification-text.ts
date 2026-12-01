@@ -18,7 +18,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
   const t = useTranslations('notifications.types');
   const roles = useTranslations('roles');
   const statuses = useTranslations('projectStatus');
-  const { calendarDate, date } = useDateFormat();
+  const { calendarDate, date, dateTime } = useDateFormat();
   const locale = useLocale();
   const recordLabel = useRecordLabel();
   const positionName = usePositionName();
@@ -186,6 +186,29 @@ export function useNotificationText(): (notification: NotificationDto) => string
             title: p.assessmentTitle ?? '',
             date: calendarDate(p.reviewDueOn ?? null),
           });
+        // Sprint 13 (O-226)
+        case 'permit.submitted':
+        case 'permit.approval_required':
+        case 'permit.changes_requested':
+        case 'permit.rejected':
+        case 'permit.approved':
+        case 'permit.activated':
+        case 'permit.suspended':
+        case 'permit.resumed':
+        case 'permit.extended':
+        case 'permit.closure_requested':
+        case 'permit.closed':
+        case 'permit.expiring':
+        case 'permit.expired':
+        case 'permit.risk_assessment_changed':
+        case 'permit.comment_added':
+          return t(notification.type.replace('permit.', 'permit_') as 'permit_submitted', {
+            ref: ltr(p.permitReference ?? ''),
+            type: localized({ en: p.permitTypeEn ?? null, ar: p.permitTypeAr ?? null }, locale),
+            step: localized({ en: p.stepNameEn ?? null, ar: p.stepNameAr ?? null }, locale),
+            reason: p.reason ?? '',
+            end: p.endsAt ? ltr(dateTime(p.endsAt)) : '',
+          });
         // Sprint 9 (O-131)
         case 'sync.conflict':
           return t(p.again ? 'sync_conflict_again' : 'sync_conflict', { record: p.recordLabel ?? '' });
@@ -197,7 +220,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
           });
       }
     },
-    [t, roles, statuses, calendarDate, date, recordLabel, positionName, locale],
+    [t, roles, statuses, calendarDate, date, dateTime, recordLabel, positionName, locale],
   );
 }
 

@@ -155,6 +155,20 @@
       "when": 1796105681897,
       "tag": "0021_sprint12_seed_permissions_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796151736392,
+      "tag": "0022_sprint13_permits",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796151740715,
+      "tag": "0023_sprint13_seed_permissions_triggers",
+      "breakpoints": true
     }
   ]
 }

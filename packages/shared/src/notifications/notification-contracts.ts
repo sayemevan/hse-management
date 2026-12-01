@@ -72,6 +72,22 @@ export const NOTIFICATION_TYPES = [
   'risk_assessment.team_added',
   'risk_assessment.review_due',
   'risk_assessment.comment_added',
+  // Sprint 13 (O-220, O-226)
+  'permit.submitted',
+  'permit.approval_required',
+  'permit.changes_requested',
+  'permit.rejected',
+  'permit.approved',
+  'permit.activated',
+  'permit.suspended',
+  'permit.resumed',
+  'permit.extended',
+  'permit.closure_requested',
+  'permit.closed',
+  'permit.expiring',
+  'permit.expired',
+  'permit.risk_assessment_changed',
+  'permit.comment_added',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -155,6 +171,16 @@ export interface NotificationParams {
   /** The first 80 characters of the title. */
   assessmentTitle?: string;
   reviewDueOn?: string | null;
+  // Sprint 13
+  /** `RMX-02-PTW-0014`. */
+  permitReference?: string;
+  /** The permit type in both languages; the web app picks the reader's. */
+  permitTypeEn?: string | null;
+  permitTypeAr?: string | null;
+  stepNameEn?: string | null;
+  stepNameAr?: string | null;
+  /** The permit's end, epoch ms (shown in the company time zone). */
+  endsAt?: number | null;
 }
 
 export const notificationListQuerySchema = z.object({

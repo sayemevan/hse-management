@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
 
 export const ACTIVITY_ACTIONS = {
@@ -115,6 +115,33 @@ export const ACTIVITY_ACTIONS = {
   'risk_assessment.review_date_changed': 'risk_assessments',
   'risk_assessment.owner_transferred': 'risk_assessments',
   'risk_assessment.action_raised': 'risk_assessments',
+  // Sprint 13: the project timeline and the permit's History (PLT-36).
+  'permit.created': 'permits',
+  'permit.copied': 'permits',
+  'permit.updated': 'permits',
+  'permit.crew_changed': 'permits',
+  'permit.risk_assessments_changed': 'permits',
+  'permit.request_checks_saved': 'permits',
+  'permit.file_added': 'permits',
+  'permit.file_removed': 'permits',
+  'permit.submitted': 'permits',
+  'permit.withdrawn': 'permits',
+  'permit.review_started': 'permits',
+  'permit.step_approved': 'permits',
+  'permit.changes_requested': 'permits',
+  'permit.rejected': 'permits',
+  'permit.approved': 'permits',
+  'permit.activated': 'permits',
+  'permit.activation_refused': 'permits',
+  'permit.suspended': 'permits',
+  'permit.resumed': 'permits',
+  'permit.extended': 'permits',
+  'permit.closure_requested': 'permits',
+  'permit.closed': 'permits',
+  'permit.expired': 'permits',
+  'permit.cancelled': 'permits',
+  'permit.risk_assessment_attention': 'permits',
+  'permit.action_raised': 'permits',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
@@ -180,6 +207,15 @@ export interface ActivitySnapshot {
   copiedFrom?: string | null;
   /** "RMX-02-RA-0003 Rev 1 · Step 2 · Control 3". */
   control?: string;
+  // Sprint 13
+  permitReference?: string;
+  permitTypeEn?: string | null;
+  permitTypeAr?: string | null;
+  stepNameEn?: string | null;
+  stepNameAr?: string | null;
+  round?: number;
+  endsAt?: number | null;
+  readings?: number;
 }
 
 export const timelineQuerySchema = z.object({

@@ -45,6 +45,7 @@ import {
   riskAssessmentMeRoutes,
   riskAssessmentSettingsRoutes,
 } from '../modules/risk-assessment';
+import { permitMeRoutes, permitSettingsRoutes, projectPermitRoutes } from '../modules/permit';
 import { syncProbeRoutes } from '../modules/sync-probe';
 import { healthRoutes } from './health.routes';
 import { platformJobRoutes } from './platform-jobs.routes';
@@ -64,6 +65,7 @@ export { API_V1_BASE_PATH } from './paths';
  * Sprint 10: inspection categories, templates, a project's inspections, `/me/inspections`.
  * Sprint 11: the risk matrix, safety event settings, a project's safety events, `/me/safety-events`.
  * Sprint 12: risk assessment settings, a project's risk assessments, `/me/risk-assessments`.
+ * Sprint 13: permit settings (templates), a project's permits, `/me/permits`.
  * Sprint 9: the offline profile and pack, the user's sync conflicts, and the sync probe
  * (development and test only, O-116).
  */
@@ -111,6 +113,9 @@ export const v1Routes = new Hono<AppEnv>()
   // Sprint 12
   .use('/risk-assessment-settings', resolveTenant(), requireCompanyContext())
   .use('/risk-assessment-settings/*', resolveTenant(), requireCompanyContext())
+  // Sprint 13
+  .use('/permit-settings', resolveTenant(), requireCompanyContext())
+  .use('/permit-settings/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -139,6 +144,8 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/safety-event-settings', safetyEventSettingsRoutes)
   .route('/projects', projectRiskAssessmentRoutes)
   .route('/risk-assessment-settings', riskAssessmentSettingsRoutes)
+  .route('/projects', projectPermitRoutes)
+  .route('/permit-settings', permitSettingsRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)
@@ -149,6 +156,7 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/me', inspectionMeRoutes)
   .route('/me', safetyEventMeRoutes)
   .route('/me', riskAssessmentMeRoutes)
+  .route('/me', permitMeRoutes)
   .route('/dev/sync-probes', syncProbeRoutes)
   .route('/roles', roleRoutes)
   .route('/platform/payments', platformPaymentRoutes)

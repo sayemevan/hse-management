@@ -2,6 +2,7 @@
 
 import {
   Building2,
+  Flame,
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
@@ -100,6 +101,13 @@ export function HomeScreen() {
           label: t('home.hazardTypes'),
           Icon: ListChecks,
         },
+        // Sprint 13 (US-047)
+        {
+          permission: 'permits.settings.manage',
+          href: '/settings/permits',
+          label: t('home.permitTemplates'),
+          Icon: Flame,
+        },
         {
           permission: 'risk.matrix.manage',
           href: '/settings/risk-matrix',
@@ -126,6 +134,8 @@ export function HomeScreen() {
         { href: '/safety-events', label: t('home.myReports'), Icon: ShieldAlert },
         // Sprint 12 (PLT-35)
         { href: '/risk-assessments', label: t('home.myRiskAssessments'), Icon: ClipboardList },
+        // Sprint 13 (PLT-36)
+        { href: '/permits', label: t('home.myPermits'), Icon: Flame },
         ...(hasPermission(user, 'workforce.view')
           ? [{ href: '/workforce', label: t('home.workforce'), Icon: HardHat }]
           : []),

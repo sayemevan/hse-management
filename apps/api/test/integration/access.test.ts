@@ -88,6 +88,8 @@ describe('PLT-16 permission catalogue', () => {
       'company.view',
       // Sprint 10 (D-60: O-149)
       'inspections.templates.manage',
+      // Sprint 13 (D-69: O-222)
+      'permits.settings.manage',
       'projects.create',
       // Sprint 11 (D-63: O-168)
       'risk.matrix.manage',

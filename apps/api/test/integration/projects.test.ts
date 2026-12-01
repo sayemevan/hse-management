@@ -93,6 +93,12 @@ describe('US-016 create project', () => {
       'projects.inspections.view',
       'projects.members.manage',
       'projects.members.view',
+      // Sprint 13 (D-69: O-222)
+      'projects.permits.approve',
+      'projects.permits.control',
+      'projects.permits.manage',
+      'projects.permits.request',
+      'projects.permits.view',
       // Sprint 12 (D-66: O-196)
       'projects.risk_assessments.approve',
       'projects.risk_assessments.manage',
@@ -194,6 +200,12 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.inspections.manage',
       'projects.inspections.view',
       'projects.members.view',
+      // Sprint 13 (D-69: O-222)
+      'projects.permits.approve',
+      'projects.permits.control',
+      'projects.permits.manage',
+      'projects.permits.request',
+      'projects.permits.view',
       'projects.risk_assessments.manage',
       'projects.risk_assessments.prepare',
       'projects.risk_assessments.view',

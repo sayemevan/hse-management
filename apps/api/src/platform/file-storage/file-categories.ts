@@ -3,6 +3,7 @@ import {
   INSPECTION_FILE_RULES,
   LOGO_RULES,
   PAYMENT_PROOF_RULES,
+  PERMIT_FILE_RULES,
   RISK_ASSESSMENT_FILE_RULES,
   SAFETY_EVENT_FILE_RULES,
   WORKFORCE_FILE_RULES,
@@ -75,6 +76,12 @@ export const FILE_CATEGORIES = {
     contentTypes: RISK_ASSESSMENT_FILE_RULES.contentTypes,
     cacheControl: 'private, no-store',
   },
+  // Sprint 13 (O-225): permit attachments, module-served (T-49).
+  permit_file: {
+    maxBytes: PERMIT_FILE_RULES.maxBytes,
+    contentTypes: PERMIT_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -99,4 +106,5 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'safety_event_evidence',
   'safety_event_sensitive',
   'risk_assessment_file',
+  'permit_file',
 ];

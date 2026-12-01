@@ -52,7 +52,8 @@ export type PermissionModule =
   | 'inspections'
   | 'safety_events'
   | 'risk'
-  | 'risk_assessments';
+  | 'risk_assessments'
+  | 'permits';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -312,6 +313,44 @@ export const PERMISSIONS = [
   },
   {
     code: 'projects.risk_assessments.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 13 (D-69: O-222, O-223). `.approve` alone signs nothing: the template step must also
+  // list the user's role (O-213). Drafts are seen by their people and `.control` / `.manage`.
+  {
+    code: 'permits.settings.manage',
+    module: 'permits',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'projects.permits.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK, CL, CO, AU],
+  },
+  {
+    code: 'projects.permits.request',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM],
+  },
+  {
+    code: 'projects.permits.approve',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SV, CL],
+  },
+  {
+    code: 'projects.permits.control',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SV],
+  },
+  {
+    code: 'projects.permits.manage',
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO],

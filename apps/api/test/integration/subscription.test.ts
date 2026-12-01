@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config/config';
 import { Logger } from '../../src/core/logging/logger';
 import { createDatabase } from '../../src/database/client';
-import { dailyJobs } from '../../src/jobs';
+import { dailyJobs, frequentJobs } from '../../src/jobs';
 import { subscriptionLifecycleJob } from '../../src/modules/billing';
 import { DAY_MS } from '../../src/modules/subscription';
 import type { JobContext } from '../../src/platform/jobs';
@@ -404,6 +404,10 @@ describe('PLT-10 / PLT-15 daily lifecycle job', () => {
       'safety_events.due',
       'risk_assessments.review_due',
     ]);
+    // Sprint 13 (T-107): the 15-minute jobs.
+    const frequent = await frequentJobs.runAll(jobContext());
+    expect(frequent.map((row) => row.jobName)).toEqual(['permits.expiry']);
+    expect(frequent.every((row) => row.outcome === 'succeeded')).toBe(true);
     expect(rows.every((row) => row.outcome === 'succeeded')).toBe(true);
     const runs = await owner.call<JobRunDto[]>('GET', '/platform/jobs');
     expect(runs.body.data.find((run) => run.name === 'subscriptions.lifecycle')?.outcome).toBe(

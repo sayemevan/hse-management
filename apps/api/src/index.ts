@@ -3,7 +3,7 @@ import { type AppConfig, loadConfig } from './config/config';
 import type { Bindings } from './core/context/app-context';
 import { Logger } from './core/logging/logger';
 import { createDatabase } from './database/client';
-import { dailyJobs } from './jobs';
+import { dailyJobs, frequentJobs } from './jobs';
 import {
   collectStuckEmails,
   type EmailSender,
@@ -15,7 +15,7 @@ import { jobMessageSchema, publishJobs } from './platform/jobs';
 
 const app = createApp();
 
-/** Daily at 03:00 UTC (wrangler.jsonc). Every other cron is the 15-minute email recovery. */
+/** Daily at 03:00 UTC (wrangler.jsonc). Every other cron is the 15-minute run: email recovery, then the frequent jobs (permit expiry, T-107). */
 const DAILY_CRON = '0 3 * * *';
 
 function emailSenderFor(config: AppConfig, logger: Logger): EmailSender {
@@ -69,6 +69,14 @@ export default {
 
     if (controller.cron !== DAILY_CRON) {
       await publishJobs(env.JOBS, await collectStuckEmails(db), logger);
+      await frequentJobs.runAll({
+        db,
+        env,
+        config,
+        logger,
+        clock: Date.now,
+        runId: `cron-${String(controller.scheduledTime)}`,
+      });
       return;
     }
 

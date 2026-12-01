@@ -10,7 +10,7 @@ steps → hazards → controls, rated on the company risk matrix (the `risk` mod
 | `risk-assessment-workflow.ts`  | Review start, transitions, revise, review date, owner transfer, actions from controls.                                                                                             |
 | `hazard-type.service.ts`       | The company list of hazard types (seeded on first use).                                                                                                                            |
 | `risk-assessment-directory.ts` | `RiskAssessmentDirectory` for other modules (permits, Sprint 13) and notification links.                                                                                           |
-| `risk-assessment-usage.ts`     | `registerRiskAssessmentUsage`: hooks called when a revision is superseded or retired.                                                                                              |
+| `risk-assessment-usage.ts`     | `registerRiskAssessmentUsage`: hooks called when a revision is superseded or retired. Sprint 13: the permit module registers one (T-110).                                       |
 | `review-due.job.ts`            | Daily `risk_assessments.review_due` (30 days before and on the review date).                                                                                                       |
 
 ## Rules worth knowing
