@@ -3,6 +3,7 @@ import {
   INSPECTION_FILE_RULES,
   LOGO_RULES,
   PAYMENT_PROOF_RULES,
+  RISK_ASSESSMENT_FILE_RULES,
   SAFETY_EVENT_FILE_RULES,
   WORKFORCE_FILE_RULES,
   WORKFORCE_PHOTO_RULES,
@@ -68,6 +69,12 @@ export const FILE_CATEGORIES = {
     contentTypes: SAFETY_EVENT_FILE_RULES.sensitiveContentTypes,
     cacheControl: 'private, no-store',
   },
+  // Sprint 12 (O-198): risk assessment attachments, module-served (T-49).
+  risk_assessment_file: {
+    maxBytes: RISK_ASSESSMENT_FILE_RULES.maxBytes,
+    contentTypes: RISK_ASSESSMENT_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -91,4 +98,5 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'inspection_evidence',
   'safety_event_evidence',
   'safety_event_sensitive',
+  'risk_assessment_file',
 ];

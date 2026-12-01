@@ -95,6 +95,12 @@ export function HomeScreen() {
           Icon: ShieldAlert,
         },
         {
+          permission: 'risk_assessments.settings.manage',
+          href: '/settings/risk-assessments',
+          label: t('home.hazardTypes'),
+          Icon: ListChecks,
+        },
+        {
           permission: 'risk.matrix.manage',
           href: '/settings/risk-matrix',
           label: t('home.riskMatrix'),
@@ -118,6 +124,8 @@ export function HomeScreen() {
         // Sprint 11 (PLT-33): report in one tap; works offline too.
         { href: '/safety-events/report', label: t('home.report'), Icon: Megaphone },
         { href: '/safety-events', label: t('home.myReports'), Icon: ShieldAlert },
+        // Sprint 12 (PLT-35)
+        { href: '/risk-assessments', label: t('home.myRiskAssessments'), Icon: ClipboardList },
         ...(hasPermission(user, 'workforce.view')
           ? [{ href: '/workforce', label: t('home.workforce'), Icon: HardHat }]
           : []),

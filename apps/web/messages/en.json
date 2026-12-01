@@ -96,7 +96,9 @@
     "safetySettings": "Safety event types and lists",
     "riskMatrix": "Risk matrix",
     "report": "Report a hazard or incident",
-    "myReports": "My reports"
+    "myReports": "My reports",
+    "hazardTypes": "Hazard types",
+    "myRiskAssessments": "My risk assessments"
   },
   "changePassword": {
     "title": "Change password",
@@ -276,7 +278,19 @@
     "SAFETY_EVENT_WITNESS_LIMIT": "Too many witnesses on this event.",
     "RISK_RATING_REQUIRED": "Rate the risk on the matrix first.",
     "RISK_MATRIX_INVALID": "Every possible score must fall in exactly one band.",
-    "RECOMMENDATION_LOCKED": "This recommendation is already resolved."
+    "RECOMMENDATION_LOCKED": "This recommendation is already resolved.",
+    "RISK_ASSESSMENT_LOCKED": "This risk assessment can no longer be changed. Approved assessments change through a new revision.",
+    "RISK_ASSESSMENT_TRANSITION_NOT_ALLOWED": "This assessment changed meanwhile. Reload it and try again.",
+    "RISK_ASSESSMENT_NOT_EDITOR": "Only the owner, the team or a manager can change this assessment.",
+    "RISK_ASSESSMENT_INCOMPLETE": "The assessment is not complete yet. See what is missing above the worksheet.",
+    "RISK_ASSESSMENT_RESIDUAL_ABOVE_INITIAL": "The residual risk cannot be higher than the initial risk.",
+    "RISK_ASSESSMENT_RESIDUAL_CRITICAL": "An assessment with a Critical residual risk cannot be approved. Add controls or change the method.",
+    "RISK_ASSESSMENT_APPROVAL_NOTE_REQUIRED": "Write a note to approve a High residual risk.",
+    "RISK_ASSESSMENT_SELF_APPROVAL": "The owner, the team and the submitter cannot approve this assessment.",
+    "RISK_ASSESSMENT_REVISION_OPEN": "This assessment already has a revision in progress.",
+    "RISK_ASSESSMENT_LIMIT": "A limit was reached (at most {max}).",
+    "RISK_ASSESSMENT_FILE_LIMIT": "This assessment has the most files allowed ({max}).",
+    "RISK_HAZARD_TYPE_INACTIVE": "This hazard type is no longer in use. Choose another one."
   },
   "legal": {
     "termsTitle": "Terms of Service",
@@ -1068,7 +1082,8 @@
       "workforce": "Workforce",
       "inspections": "Inspections",
       "safety_events": "Safety events",
-      "risk": "Risk"
+      "risk": "Risk",
+      "risk_assessments": "Risk assessments"
     },
     "company": {
       "view": {
@@ -1230,6 +1245,24 @@
             "meaning": "Injured people, medical documents and witness statements."
           }
         }
+      },
+      "risk_assessments": {
+        "view": {
+          "label": "View risk assessments",
+          "meaning": "Read the approved risk assessments of the project."
+        },
+        "prepare": {
+          "label": "Prepare risk assessments",
+          "meaning": "Create, copy, edit and submit assessments, and start revisions."
+        },
+        "approve": {
+          "label": "Approve risk assessments",
+          "meaning": "Approve or return submitted assessments (never their own)."
+        },
+        "manage": {
+          "label": "Manage risk assessments",
+          "meaning": "See and edit every draft, cancel, retire, change review dates and owners."
+        }
       }
     },
     "workforce": {
@@ -1283,6 +1316,14 @@
           "meaning": "Size, likelihood and consequence labels, score bands."
         }
       }
+    },
+    "risk_assessments": {
+      "settings": {
+        "manage": {
+          "label": "Manage risk assessment settings",
+          "meaning": "The company list of hazard types."
+        }
+      }
     }
   },
   "projectTabs": {
@@ -1294,7 +1335,8 @@
     "workforce": "Workforce",
     "actions": "Actions",
     "inspections": "Inspections",
-    "safetyEvents": "Safety events"
+    "safetyEvents": "Safety events",
+    "riskAssessments": "Risk assessments"
   },
   "switcher": {
     "choose": "Projects",
@@ -1378,7 +1420,13 @@
       "safety_event_voided": "Your report {ref} was voided: {reason}",
       "safety_event_investigation_overdue": "The investigation of {ref} is overdue.",
       "safety_event_review_waiting": "{count, plural, one {# safety report is} other {# safety reports are}} waiting for review.",
-      "safety_event_comment_added": "New comment on {ref}."
+      "safety_event_comment_added": "New comment on {ref}.",
+      "risk_assessment_submitted": "{ref} is waiting for your approval: {title}",
+      "risk_assessment_approved": "{ref} was approved: {title}",
+      "risk_assessment_returned": "{ref} was returned to you: {title}",
+      "risk_assessment_team_added": "You are on the team of {ref}: {title}",
+      "risk_assessment_review_due": "{ref} is due for review on {date}.",
+      "risk_assessment_comment_added": "New comment on {ref}."
     }
   },
   "placePicker": {
@@ -1518,7 +1566,8 @@
       "workforce": "Workforce",
       "actions": "Actions",
       "inspections": "Inspections",
-      "safety_events": "Safety events"
+      "safety_events": "Safety events",
+      "risk_assessments": "Risk assessments"
     },
     "empty": "Nothing has happened in this project yet.",
     "loadMore": "Load more",
@@ -1652,7 +1701,26 @@
       "safety_event_file_added": "{actor} added a file to {event}.",
       "safety_event_file_removed": "{actor} removed a file from {event}.",
       "safety_event_person_changed": "{actor} updated the people of {event}.",
-      "safety_event_witness_changed": "{actor} updated the witnesses of {event}."
+      "safety_event_witness_changed": "{actor} updated the witnesses of {event}.",
+      "risk_assessment_created": "{actor} created {assessment}.",
+      "risk_assessment_updated": "{actor} changed the details of {assessment}.",
+      "risk_assessment_worksheet_saved": "{actor} updated the worksheet of {assessment}.",
+      "risk_assessment_rerated": "{actor} moved {assessment} to the current risk matrix.",
+      "risk_assessment_team_changed": "{actor} changed the team of {assessment}.",
+      "risk_assessment_file_added": "{actor} added a file to {assessment}.",
+      "risk_assessment_file_removed": "{actor} removed a file from {assessment}.",
+      "risk_assessment_submitted": "{actor} submitted {assessment} for approval.",
+      "risk_assessment_withdrawn": "{actor} withdrew {assessment}.",
+      "risk_assessment_review_started": "{actor} started reviewing {assessment}.",
+      "risk_assessment_returned": "{actor} returned {assessment}: {reason}",
+      "risk_assessment_approved": "{actor} approved {assessment}.",
+      "risk_assessment_superseded": "{assessment} was superseded by revision {revision}.",
+      "risk_assessment_revised": "{actor} started {assessment} from revision {revision}.",
+      "risk_assessment_cancelled": "{actor} cancelled {assessment}: {reason}",
+      "risk_assessment_retired": "{actor} retired {assessment}: {reason}",
+      "risk_assessment_review_date_changed": "{actor} changed the review date of {assessment}.",
+      "risk_assessment_owner_transferred": "{actor} transferred {assessment} to a new owner.",
+      "risk_assessment_action_raised": "{actor} raised action {ref} from {control}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -3194,6 +3262,328 @@
       "versions": "Versions",
       "versionLine": "Version {version} · {size} · {date} · {name}",
       "system": "Default"
+    }
+  },
+  "riskAssessments": {
+    "status": {
+      "draft": "Draft",
+      "submitted": "Awaiting approval",
+      "underReview": "Under review",
+      "approved": "Approved",
+      "superseded": "Superseded",
+      "cancelled": "Cancelled",
+      "retired": "Retired"
+    },
+    "band": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "kind": {
+      "jsa": "Job Safety Analysis (JSA)",
+      "jha": "Job Hazard Analysis (JHA)",
+      "general": "General risk assessment"
+    },
+    "kindHint": {
+      "jsa": "A task broken into job steps, with the hazards and controls of each step.",
+      "jha": "The same step-by-step analysis, named as your clients or procedures require.",
+      "general": "An activity or area assessed activity by activity."
+    },
+    "persons": {
+      "workers": "Workers",
+      "subcontractors": "Subcontractors",
+      "visitors": "Visitors",
+      "public": "Public",
+      "others": "Others"
+    },
+    "levels": {
+      "elimination": "Elimination",
+      "substitution": "Substitution",
+      "engineering": "Engineering",
+      "administrative": "Administrative",
+      "ppe": "PPE"
+    },
+    "levelHint": {
+      "elimination": "Remove the hazard completely.",
+      "substitution": "Replace it with something less dangerous.",
+      "engineering": "Isolate people from the hazard (guards, barriers, ventilation).",
+      "administrative": "Change the way people work (procedures, permits, training, signs).",
+      "ppe": "Protect the worker with personal protective equipment."
+    },
+    "controlStatus": {
+      "existing": "Existing",
+      "additional": "Additional — to do"
+    },
+    "revisionInProgress": "Rev {revision} in progress",
+    "reviewOverdue": "Review overdue · {days, plural, one {# day} other {# days}}",
+    "risk": "Risk",
+    "arrow": "→",
+    "residual": "residual",
+    "ownerName": "Owner: {name}",
+    "reviewBy": "Review by {date}",
+    "register": {
+      "title": "Risk assessments",
+      "new": "New assessment",
+      "filters": {
+        "draft": "Draft",
+        "awaiting_approval": "Awaiting approval",
+        "approved": "Approved",
+        "review_overdue": "Review overdue",
+        "high_residual": "High residual"
+      },
+      "search": "Search by number or title",
+      "kind": "Kind",
+      "anyKind": "Any kind",
+      "band": "Highest residual risk",
+      "anyBand": "Any residual risk",
+      "showAll": "Show cancelled, retired and superseded",
+      "empty": "No risk assessments match."
+    },
+    "new": {
+      "title": "New risk assessment",
+      "create": "Create",
+      "copy": "Copy",
+      "mode": "How to start",
+      "modes": {
+        "new": "Start from scratch",
+        "copy": "Copy from approved"
+      },
+      "kind": "Kind",
+      "titleLabel": "Title",
+      "scope": "Scope of work",
+      "workStart": "Planned start",
+      "workEnd": "Planned end",
+      "titleRequired": "Write a title of at least 5 characters.",
+      "scopeRequired": "Describe the scope of work in at least 10 characters.",
+      "pickSource": "Choose the assessment to copy.",
+      "searchSources": "Search approved assessments",
+      "noSources": "No approved assessments to copy.",
+      "sourceMeta": "{kind} · {project}",
+      "copyTitle": "Title (optional)",
+      "copyNote": "Steps, hazards and controls are copied. The team, files and dates are not."
+    },
+    "mine": {
+      "title": "My risk assessments",
+      "tabs": {
+        "mine": "Mine",
+        "to_approve": "To approve",
+        "review_due": "Review due"
+      },
+      "empty": {
+        "mine": "You have no assessments in progress.",
+        "to_approve": "Nothing is waiting for your approval.",
+        "review_due": "No assessments are due for review."
+      }
+    },
+    "worksheet": {
+      "titleSteps": "Job steps",
+      "titleActivities": "Activities",
+      "state": {
+        "saved": "Saved",
+        "saving": "Saving…",
+        "pending": "Changes not saved yet",
+        "invalid": "Not saved — complete the highlighted fields",
+        "failed": "Not saved",
+        "conflict": "Someone else changed this assessment"
+      },
+      "reload": "Reload",
+      "retry": "Retry",
+      "empty": "No steps yet.",
+      "stepNo": "Step {no}",
+      "activityNo": "Activity {no}",
+      "stepTitle": "What is done in this step",
+      "stepDescription": "Details (optional)",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "duplicateStep": "Duplicate step",
+      "removeStep": "Remove step",
+      "addHazard": "Add hazard",
+      "addStep": "Add job step",
+      "addActivity": "Add activity",
+      "notRated": "Not rated",
+      "outsideMatrix": "Outside the matrix — rate again",
+      "product": "{l} × {c}",
+      "changeRating": "Change",
+      "rate": "Rate",
+      "likelihood": "Likelihood",
+      "consequence": "Consequence",
+      "choose": "Choose",
+      "level": "{value} {label}",
+      "clearRating": "Clear rating",
+      "hazardNo": "Hazard {no}",
+      "hazardType": "Hazard type",
+      "chooseHazardType": "Choose a hazard type",
+      "hazardDescription": "What could go wrong, and the harm",
+      "duplicateHazard": "Duplicate hazard",
+      "removeHazard": "Remove hazard",
+      "personsAtRisk": "Persons at risk",
+      "initialRisk": "Initial risk",
+      "residualRisk": "Residual risk",
+      "controls": "Control measures",
+      "noControls": "No control measures yet.",
+      "addControl": "Add control",
+      "hints": {
+        "lowerOrder": "Consider elimination, substitution or engineering controls.",
+        "residualCritical": "An assessment with a Critical residual risk cannot be approved. Add controls or change the method.",
+        "residualAbove": "The residual risk cannot be higher than the initial risk.",
+        "unchanged": "Residual risk unchanged — are more controls needed?"
+      },
+      "controlNo": "Control {no}",
+      "controlLevel": "Hierarchy level",
+      "controlStatus": "Status",
+      "removeControl": "Remove control",
+      "controlDescription": "Describe the control",
+      "responsible": "Responsible",
+      "responsibleByName": "Not a user — type a name",
+      "responsibleName": "Name",
+      "byWhen": "By when",
+      "beforeWork": "Before work starts",
+      "onDate": "By a date",
+      "dueOn": "Date",
+      "personsList": "At risk: {persons}",
+      "listSeparator": ", ",
+      "responsibleLine": "Responsible: {name} · {when}",
+      "nobody": "not set",
+      "actionVoided": "Voided",
+      "actionStatus": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "verified": "Verified",
+        "closed": "Closed"
+      },
+      "earlierRevision": "(earlier revision)",
+      "raiseAction": "Raise action"
+    },
+    "page": {
+      "title": "Risk assessment",
+      "highestInitial": "Highest initial risk",
+      "highestResidual": "Highest residual risk",
+      "approvedBanner": "Approved on {date} by {name} · Review by {review}.",
+      "selfApproved": "Self-approved: no other approver on the project.",
+      "supersededBanner": "This revision was replaced by a newer approved revision.",
+      "cancelledBanner": "Cancelled: {reason}",
+      "retiredBanner": "Retired: {reason}",
+      "returnedBanner": "Returned by {name}: {reason}",
+      "matrixChanged": "The company risk matrix has changed (version {version}).",
+      "updateRatings": "Update ratings",
+      "submit": "Submit for approval",
+      "review": "Review",
+      "withdraw": "Withdraw",
+      "revise": "Revise",
+      "changeReviewDate": "Change review date",
+      "print": "Print",
+      "cancel": "Cancel assessment",
+      "retire": "Retire",
+      "details": "Details",
+      "place": "Place",
+      "workDates": "Planned work",
+      "dateRange": "{from} to {to}",
+      "references": "References",
+      "owner": "Owner",
+      "matrixVersion": "Risk matrix version",
+      "changeNote": "What changed",
+      "team": "Assessment team",
+      "noTeam": "No team members yet.",
+      "memberUser": "User",
+      "memberWorkforce": "Workforce",
+      "memberName": "Name",
+      "comments": "Comments",
+      "commentsLocked": "Comments are closed on this revision.",
+      "submitTitle": "Submit this revision",
+      "changeNoteLabel": "What changed in this revision",
+      "returnTitle": "Return for changes",
+      "cancelTitle": "Cancel this assessment",
+      "retireTitle": "Retire this assessment",
+      "reason": "Reason",
+      "return": "Return",
+      "attachments": "Attachments",
+      "noFiles": "No files.",
+      "removeFile": "Remove {name}",
+      "uploading": "Uploading…",
+      "addFile": "Add file",
+      "history": "History",
+      "editDetails": "Edit details",
+      "editTeam": "Assessment team",
+      "removeMember": "Remove {name}",
+      "memberRole": "Role in the assessment",
+      "addUser": "Add a project user",
+      "addName": "Or a name",
+      "memberCompany": "Company",
+      "addPerson": "Add person",
+      "teamFull": "The team is full (15).",
+      "tooShort": "Write at least {min} characters.",
+      "reviewDate": "Review date"
+    },
+    "readiness": {
+      "ready": "Ready to submit: every hazard is rated and controlled.",
+      "title": "{count, plural, one {# thing is missing} other {# things are missing}} before submit",
+      "hazardRef": "hazard {no}",
+      "stepRef": "step {no}",
+      "codes": {
+        "no_steps": "Add at least one step.",
+        "step_without_hazards": "Add a hazard to {at}.",
+        "hazard_without_initial": "Rate the initial risk of {at}.",
+        "hazard_without_controls": "Add a control measure to {at}.",
+        "hazard_without_residual": "Rate the residual risk of {at}.",
+        "residual_above_initial": "The residual risk of {at} is higher than its initial risk.",
+        "additional_without_responsible": "Name who is responsible for the additional control of {at}."
+      }
+    },
+    "revisions": {
+      "title": "Revisions",
+      "rev": "Rev {no}",
+      "approvedBy": "Approved {date} by {name}"
+    },
+    "approve": {
+      "title": "Review {reference}",
+      "approve": "Approve",
+      "close": "Close",
+      "selfApproval": "You are on this assessment, but no other approver is on the project: approving records it as self-approved.",
+      "olderMatrix": "Rated on matrix version {version} (current: {current}).",
+      "summary": "Hazards by risk band",
+      "band": "Band",
+      "initial": "Initial",
+      "residual": "Residual",
+      "criticalRefused": "A residual risk is Critical: this assessment cannot be approved. Return it.",
+      "additional": "{count, plural, one {# additional control} other {# additional controls}}",
+      "changeNote": "What changed: {note}",
+      "changes": "Changes from Rev {from} to Rev {to}",
+      "noChanges": "No changes to the worksheet.",
+      "change": {
+        "added": "Added",
+        "changed": "Changed",
+        "removed": "Removed"
+      },
+      "kindLabel": {
+        "step": "Step:",
+        "hazard": "Hazard:",
+        "control": "Control:"
+      },
+      "noteRequired": "Approval note (required for a High residual risk)",
+      "note": "Approval note (optional)"
+    },
+    "raise": {
+      "title": "Raise action from this control",
+      "raise": "Raise action",
+      "actionTitle": "Action title",
+      "owner": "Owner",
+      "dueOn": "Due date"
+    },
+    "settings": {
+      "title": "Hazard types",
+      "add": "Add hazard type",
+      "edit": "Edit hazard type",
+      "intro": "The hazard types people choose when they identify hazards in a risk assessment.",
+      "inactive": "Not in use",
+      "inUse": "Used",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "deactivate": "Stop using",
+      "reactivate": "Use again",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic"
     }
   }
 }

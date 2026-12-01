@@ -10,6 +10,7 @@ import { actionDueJob } from './modules/action';
 import { syncMaintenanceJob } from './modules/sync';
 import { inspectionDueJob } from './modules/inspection';
 import { safetyEventDueJob } from './modules/safety-event';
+import { riskAssessmentReviewDueJob } from './modules/risk-assessment';
 
 /**
  * The daily jobs, in the order they run (PLT-09, T-25). Each one is independent: a failure is
@@ -63,6 +64,8 @@ const DAILY_JOBS: readonly ScheduledJob[] = [
   inspectionDueJob,
   // Sprint 11
   safetyEventDueJob,
+  // Sprint 12
+  riskAssessmentReviewDueJob,
 ];
 
 export const dailyJobs = new JobRunner(DAILY_JOBS);

@@ -21,6 +21,7 @@ export * from './projects/member-contracts';
 export * from './projects/place-contracts';
 export * from './projects/project-contracts';
 export * from './risk/risk-contracts';
+export * from './risk-assessments/risk-assessment-contracts';
 export * from './safety-events/safety-event-contracts';
 export * from './tenancy/registration-contracts';
 export * from './tenancy/slug';

@@ -91,6 +91,8 @@ describe('PLT-16 permission catalogue', () => {
       'projects.create',
       // Sprint 11 (D-63: O-168)
       'risk.matrix.manage',
+      // Sprint 12 (D-66: O-196)
+      'risk_assessments.settings.manage',
       'roles.view',
       'safety_events.settings.manage',
       'users.view',

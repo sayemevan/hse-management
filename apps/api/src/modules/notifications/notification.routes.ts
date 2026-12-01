@@ -25,6 +25,7 @@ import { permissionResolverFor, userNames, validateIdentitySession } from '../id
 import { ActionDirectory } from '../action';
 import { InspectionDirectory } from '../inspection';
 import { SafetyEventDirectory } from '../safety-event';
+import { RiskAssessmentDirectory } from '../risk-assessment';
 import { ProjectDirectory } from '../project';
 
 const signedIn = authenticate(validateIdentitySession);
@@ -64,6 +65,10 @@ type Target =
   | { kind: 'safety_event' }
   /** Sprint 11: My reports, To review. */
   | { kind: 'my_safety_events' }
+  /** Sprint 12: the assessment page, if the reader may still see the revision (T-101). */
+  | { kind: 'risk_assessment' }
+  /** Sprint 12: My risk assessments, Review due. */
+  | { kind: 'my_risk_assessments' }
   | {
       kind: 'company';
       permission: 'roles.view' | 'users.view' | 'subscription.view' | 'workforce.view' | null;
@@ -155,6 +160,13 @@ const TARGETS: Record<NotificationType, Target> = {
   'safety_event.investigation_overdue': { kind: 'safety_event' },
   'safety_event.review_waiting': { kind: 'my_safety_events' },
   'safety_event.comment_added': { kind: 'safety_event' },
+  // Sprint 12 (O-199)
+  'risk_assessment.submitted': { kind: 'risk_assessment' },
+  'risk_assessment.approved': { kind: 'risk_assessment' },
+  'risk_assessment.returned': { kind: 'risk_assessment' },
+  'risk_assessment.team_added': { kind: 'risk_assessment' },
+  'risk_assessment.review_due': { kind: 'risk_assessment' },
+  'risk_assessment.comment_added': { kind: 'risk_assessment' },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {
@@ -169,6 +181,19 @@ async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<Not
       return { route: '/my-actions?due=overdue,due_today', access: true };
     case 'my_inspections':
       return { route: '/inspections?tab=to_review', access: true };
+    case 'my_risk_assessments':
+      return { route: '/risk-assessments?tab=review_due', access: true };
+    case 'risk_assessment': {
+      if (!row.entityId) return { route: null, access: false };
+      const projectId = await new RiskAssessmentDirectory(createDatabase(c.env.DB), resolver).viewableProject(
+        c.get('principal'),
+        company.id,
+        row.entityId,
+      );
+      return projectId
+        ? { route: `/projects/${projectId}/risk-assessments/${row.entityId}`, access: true }
+        : { route: null, access: false };
+    }
     case 'my_safety_events':
       return { route: '/safety-events?tab=to_review', access: true };
     case 'safety_event': {

@@ -65,6 +65,13 @@ export const NOTIFICATION_TYPES = [
   'safety_event.investigation_overdue',
   'safety_event.review_waiting',
   'safety_event.comment_added',
+  // Sprint 12 (O-199)
+  'risk_assessment.submitted',
+  'risk_assessment.approved',
+  'risk_assessment.returned',
+  'risk_assessment.team_added',
+  'risk_assessment.review_due',
+  'risk_assessment.comment_added',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -142,6 +149,12 @@ export interface NotificationParams {
   severity?: string | null;
   /** `safety_event.critical_reported`: shown first, with the word "Urgent". */
   urgent?: boolean;
+  // Sprint 12
+  /** `RMX-02-RA-0003 Rev 1`. */
+  assessmentReference?: string | null;
+  /** The first 80 characters of the title. */
+  assessmentTitle?: string;
+  reviewDueOn?: string | null;
 }
 
 export const notificationListQuerySchema = z.object({

@@ -158,6 +158,8 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
     { href: `${base}/inspections`, label: t('inspections'), show: true, prefix: true },
     // Sprint 11 (PLT-33): everyone on the project sees the tab; reporters see their own reports.
     { href: `${base}/safety-events`, label: t('safetyEvents'), show: true, prefix: true },
+    // Sprint 12 (PLT-35): everyone on the project sees the tab; drafts follow O-205.
+    { href: `${base}/risk-assessments`, label: t('riskAssessments'), show: true, prefix: true },
     {
       href: `${base}/timeline`,
       label: t('timeline'),

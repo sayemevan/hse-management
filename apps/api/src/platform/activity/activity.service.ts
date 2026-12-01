@@ -6,11 +6,14 @@ import {
   type ActivitySnapshot,
   generateId,
 } from '@hse/shared';
-import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
+import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
 import { activityEntry, type ActivityEntryRow } from './activity.schema';
+
+/** Timeline action names are code constants (ACTIVITY_ACTIONS), never user input. */
+const ACTION_NAME = /^[a-z0-9_.]+$/;
 
 /** PLT-18 FR-1. */
 export interface ActivityEvent {
@@ -87,7 +90,8 @@ export class ActivityService {
     const conditions = [
       eq(activityEntry.companyId, companyId),
       eq(activityEntry.projectId, projectId),
-      inArray(activityEntry.action, [...query.actions]),
+      // Action names are code constants: inlined, so the list never hits D1's 100-variable limit.
+      sql`${activityEntry.action} in (${sql.raw(query.actions.filter((name) => ACTION_NAME.test(name)).map((name) => `'${name}'`).join(', ') || "''")})`,
     ];
     if (query.before) {
       const at = new Date(query.before.occurredAt);

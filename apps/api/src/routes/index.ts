@@ -40,6 +40,11 @@ import {
   safetyEventMeRoutes,
   safetyEventSettingsRoutes,
 } from '../modules/safety-event';
+import {
+  projectRiskAssessmentRoutes,
+  riskAssessmentMeRoutes,
+  riskAssessmentSettingsRoutes,
+} from '../modules/risk-assessment';
 import { syncProbeRoutes } from '../modules/sync-probe';
 import { healthRoutes } from './health.routes';
 import { platformJobRoutes } from './platform-jobs.routes';
@@ -58,6 +63,7 @@ export { API_V1_BASE_PATH } from './paths';
  * Sprint 8: a project's actions with comments, and `/me/actions`.
  * Sprint 10: inspection categories, templates, a project's inspections, `/me/inspections`.
  * Sprint 11: the risk matrix, safety event settings, a project's safety events, `/me/safety-events`.
+ * Sprint 12: risk assessment settings, a project's risk assessments, `/me/risk-assessments`.
  * Sprint 9: the offline profile and pack, the user's sync conflicts, and the sync probe
  * (development and test only, O-116).
  */
@@ -102,6 +108,9 @@ export const v1Routes = new Hono<AppEnv>()
   .use('/risk-matrix/*', resolveTenant(), requireCompanyContext())
   .use('/safety-event-settings', resolveTenant(), requireCompanyContext())
   .use('/safety-event-settings/*', resolveTenant(), requireCompanyContext())
+  // Sprint 12
+  .use('/risk-assessment-settings', resolveTenant(), requireCompanyContext())
+  .use('/risk-assessment-settings/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -128,6 +137,8 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/projects', projectSafetyEventRoutes)
   .route('/risk-matrix', riskMatrixRoutes)
   .route('/safety-event-settings', safetyEventSettingsRoutes)
+  .route('/projects', projectRiskAssessmentRoutes)
+  .route('/risk-assessment-settings', riskAssessmentSettingsRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)
@@ -137,6 +148,7 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/me', syncMeRoutes)
   .route('/me', inspectionMeRoutes)
   .route('/me', safetyEventMeRoutes)
+  .route('/me', riskAssessmentMeRoutes)
   .route('/dev/sync-probes', syncProbeRoutes)
   .route('/roles', roleRoutes)
   .route('/platform/payments', platformPaymentRoutes)

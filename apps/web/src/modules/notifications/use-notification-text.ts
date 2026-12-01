@@ -174,6 +174,18 @@ export function useNotificationText(): (notification: NotificationDto) => string
             count: p.count ?? 1,
             days: p.daysOverdue ?? 1,
           });
+        // Sprint 12 (O-199)
+        case 'risk_assessment.submitted':
+        case 'risk_assessment.approved':
+        case 'risk_assessment.returned':
+        case 'risk_assessment.team_added':
+        case 'risk_assessment.review_due':
+        case 'risk_assessment.comment_added':
+          return t(notification.type.replace('risk_assessment.', 'risk_assessment_') as 'risk_assessment_submitted', {
+            ref: ltr(p.assessmentReference ?? ''),
+            title: p.assessmentTitle ?? '',
+            date: calendarDate(p.reviewDueOn ?? null),
+          });
         // Sprint 9 (O-131)
         case 'sync.conflict':
           return t(p.again ? 'sync_conflict_again' : 'sync_conflict', { record: p.recordLabel ?? '' });

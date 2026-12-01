@@ -96,7 +96,9 @@
     "safetySettings": "أنواع أحداث السلامة وقوائمها",
     "riskMatrix": "مصفوفة المخاطر",
     "report": "الإبلاغ عن خطر أو حادث",
-    "myReports": "بلاغاتي"
+    "myReports": "بلاغاتي",
+    "hazardTypes": "أنواع المخاطر",
+    "myRiskAssessments": "تقييمات المخاطر الخاصة بي"
   },
   "changePassword": {
     "title": "تغيير كلمة المرور",
@@ -276,7 +278,19 @@
     "SAFETY_EVENT_WITNESS_LIMIT": "عدد الشهود في هذا الحدث كبير جدًا.",
     "RISK_RATING_REQUIRED": "قيّم الخطر على المصفوفة أولًا.",
     "RISK_MATRIX_INVALID": "يجب أن تقع كل درجة ممكنة في نطاق واحد فقط.",
-    "RECOMMENDATION_LOCKED": "عولجت هذه التوصية بالفعل."
+    "RECOMMENDATION_LOCKED": "عولجت هذه التوصية بالفعل.",
+    "RISK_ASSESSMENT_LOCKED": "لم يعد بالإمكان تعديل تقييم المخاطر هذا. التقييمات المعتمدة تُعدَّل بإصدار مراجعة جديدة.",
+    "RISK_ASSESSMENT_TRANSITION_NOT_ALLOWED": "تغيّر هذا التقييم في الأثناء. أعد تحميله وحاول مرة أخرى.",
+    "RISK_ASSESSMENT_NOT_EDITOR": "لا يمكن تعديل هذا التقييم إلا لمالكه أو فريقه أو المدير.",
+    "RISK_ASSESSMENT_INCOMPLETE": "التقييم غير مكتمل بعد. راجع النواقص فوق ورقة العمل.",
+    "RISK_ASSESSMENT_RESIDUAL_ABOVE_INITIAL": "لا يمكن أن يكون الخطر المتبقي أعلى من الخطر الأولي.",
+    "RISK_ASSESSMENT_RESIDUAL_CRITICAL": "لا يمكن اعتماد تقييم فيه خطر متبقٍّ حرج. أضف ضوابط أو غيّر طريقة العمل.",
+    "RISK_ASSESSMENT_APPROVAL_NOTE_REQUIRED": "اكتب ملاحظة لاعتماد خطر متبقٍّ مرتفع.",
+    "RISK_ASSESSMENT_SELF_APPROVAL": "لا يمكن للمالك أو الفريق أو من قدّم التقييم اعتماده.",
+    "RISK_ASSESSMENT_REVISION_OPEN": "لهذا التقييم مراجعة قيد الإعداد بالفعل.",
+    "RISK_ASSESSMENT_LIMIT": "تم بلوغ الحد الأقصى ({max}).",
+    "RISK_ASSESSMENT_FILE_LIMIT": "بلغ هذا التقييم الحد الأقصى للملفات ({max}).",
+    "RISK_HAZARD_TYPE_INACTIVE": "نوع الخطر هذا لم يعد مستخدمًا. اختر نوعًا آخر."
   },
   "legal": {
     "termsTitle": "شروط الخدمة",
@@ -1068,7 +1082,8 @@
       "workforce": "القوى العاملة",
       "inspections": "التفتيش",
       "safety_events": "أحداث السلامة",
-      "risk": "المخاطر"
+      "risk": "المخاطر",
+      "risk_assessments": "تقييمات المخاطر"
     },
     "company": {
       "view": {
@@ -1230,6 +1245,24 @@
             "meaning": "المصابون والمستندات الطبية وإفادات الشهود."
           }
         }
+      },
+      "risk_assessments": {
+        "view": {
+          "label": "عرض تقييمات المخاطر",
+          "meaning": "قراءة تقييمات المخاطر المعتمدة في المشروع."
+        },
+        "prepare": {
+          "label": "إعداد تقييمات المخاطر",
+          "meaning": "إنشاء التقييمات ونسخها وتعديلها وتقديمها، وبدء المراجعات."
+        },
+        "approve": {
+          "label": "اعتماد تقييمات المخاطر",
+          "meaning": "اعتماد التقييمات المقدَّمة أو إعادتها (وليس تقييماته الخاصة)."
+        },
+        "manage": {
+          "label": "إدارة تقييمات المخاطر",
+          "meaning": "رؤية جميع المسودات وتعديلها، والإلغاء، والإيقاف، وتغيير مواعيد المراجعة والمالكين."
+        }
       }
     },
     "workforce": {
@@ -1283,6 +1316,14 @@
           "meaning": "الحجم وتسميات الاحتمال والعواقب ونطاقات الدرجات."
         }
       }
+    },
+    "risk_assessments": {
+      "settings": {
+        "manage": {
+          "label": "إدارة إعدادات تقييم المخاطر",
+          "meaning": "قائمة أنواع المخاطر في الشركة."
+        }
+      }
     }
   },
   "projectTabs": {
@@ -1294,7 +1335,8 @@
     "workforce": "القوى العاملة",
     "actions": "الإجراءات",
     "inspections": "التفتيش",
-    "safetyEvents": "أحداث السلامة"
+    "safetyEvents": "أحداث السلامة",
+    "riskAssessments": "تقييمات المخاطر"
   },
   "switcher": {
     "choose": "المشاريع",
@@ -1378,7 +1420,13 @@
       "safety_event_voided": "أُلغي بلاغك {ref}: {reason}",
       "safety_event_investigation_overdue": "تأخر التحقيق في {ref}.",
       "safety_event_review_waiting": "{count, plural, one {بلاغ سلامة واحد بانتظار المراجعة} other {# بلاغات سلامة بانتظار المراجعة}}.",
-      "safety_event_comment_added": "تعليق جديد على {ref}."
+      "safety_event_comment_added": "تعليق جديد على {ref}.",
+      "risk_assessment_submitted": "{ref} بانتظار اعتمادك: {title}",
+      "risk_assessment_approved": "تم اعتماد {ref}: {title}",
+      "risk_assessment_returned": "أُعيد إليك {ref}: {title}",
+      "risk_assessment_team_added": "أنت ضمن فريق {ref}: {title}",
+      "risk_assessment_review_due": "موعد مراجعة {ref} هو {date}.",
+      "risk_assessment_comment_added": "تعليق جديد على {ref}."
     }
   },
   "placePicker": {
@@ -1518,7 +1566,8 @@
       "workforce": "القوى العاملة",
       "actions": "الإجراءات",
       "inspections": "التفتيش",
-      "safety_events": "أحداث السلامة"
+      "safety_events": "أحداث السلامة",
+      "risk_assessments": "تقييمات المخاطر"
     },
     "empty": "لم يحدث شيء في هذا المشروع بعد.",
     "loadMore": "عرض المزيد",
@@ -1652,7 +1701,26 @@
       "safety_event_file_added": "أضاف {actor} ملفًا إلى {event}.",
       "safety_event_file_removed": "أزال {actor} ملفًا من {event}.",
       "safety_event_person_changed": "حدّث {actor} الأشخاص في {event}.",
-      "safety_event_witness_changed": "حدّث {actor} الشهود في {event}."
+      "safety_event_witness_changed": "حدّث {actor} الشهود في {event}.",
+      "risk_assessment_created": "أنشأ {actor} {assessment}.",
+      "risk_assessment_updated": "غيّر {actor} تفاصيل {assessment}.",
+      "risk_assessment_worksheet_saved": "حدّث {actor} ورقة عمل {assessment}.",
+      "risk_assessment_rerated": "نقل {actor} {assessment} إلى مصفوفة المخاطر الحالية.",
+      "risk_assessment_team_changed": "غيّر {actor} فريق {assessment}.",
+      "risk_assessment_file_added": "أضاف {actor} ملفًا إلى {assessment}.",
+      "risk_assessment_file_removed": "أزال {actor} ملفًا من {assessment}.",
+      "risk_assessment_submitted": "قدّم {actor} {assessment} للاعتماد.",
+      "risk_assessment_withdrawn": "سحب {actor} {assessment}.",
+      "risk_assessment_review_started": "بدأ {actor} مراجعة {assessment}.",
+      "risk_assessment_returned": "أعاد {actor} {assessment}: {reason}",
+      "risk_assessment_approved": "اعتمد {actor} {assessment}.",
+      "risk_assessment_superseded": "حلّت المراجعة {revision} محل {assessment}.",
+      "risk_assessment_revised": "بدأ {actor} {assessment} من المراجعة {revision}.",
+      "risk_assessment_cancelled": "ألغى {actor} {assessment}: {reason}",
+      "risk_assessment_retired": "أوقف {actor} {assessment}: {reason}",
+      "risk_assessment_review_date_changed": "غيّر {actor} موعد مراجعة {assessment}.",
+      "risk_assessment_owner_transferred": "نقل {actor} {assessment} إلى مالك جديد.",
+      "risk_assessment_action_raised": "أنشأ {actor} الإجراء {ref} من {control}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -3194,6 +3262,328 @@
       "versions": "الإصدارات",
       "versionLine": "الإصدار {version} · {size} · {date} · {name}",
       "system": "افتراضي"
+    }
+  },
+  "riskAssessments": {
+    "status": {
+      "draft": "مسودة",
+      "submitted": "بانتظار الاعتماد",
+      "underReview": "قيد المراجعة",
+      "approved": "معتمد",
+      "superseded": "مستبدَل",
+      "cancelled": "ملغى",
+      "retired": "موقوف"
+    },
+    "band": {
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "مرتفع",
+      "critical": "حرج"
+    },
+    "kind": {
+      "jsa": "تحليل سلامة العمل (JSA)",
+      "jha": "تحليل مخاطر العمل (JHA)",
+      "general": "تقييم مخاطر عام"
+    },
+    "kindHint": {
+      "jsa": "مهمة مقسّمة إلى خطوات عمل، مع مخاطر كل خطوة وضوابطها.",
+      "jha": "التحليل نفسه خطوة بخطوة، بالاسم الذي يطلبه عملاؤك أو إجراءاتك.",
+      "general": "نشاط أو منطقة يُقيَّم نشاطًا نشاطًا."
+    },
+    "persons": {
+      "workers": "العمال",
+      "subcontractors": "المقاولون من الباطن",
+      "visitors": "الزوار",
+      "public": "العامة",
+      "others": "آخرون"
+    },
+    "levels": {
+      "elimination": "الإزالة",
+      "substitution": "الاستبدال",
+      "engineering": "الضوابط الهندسية",
+      "administrative": "الضوابط الإدارية",
+      "ppe": "معدات الوقاية الشخصية"
+    },
+    "levelHint": {
+      "elimination": "إزالة الخطر تمامًا.",
+      "substitution": "استبداله بما هو أقل خطورة.",
+      "engineering": "عزل الأشخاص عن الخطر (حواجز، أغطية، تهوية).",
+      "administrative": "تغيير طريقة العمل (إجراءات، تصاريح، تدريب، لافتات).",
+      "ppe": "حماية العامل بمعدات الوقاية الشخصية."
+    },
+    "controlStatus": {
+      "existing": "قائم",
+      "additional": "إضافي — مطلوب تنفيذه"
+    },
+    "revisionInProgress": "المراجعة {revision} قيد الإعداد",
+    "reviewOverdue": "تأخرت المراجعة · {days, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "risk": "الخطر",
+    "arrow": "←",
+    "residual": "المتبقي",
+    "ownerName": "المالك: {name}",
+    "reviewBy": "المراجعة قبل {date}",
+    "register": {
+      "title": "تقييمات المخاطر",
+      "new": "تقييم جديد",
+      "filters": {
+        "draft": "مسودة",
+        "awaiting_approval": "بانتظار الاعتماد",
+        "approved": "معتمد",
+        "review_overdue": "تأخرت المراجعة",
+        "high_residual": "خطر متبقٍّ مرتفع"
+      },
+      "search": "ابحث بالرقم أو العنوان",
+      "kind": "النوع",
+      "anyKind": "أي نوع",
+      "band": "أعلى خطر متبقٍّ",
+      "anyBand": "أي خطر متبقٍّ",
+      "showAll": "إظهار الملغاة والموقوفة والمستبدَلة",
+      "empty": "لا توجد تقييمات مطابقة."
+    },
+    "new": {
+      "title": "تقييم مخاطر جديد",
+      "create": "إنشاء",
+      "copy": "نسخ",
+      "mode": "طريقة البدء",
+      "modes": {
+        "new": "البدء من الصفر",
+        "copy": "النسخ من تقييم معتمد"
+      },
+      "kind": "النوع",
+      "titleLabel": "العنوان",
+      "scope": "نطاق العمل",
+      "workStart": "البداية المخططة",
+      "workEnd": "النهاية المخططة",
+      "titleRequired": "اكتب عنوانًا لا يقل عن 5 أحرف.",
+      "scopeRequired": "صِف نطاق العمل في 10 أحرف على الأقل.",
+      "pickSource": "اختر التقييم الذي تريد نسخه.",
+      "searchSources": "ابحث في التقييمات المعتمدة",
+      "noSources": "لا توجد تقييمات معتمدة للنسخ.",
+      "sourceMeta": "{kind} · {project}",
+      "copyTitle": "العنوان (اختياري)",
+      "copyNote": "تُنسخ الخطوات والمخاطر والضوابط، ولا يُنسخ الفريق ولا الملفات ولا التواريخ."
+    },
+    "mine": {
+      "title": "تقييمات المخاطر الخاصة بي",
+      "tabs": {
+        "mine": "تقييماتي",
+        "to_approve": "للاعتماد",
+        "review_due": "مراجعة مستحقة"
+      },
+      "empty": {
+        "mine": "ليس لديك تقييمات قيد الإعداد.",
+        "to_approve": "لا شيء بانتظار اعتمادك.",
+        "review_due": "لا توجد تقييمات مستحقة للمراجعة."
+      }
+    },
+    "worksheet": {
+      "titleSteps": "خطوات العمل",
+      "titleActivities": "الأنشطة",
+      "state": {
+        "saved": "تم الحفظ",
+        "saving": "جارٍ الحفظ…",
+        "pending": "لم تُحفظ التغييرات بعد",
+        "invalid": "لم يُحفظ — أكمل الحقول المميزة",
+        "failed": "لم يُحفظ",
+        "conflict": "غيّر شخص آخر هذا التقييم"
+      },
+      "reload": "إعادة التحميل",
+      "retry": "إعادة المحاولة",
+      "empty": "لا توجد خطوات بعد.",
+      "stepNo": "الخطوة {no}",
+      "activityNo": "النشاط {no}",
+      "stepTitle": "ما الذي يُنفَّذ في هذه الخطوة",
+      "stepDescription": "تفاصيل (اختياري)",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "duplicateStep": "تكرار الخطوة",
+      "removeStep": "إزالة الخطوة",
+      "addHazard": "إضافة خطر",
+      "addStep": "إضافة خطوة عمل",
+      "addActivity": "إضافة نشاط",
+      "notRated": "غير مُقيَّم",
+      "outsideMatrix": "خارج المصفوفة — أعد التقييم",
+      "product": "{l} × {c}",
+      "changeRating": "تغيير",
+      "rate": "تقييم",
+      "likelihood": "الاحتمالية",
+      "consequence": "العاقبة",
+      "choose": "اختر",
+      "level": "{value} {label}",
+      "clearRating": "مسح التقييم",
+      "hazardNo": "الخطر {no}",
+      "hazardType": "نوع الخطر",
+      "chooseHazardType": "اختر نوع الخطر",
+      "hazardDescription": "ما الذي قد يحدث، والضرر الناتج",
+      "duplicateHazard": "تكرار الخطر",
+      "removeHazard": "إزالة الخطر",
+      "personsAtRisk": "الأشخاص المعرضون للخطر",
+      "initialRisk": "الخطر الأولي",
+      "residualRisk": "الخطر المتبقي",
+      "controls": "إجراءات التحكم",
+      "noControls": "لا توجد إجراءات تحكم بعد.",
+      "addControl": "إضافة ضابط",
+      "hints": {
+        "lowerOrder": "فكّر في الإزالة أو الاستبدال أو الضوابط الهندسية.",
+        "residualCritical": "لا يمكن اعتماد تقييم فيه خطر متبقٍّ حرج. أضف ضوابط أو غيّر طريقة العمل.",
+        "residualAbove": "لا يمكن أن يكون الخطر المتبقي أعلى من الخطر الأولي.",
+        "unchanged": "الخطر المتبقي لم يتغير — هل تلزم ضوابط إضافية؟"
+      },
+      "controlNo": "الضابط {no}",
+      "controlLevel": "مستوى التسلسل الهرمي",
+      "controlStatus": "الحالة",
+      "removeControl": "إزالة الضابط",
+      "controlDescription": "صِف الضابط",
+      "responsible": "المسؤول",
+      "responsibleByName": "ليس مستخدمًا — اكتب اسمًا",
+      "responsibleName": "الاسم",
+      "byWhen": "الموعد",
+      "beforeWork": "قبل بدء العمل",
+      "onDate": "بحلول تاريخ",
+      "dueOn": "التاريخ",
+      "personsList": "المعرضون للخطر: {persons}",
+      "listSeparator": "، ",
+      "responsibleLine": "المسؤول: {name} · {when}",
+      "nobody": "غير محدد",
+      "actionVoided": "مُلغى",
+      "actionStatus": {
+        "open": "مفتوح",
+        "in_progress": "قيد التنفيذ",
+        "completed": "مكتمل",
+        "verified": "تم التحقق",
+        "closed": "مغلق"
+      },
+      "earlierRevision": "(مراجعة سابقة)",
+      "raiseAction": "إنشاء إجراء"
+    },
+    "page": {
+      "title": "تقييم المخاطر",
+      "highestInitial": "أعلى خطر أولي",
+      "highestResidual": "أعلى خطر متبقٍّ",
+      "approvedBanner": "اعتُمد في {date} بواسطة {name} · المراجعة قبل {review}.",
+      "selfApproved": "اعتماد ذاتي: لا يوجد معتمد آخر في المشروع.",
+      "supersededBanner": "حلّت محل هذه المراجعة مراجعة معتمدة أحدث.",
+      "cancelledBanner": "ملغى: {reason}",
+      "retiredBanner": "موقوف: {reason}",
+      "returnedBanner": "أعاده {name}: {reason}",
+      "matrixChanged": "تغيّرت مصفوفة المخاطر في الشركة (الإصدار {version}).",
+      "updateRatings": "تحديث التقييمات",
+      "submit": "تقديم للاعتماد",
+      "review": "مراجعة",
+      "withdraw": "سحب",
+      "revise": "مراجعة جديدة",
+      "changeReviewDate": "تغيير موعد المراجعة",
+      "print": "طباعة",
+      "cancel": "إلغاء التقييم",
+      "retire": "إيقاف",
+      "details": "التفاصيل",
+      "place": "الموقع",
+      "workDates": "العمل المخطط",
+      "dateRange": "من {from} إلى {to}",
+      "references": "المراجع",
+      "owner": "المالك",
+      "matrixVersion": "إصدار مصفوفة المخاطر",
+      "changeNote": "ما الذي تغيّر",
+      "team": "فريق التقييم",
+      "noTeam": "لا يوجد أعضاء في الفريق بعد.",
+      "memberUser": "مستخدم",
+      "memberWorkforce": "القوى العاملة",
+      "memberName": "اسم",
+      "comments": "التعليقات",
+      "commentsLocked": "التعليقات مغلقة على هذه المراجعة.",
+      "submitTitle": "تقديم هذه المراجعة",
+      "changeNoteLabel": "ما الذي تغيّر في هذه المراجعة",
+      "returnTitle": "إعادة لإجراء تغييرات",
+      "cancelTitle": "إلغاء هذا التقييم",
+      "retireTitle": "إيقاف هذا التقييم",
+      "reason": "السبب",
+      "return": "إعادة",
+      "attachments": "المرفقات",
+      "noFiles": "لا توجد ملفات.",
+      "removeFile": "إزالة {name}",
+      "uploading": "جارٍ الرفع…",
+      "addFile": "إضافة ملف",
+      "history": "السجل",
+      "editDetails": "تعديل التفاصيل",
+      "editTeam": "فريق التقييم",
+      "removeMember": "إزالة {name}",
+      "memberRole": "الدور في التقييم",
+      "addUser": "إضافة مستخدم من المشروع",
+      "addName": "أو اسم",
+      "memberCompany": "الشركة",
+      "addPerson": "إضافة شخص",
+      "teamFull": "اكتمل الفريق (15).",
+      "tooShort": "اكتب {min} أحرف على الأقل.",
+      "reviewDate": "موعد المراجعة"
+    },
+    "readiness": {
+      "ready": "جاهز للتقديم: كل خطر مُقيَّم وله ضوابط.",
+      "title": "{count, plural, one {ينقص أمر واحد} two {ينقص أمران} few {تنقص # أمور} many {ينقص # أمرًا} other {ينقص # أمر}} قبل التقديم",
+      "hazardRef": "الخطر {no}",
+      "stepRef": "الخطوة {no}",
+      "codes": {
+        "no_steps": "أضف خطوة واحدة على الأقل.",
+        "step_without_hazards": "أضف خطرًا إلى {at}.",
+        "hazard_without_initial": "قيّم الخطر الأولي لـ {at}.",
+        "hazard_without_controls": "أضف إجراء تحكم إلى {at}.",
+        "hazard_without_residual": "قيّم الخطر المتبقي لـ {at}.",
+        "residual_above_initial": "الخطر المتبقي لـ {at} أعلى من خطره الأولي.",
+        "additional_without_responsible": "حدّد المسؤول عن الضابط الإضافي في {at}."
+      }
+    },
+    "revisions": {
+      "title": "المراجعات",
+      "rev": "المراجعة {no}",
+      "approvedBy": "اعتُمدت في {date} بواسطة {name}"
+    },
+    "approve": {
+      "title": "مراجعة {reference}",
+      "approve": "اعتماد",
+      "close": "إغلاق",
+      "selfApproval": "أنت ضمن هذا التقييم، ولا يوجد معتمد آخر في المشروع: سيُسجَّل الاعتماد كاعتماد ذاتي.",
+      "olderMatrix": "قُيِّم على إصدار المصفوفة {version} (الحالي: {current}).",
+      "summary": "المخاطر حسب الفئة",
+      "band": "الفئة",
+      "initial": "الأولي",
+      "residual": "المتبقي",
+      "criticalRefused": "أحد المخاطر المتبقية حرج: لا يمكن اعتماد هذا التقييم. أعِده.",
+      "additional": "{count, plural, one {ضابط إضافي واحد} two {ضابطان إضافيان} few {# ضوابط إضافية} many {# ضابطًا إضافيًا} other {# ضابط إضافي}}",
+      "changeNote": "ما الذي تغيّر: {note}",
+      "changes": "التغييرات من المراجعة {from} إلى المراجعة {to}",
+      "noChanges": "لا تغييرات على ورقة العمل.",
+      "change": {
+        "added": "مضاف",
+        "changed": "معدَّل",
+        "removed": "محذوف"
+      },
+      "kindLabel": {
+        "step": "خطوة:",
+        "hazard": "خطر:",
+        "control": "ضابط:"
+      },
+      "noteRequired": "ملاحظة الاعتماد (مطلوبة لخطر متبقٍّ مرتفع)",
+      "note": "ملاحظة الاعتماد (اختيارية)"
+    },
+    "raise": {
+      "title": "إنشاء إجراء من هذا الضابط",
+      "raise": "إنشاء الإجراء",
+      "actionTitle": "عنوان الإجراء",
+      "owner": "المسؤول",
+      "dueOn": "تاريخ الاستحقاق"
+    },
+    "settings": {
+      "title": "أنواع المخاطر",
+      "add": "إضافة نوع خطر",
+      "edit": "تعديل نوع الخطر",
+      "intro": "أنواع المخاطر التي يختار منها المستخدمون عند تحديد المخاطر في تقييم المخاطر.",
+      "inactive": "غير مستخدم",
+      "inUse": "مستخدم",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "deactivate": "إيقاف الاستخدام",
+      "reactivate": "إعادة الاستخدام",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية"
     }
   }
 }

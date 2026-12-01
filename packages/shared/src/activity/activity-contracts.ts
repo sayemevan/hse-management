@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
 
 export const ACTIVITY_ACTIONS = {
@@ -95,6 +95,26 @@ export const ACTIVITY_ACTIONS = {
   'safety_event.file_removed': 'safety_events',
   'safety_event.person_changed': 'safety_events',
   'safety_event.witness_changed': 'safety_events',
+  // Sprint 12: the project timeline and the assessment's History (PLT-35).
+  'risk_assessment.created': 'risk_assessments',
+  'risk_assessment.updated': 'risk_assessments',
+  'risk_assessment.worksheet_saved': 'risk_assessments',
+  'risk_assessment.rerated': 'risk_assessments',
+  'risk_assessment.team_changed': 'risk_assessments',
+  'risk_assessment.file_added': 'risk_assessments',
+  'risk_assessment.file_removed': 'risk_assessments',
+  'risk_assessment.submitted': 'risk_assessments',
+  'risk_assessment.withdrawn': 'risk_assessments',
+  'risk_assessment.review_started': 'risk_assessments',
+  'risk_assessment.returned': 'risk_assessments',
+  'risk_assessment.approved': 'risk_assessments',
+  'risk_assessment.superseded': 'risk_assessments',
+  'risk_assessment.revised': 'risk_assessments',
+  'risk_assessment.cancelled': 'risk_assessments',
+  'risk_assessment.retired': 'risk_assessments',
+  'risk_assessment.review_date_changed': 'risk_assessments',
+  'risk_assessment.owner_transferred': 'risk_assessments',
+  'risk_assessment.action_raised': 'risk_assessments',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
@@ -150,6 +170,16 @@ export interface ActivitySnapshot {
   severity?: string | null;
   /** Shown only to the investigation team and sensitive readers (T-92). */
   sensitive?: boolean;
+  // Sprint 12
+  assessmentReference?: string | null;
+  /** Timeline entries of Draft and Submitted revisions: only for the O-205 audience. */
+  draft?: boolean;
+  counts?: Record<string, number>;
+  revision?: number;
+  reviewDueOn?: string | null;
+  copiedFrom?: string | null;
+  /** "RMX-02-RA-0003 Rev 1 · Step 2 · Control 3". */
+  control?: string;
 }
 
 export const timelineQuerySchema = z.object({

@@ -151,6 +151,11 @@ function visibleActions(group: ActivityGroup | undefined, permissions: Set<strin
     .filter(
       ([, actionGroup]) => actionGroup !== 'actions' || permissions.has('projects.actions.view'),
     )
+    // Sprint 12 (O-205): approved assessments only reach the timeline; readers need .view.
+    .filter(
+      ([, actionGroup]) =>
+        actionGroup !== 'risk_assessments' || permissions.has('projects.risk_assessments.view'),
+    )
     .map(([action]) => action);
 }
 

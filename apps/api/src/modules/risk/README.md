@@ -18,3 +18,6 @@ is a new immutable version, so a rating made on version 1 still reads the same a
 - Rate with the shared `rateRisk(matrix, likelihood, consequence)` and store a
   `RiskRatingSnapshot` (version, levels, score, band key and label) on your own record.
 - A trigger refuses `UPDATE` and `DELETE` on `risk_matrix_version`.
+- Consumers: safety events (Sprint 11, one rating per event) and risk assessments (Sprint 12,
+  initial and residual ratings per hazard; a revision pins its matrix version and can move to
+  the current one while Draft, O-195).

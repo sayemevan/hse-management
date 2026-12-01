@@ -51,7 +51,8 @@ export type PermissionModule =
   | 'workforce'
   | 'inspections'
   | 'safety_events'
-  | 'risk';
+  | 'risk'
+  | 'risk_assessments';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -279,6 +280,38 @@ export const PERMISSIONS = [
   },
   {
     code: 'projects.safety_events.sensitive.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 12 (D-66: O-196, O-205). Readers see approved assessments only; drafts are seen by
+  // the owner, the team and holders of .prepare, .approve or .manage (T-101).
+  {
+    code: 'risk_assessments.settings.manage',
+    module: 'risk_assessments',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'projects.risk_assessments.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK, CL, CO, AU],
+  },
+  {
+    code: 'projects.risk_assessments.prepare',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM],
+  },
+  {
+    code: 'projects.risk_assessments.approve',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM],
+  },
+  {
+    code: 'projects.risk_assessments.manage',
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO],

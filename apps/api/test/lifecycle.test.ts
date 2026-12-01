@@ -266,6 +266,27 @@ const REVIEWED_BLOCKED = [
   'POST /projects/:id/safety-events/:eventId/addendum-actions',
   'POST /projects/:id/safety-events/:eventId/comments',
   'PATCH /projects/:id/safety-events/:eventId/comments/:commentId',
+  // Sprint 12 (T-24): every hazard type and risk assessment write, including opening a review.
+  'POST /risk-assessment-settings/hazard-types',
+  'PATCH /risk-assessment-settings/hazard-types/:id',
+  'POST /risk-assessment-settings/hazard-types/:id/move',
+  'POST /risk-assessment-settings/hazard-types/:id/deactivate',
+  'POST /risk-assessment-settings/hazard-types/:id/reactivate',
+  'POST /projects/:id/risk-assessments',
+  'PATCH /projects/:id/risk-assessments/:assessmentId',
+  'PUT /projects/:id/risk-assessments/:assessmentId/team',
+  'PUT /projects/:id/risk-assessments/:assessmentId/worksheet',
+  'POST /projects/:id/risk-assessments/:assessmentId/rerate',
+  'POST /projects/:id/risk-assessments/:assessmentId/files',
+  'DELETE /projects/:id/risk-assessments/:assessmentId/files/:fileId',
+  'POST /projects/:id/risk-assessments/:assessmentId/review-start',
+  'POST /projects/:id/risk-assessments/:assessmentId/transitions',
+  'POST /projects/:id/risk-assessments/:assessmentId/revisions',
+  'PATCH /projects/:id/risk-assessments/:assessmentId/review-date',
+  'PATCH /projects/:id/risk-assessments/:assessmentId/owner',
+  'POST /projects/:id/risk-assessments/:assessmentId/controls/:controlId/actions',
+  'POST /projects/:id/risk-assessments/:assessmentId/comments',
+  'PATCH /projects/:id/risk-assessments/:assessmentId/comments/:commentId',
 ];
 
 /** Base-domain only, never reached in a company context. */

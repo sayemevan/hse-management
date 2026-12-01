@@ -7,7 +7,7 @@ import {
   type ActivityGroup,
   localized,
 } from '@hse/shared';
-import { ClipboardCheck, FolderKanban, HardHat, ListChecks, MapPin, ShieldAlert, Users } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, FolderKanban, HardHat, ListChecks, MapPin, ShieldAlert, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -33,6 +33,7 @@ const GROUP_ICONS = {
   actions: ListChecks,
   inspections: ClipboardCheck,
   safety_events: ShieldAlert,
+  risk_assessments: ClipboardList,
 } as const;
 
 /** The sentence of a timeline entry in the reader's language (PLT-18 FR-6; Sprint 8 History). */
@@ -85,6 +86,11 @@ export function useActivitySentence() {
         event: s.eventReference ? ltr(s.eventReference) : '',
         type: localized({ en: s.typeNameEn ?? null, ar: s.typeNameAr ?? null }, locale),
         recommendation: s.recommendationSeq ?? '',
+        // Sprint 12
+        assessment: s.assessmentReference ? ltr(s.assessmentReference) : '',
+        revision: s.revision ?? '',
+        control: s.control ? ltr(s.control) : '',
+        review: s.reviewDueOn ?? '',
       };
       if (entry.action === 'action.owner_changed') {
         const before = entry.changes?.before.owner;

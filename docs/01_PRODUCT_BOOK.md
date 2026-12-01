@@ -133,8 +133,11 @@ The following priorities must always be respected during development.
 ## Simplicity
 
 2. Speed
+
 ## Reliability
+
 ## Scalability
+
 ## User Experience
 
 Every feature must be easy enough for first-time users.
@@ -343,7 +346,7 @@ The architecture must follow these principles.
 
 # 3. High-Level Architecture
 
-``` Users
+```Users
 
 ↓
 
@@ -1688,7 +1691,7 @@ The dashboard is the application's home screen.
 
 It should answer one question:
 
-***What needs my attention today?***
+_**What needs my attention today?**_
 
 The dashboard should prioritize:
 
@@ -1978,7 +1981,7 @@ Instead of showing nothing, explain:
 
 Example:
 
-*No inspections have been created for this project.*
+_No inspections have been created for this project._
 
 [Create Inspection]
 
@@ -2079,7 +2082,7 @@ A consistent structure ensures accurate reporting, permissions and traceability.
 
 The platform follows a hierarchical model.
 
-``` Platform
+```Platform
 
 └── Company
 
@@ -5317,23 +5320,41 @@ Every User Story must contain the following sections:
 ## User Story ID
 
 2. Epic
+
 ## Feature Name
+
 ## Business Goal
+
 ## Description
+
 ## Actors
+
 ## Preconditions
+
 ## User Flow
+
 ## Functional Requirements
+
 ## Validation Rules
+
 ## Permission Rules
+
 ## Database Impact
+
 ## API Requirements
+
 ## UI Requirements
+
 ## Error Handling
+
 ## Notifications
+
 ## Audit Requirements
+
 ## Acceptance Criteria
+
 ## Test Scenarios
+
 ## Future Improvements
 
 ---

@@ -153,6 +153,7 @@ This document defines the architecture principles of the **HSE** Management Plat
 Each module must be independent.
 
 Examples:
+
 - Inspection
 - Safety Event
 - Permit
