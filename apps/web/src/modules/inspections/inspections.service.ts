@@ -130,6 +130,7 @@ export interface InspectionFilters {
   filter?: string;
   template?: string;
   inspector?: string;
+  category?: string;
   cancelled?: boolean;
   search?: string;
   offset?: number;

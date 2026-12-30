@@ -18,6 +18,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
   const t = useTranslations('notifications.types');
   const roles = useTranslations('roles');
   const statuses = useTranslations('projectStatus');
+  const drillTypes = useTranslations('emergency.drills.type');
   const { calendarDate, date, dateTime } = useDateFormat();
   const locale = useLocale();
   const recordLabel = useRecordLabel();
@@ -168,6 +169,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
         case 'safety_event.investigation_overdue':
         case 'safety_event.review_waiting':
         case 'safety_event.comment_added':
+        case 'safety_event.significant_spill':
           return t(notification.type.replace('safety_event.', 'safety_event_') as 'safety_event_reported', {
             ref: ltr(p.eventReference ?? ''),
             type: localized({ en: p.typeNameEn ?? null, ar: p.typeNameAr ?? null }, locale),
@@ -242,6 +244,27 @@ export function useNotificationText(): (notification: NotificationDto) => string
             count: p.count ?? 1,
             equipment: `${ltr(p.equipmentCode ?? '')} · ${p.equipmentName ?? ''}`,
           });
+        // Sprint 16 (O-305)
+        case 'emergency.plan_submitted':
+        case 'emergency.plan_returned':
+        case 'emergency.plan_approved':
+        case 'emergency.plan_review_due':
+        case 'emergency.plan_review_overdue':
+        case 'emergency.drill_planned':
+        case 'emergency.drill_closed':
+        case 'emergency.drill_due':
+        case 'emergency.drill_overdue':
+        case 'emergency.drill_not_recorded':
+        case 'emergency.response_started':
+        case 'emergency.response_closed':
+          return t(notification.type.replace('emergency.', 'emergency_') as 'emergency_drill_due', {
+            project: ltr(p.projectCode ?? ''),
+            revision: p.planRevision ?? 0,
+            reason: p.reason ?? '',
+            drill: `${ltr(p.drillReference ?? '')} · ${p.drillTitle ?? ''}`,
+            drills: (p.drillTypes ?? []).map((type) => drillTypes(type as 'fire')).join(t('listSeparator')),
+            response: `${ltr(p.responseReference ?? '')} · ${p.responseTitle ?? ''}`,
+          });
         // Sprint 9 (O-131)
         case 'sync.conflict':
           return t(p.again ? 'sync_conflict_again' : 'sync_conflict', { record: p.recordLabel ?? '' });
@@ -253,7 +276,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
           });
       }
     },
-    [t, roles, statuses, calendarDate, date, dateTime, recordLabel, positionName, locale],
+    [t, roles, statuses, drillTypes, calendarDate, date, dateTime, recordLabel, positionName, locale],
   );
 }
 

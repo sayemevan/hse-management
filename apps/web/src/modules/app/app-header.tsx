@@ -32,7 +32,7 @@ export function AppHeader() {
   // Offline, only the indicator: the other header items need the API.
   const { online } = useSync();
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-background">
+    <header className="sticky top-0 z-10 border-b border-border bg-background print:hidden">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
         <Link href="/" className="rounded-lg">
           <Brand compact />

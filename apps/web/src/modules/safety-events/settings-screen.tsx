@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type EnvironmentKind,
   INVESTIGATION_RULES,
   type InvestigationRule,
   RISK_RATING_RULES,
@@ -41,6 +42,7 @@ interface TypeForm {
   injuryDetails: boolean;
   areaRequired: boolean;
   riskRating: RiskRatingRule;
+  environmentKind: EnvironmentKind | "";
   inUse: boolean;
 }
 
@@ -55,6 +57,7 @@ function formOf(type: SafetyEventTypeDto | null): TypeForm {
     injuryDetails: type?.injuryDetails ?? false,
     areaRequired: type?.areaRequired ?? false,
     riskRating: type?.riskRating ?? "optional",
+    environmentKind: type?.environmentKind ?? "",
     inUse: type?.inUse ?? false,
   };
 }
@@ -84,6 +87,7 @@ export function SafetySettingsScreen() {
     investigation: useId(),
     min: useId(),
     risk: useId(),
+    environment: useId(),
   };
 
   const load = useCallback(() => {
@@ -158,6 +162,9 @@ export function SafetySettingsScreen() {
                       : null,
                     type.injuryDetails ? t("injuryDetails") : null,
                     type.riskRating === "required" ? t("riskRequired") : null,
+                    type.environmentKind
+                      ? t(`environment.${type.environmentKind}`)
+                      : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -342,6 +349,11 @@ export function SafetySettingsScreen() {
                 editing.family === "incident" && editing.injuryDetails,
               areaRequired: editing.areaRequired,
               riskRating: editing.riskRating,
+              environmentKind:
+                editing.environmentKind === "spill" &&
+                editing.family !== "incident"
+                  ? null
+                  : editing.environmentKind || null,
             };
             run(
               editing.id
@@ -443,6 +455,27 @@ export function SafetySettingsScreen() {
               ))}
             </Select>
           </FormField>
+          <FormField id={ids.environment} label={t("environmentLabel")}>
+            <Select
+              id={ids.environment}
+              value={editing.environmentKind}
+              onChange={(e) => {
+                setEditing({
+                  ...editing,
+                  environmentKind: e.target.value as EnvironmentKind | "",
+                });
+              }}
+            >
+              <option value="">{t("environment.none")}</option>
+              <option value="general">{t("environment.general")}</option>
+              {editing.family === "incident" ? (
+                <option value="spill">{t("environment.spill")}</option>
+              ) : null}
+            </Select>
+          </FormField>
+          <p className="text-sm text-muted-foreground">
+            {t("environmentHint")}
+          </p>
           {editing.family === "incident" ? (
             <Checkbox
               id="injury-details"

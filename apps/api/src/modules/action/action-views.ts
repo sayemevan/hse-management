@@ -80,6 +80,7 @@ export function toListItem(
       label: row.sourceLabel,
       href: row.sourceModule === 'action' && row.sourceRecordId ? row.sourceRecordId : null,
     },
+    topic: row.topic,
     progressPercent: row.progressPercent,
     voided: row.voidedAt !== null,
     updatedAt: row.updatedAt.getTime(),

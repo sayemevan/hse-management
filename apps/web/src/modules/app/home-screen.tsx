@@ -16,6 +16,7 @@ import {
   KeyRound,
   MonitorSmartphone,
   Receipt,
+  Recycle,
   ShieldCheck,
   SlidersHorizontal,
   Truck, UserRound,
@@ -129,6 +130,13 @@ export function HomeScreen() {
           href: '/settings/equipment',
           label: t('home.equipmentCategories'),
           Icon: Truck,
+        },
+        // Sprint 16 (US-103)
+        {
+          permission: 'environment.settings.manage',
+          href: '/settings/environment',
+          label: t('home.wasteTypes'),
+          Icon: Recycle,
         },
         {
           permission: 'risk.matrix.manage',

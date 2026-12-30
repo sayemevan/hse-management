@@ -106,7 +106,8 @@
     "myToolboxTalks": "أحاديثي التوعوية",
     "myPpe": "معدات الوقاية الخاصة بي",
     "equipment": "سجل المعدات",
-    "equipmentCategories": "فئات المعدات"
+    "equipmentCategories": "فئات المعدات",
+    "wasteTypes": "أنواع النفايات"
   },
   "changePassword": {
     "title": "تغيير كلمة المرور",
@@ -351,7 +352,28 @@
     "EQUIPMENT_HOLD_CLOSED": "أُعيدت المعدة إلى الخدمة بالفعل لهذا السبب. أعد تحميل الصفحة.",
     "EQUIPMENT_EVIDENCE_REQUIRED": "يلزم أولًا تفتيش لاحق معتمد أو إصلاح.",
     "EQUIPMENT_SELF_RELEASE": "يجب أن يعيد شخص آخر هذه المعدة إلى الخدمة.",
-    "INSPECTION_SUBJECT_INVALID": "لم يُعثر على المعدة المطلوب تفتيشها في هذا المشروع."
+    "INSPECTION_SUBJECT_INVALID": "لم يُعثر على المعدة المطلوب تفتيشها في هذا المشروع.",
+    "SPILL_DETAILS_REQUIRED": "أضف تفاصيل الانسكاب أولًا.",
+    "WASTE_TYPE_INACTIVE": "نوع النفايات هذا متوقف. اختر نوعًا آخر.",
+    "WASTE_TYPE_LIMIT": "الحد الأقصى لأنواع النفايات هو {max}.",
+    "WASTE_TYPE_IN_USE": "توجد سجلات تستخدم هذا النوع، فلا يمكن تغيير «خطرة».",
+    "WASTE_RECORD_LOCKED": "لم يعد بالإمكان تعديل سجل النفايات هذا.",
+    "WASTE_RECORD_VOIDED": "سجل النفايات هذا ملغى.",
+    "WASTE_FILE_LIMIT": "الحد الأقصى للملفات هنا هو {max}.",
+    "EMERGENCY_CONTACT_LIMIT": "الحد الأقصى لجهات الاتصال في المشروع هو {max}.",
+    "EMERGENCY_PLAN_OPEN": "تجري كتابة مراجعة أخرى للخطة بالفعل. أعد تحميل الصفحة.",
+    "EMERGENCY_PLAN_INCOMPLETE": "الخطة غير مكتملة بعد. أكمل ما ينقصها.",
+    "EMERGENCY_PLAN_LOCKED": "لم يعد بالإمكان تغيير هذه المراجعة. أعد تحميل الصفحة.",
+    "EMERGENCY_SELF_APPROVAL": "يجب أن يعتمد شخص آخر خطة عملت عليها.",
+    "EMERGENCY_FILE_LIMIT": "الحد الأقصى للملفات هنا هو {max}.",
+    "EMERGENCY_IMPROVEMENT_LIMIT": "الحد الأقصى للتحسينات هو {max}.",
+    "DRILL_TRANSITION_NOT_ALLOWED": "لم تعد حالة هذا التمرين تسمح بذلك. أعد تحميل الصفحة.",
+    "DRILL_INCOMPLETE": "سجل التمرين غير مكتمل بعد.",
+    "DRILL_LOCKED": "هذا التمرين مغلق أو ملغى ولا يمكن تغييره.",
+    "DRILL_PARTICIPANT_LIMIT": "الحد الأقصى للمشاركين هو {max}.",
+    "RESPONSE_INCOMPLETE": "ملخص هذا السجل غير مكتمل بعد.",
+    "RESPONSE_CLOSED": "هذا السجل مغلق ولا يمكن تغييره.",
+    "RESPONSE_ENTRY_LIMIT": "الحد الأقصى للقيود في السجل هو {max}."
   },
   "legal": {
     "termsTitle": "شروط الخدمة",
@@ -1148,7 +1170,9 @@
       "equipment": "المعدات",
       "permits": "التصاريح",
       "toolbox_talks": "الأحاديث التوعوية",
-      "ppe": "معدات الوقاية"
+      "ppe": "معدات الوقاية",
+      "environment": "البيئة",
+      "emergency": "الطوارئ"
     },
     "company": {
       "view": {
@@ -1418,6 +1442,44 @@
           "label": "إدارة مخزون معدات الوقاية",
           "meaning": "استلام المخزون وتعديله وشطبه، وتحديد حد المخزون المنخفض، وإلغاء عمليات الصرف الخاطئة."
         }
+      },
+      "waste": {
+        "view": {
+          "label": "عرض سجلات النفايات",
+          "meaning": "عرض سجل نفايات المشروع وملفاته."
+        },
+        "record": {
+          "label": "تسجيل النفايات",
+          "meaning": "تسجيل النفايات المنقولة وإضافة مستنداتها."
+        },
+        "manage": {
+          "label": "إدارة سجلات النفايات",
+          "meaning": "تعديل سجلات النفايات لأي شخص وإلغاؤها."
+        }
+      },
+      "emergency": {
+        "view": {
+          "label": "عرض معلومات الطوارئ",
+          "meaning": "عرض جهات اتصال الطوارئ والخطة والمعدات والتمارين."
+        },
+        "responses": {
+          "view": {
+            "label": "عرض سجلات الاستجابة",
+            "meaning": "قراءة سجلات حالات الطوارئ الفعلية."
+          }
+        },
+        "record": {
+          "label": "تسجيل التمارين والاستجابات",
+          "meaning": "تسجيل تمرين وكتابة سجل استجابة."
+        },
+        "manage": {
+          "label": "إدارة الاستعداد للطوارئ",
+          "meaning": "تعديل جهات الاتصال وكتابة الخطة والتخطيط للتمارين وإغلاق التمارين والسجلات."
+        },
+        "approve": {
+          "label": "اعتماد خطة الطوارئ",
+          "meaning": "اعتماد خطة الاستجابة للطوارئ أو إعادتها أو تأكيدها."
+        }
       }
     },
     "workforce": {
@@ -1515,6 +1577,14 @@
           "meaning": "فئات معدات الوقاية وأصنافها ومقاساتها وعمرها الافتراضي."
         }
       }
+    },
+    "environment": {
+      "settings": {
+        "manage": {
+          "label": "إدارة أنواع النفايات",
+          "meaning": "إضافة أنواع نفايات الشركة وتعديلها وإيقافها."
+        }
+      }
     }
   },
   "projectTabs": {
@@ -1531,7 +1601,9 @@
     "permits": "التصاريح",
     "toolboxTalks": "الأحاديث التوعوية",
     "ppe": "معدات الوقاية",
-    "equipment": "المعدات"
+    "equipment": "المعدات",
+    "environment": "البيئة",
+    "emergency": "الطوارئ"
   },
   "switcher": {
     "choose": "المشاريع",
@@ -1647,7 +1719,21 @@
       "equipment_certificate_expiring": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}} للمعدات تنتهي قريبًا في {project}.",
       "equipment_certificate_expired": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}} للمعدات انتهت صلاحيتها في {project}.",
       "equipment_unavailable": "لا تستخدم {equipment} ({project}). أُوقفت عن الاستخدام.",
-      "equipment_released": "عادت {equipment} إلى الخدمة ({project})."
+      "equipment_released": "عادت {equipment} إلى الخدمة ({project}).",
+      "listSeparator": "، ",
+      "safety_event_significant_spill": "انسكاب جسيم: {ref} {title}. يحتاج إلى تحقيق.",
+      "emergency_plan_submitted": "خطة الطوارئ في {project} (المراجعة {revision}) بانتظار الاعتماد.",
+      "emergency_plan_returned": "أُعيدت خطة الطوارئ في {project} (المراجعة {revision}): {reason}",
+      "emergency_plan_approved": "اعتُمدت خطة الطوارئ في {project} (المراجعة {revision}). اقرأها.",
+      "emergency_plan_review_due": "موعد مراجعة خطة الطوارئ في {project} قريب.",
+      "emergency_plan_review_overdue": "تأخرت مراجعة خطة الطوارئ في {project}.",
+      "emergency_drill_planned": "تشارك في إدارة التمرين {drill} في {project}.",
+      "emergency_drill_closed": "أُغلق التمرين {drill} في {project}.",
+      "emergency_drill_due": "تمرين مستحق قريبًا في {project}: {drills}.",
+      "emergency_drill_overdue": "تمرين متأخر في {project}: {drills}.",
+      "emergency_drill_not_recorded": "لم يُسجل بعد التمرين المخطط {drill} في {project}.",
+      "emergency_response_started": "حالة طوارئ في {project}: {response}.",
+      "emergency_response_closed": "أُغلق سجل الاستجابة {response} في {project}."
     }
   },
   "placePicker": {
@@ -1792,7 +1878,9 @@
       "permits": "التصاريح",
       "toolbox_talks": "الأحاديث التوعوية",
       "ppe": "معدات الوقاية",
-      "equipment": "المعدات"
+      "equipment": "المعدات",
+      "environment": "البيئة",
+      "emergency": "الطوارئ"
     },
     "empty": "لم يحدث شيء في هذا المشروع بعد.",
     "loadMore": "عرض المزيد",
@@ -2036,7 +2124,55 @@
       "equipment_hold_opened": "أوقفت المعدة {equipment} عن الاستخدام. {hold}. {reason}",
       "equipment_hold_corrected": "عادت {equipment} إلى الخدمة: وجدها التفتيش المعتمد آمنة.",
       "equipment_hold_released": "أعاد {actor} المعدة {equipment} إلى الخدمة ({hold}): {reason}",
-      "equipment_hold_action_raised": "أنشأ {actor} الإجراء {ref} للمعدة {equipment}."
+      "equipment_hold_action_raised": "أنشأ {actor} الإجراء {ref} للمعدة {equipment}.",
+      "safety_event_spill_updated": "عدّل {actor} تفاصيل الانسكاب في {ref}.",
+      "waste_record_created": "سجّل {actor} نفايات: {waste}.",
+      "waste_record_updated": "عدّل {actor} سجل النفايات {waste}.",
+      "waste_record_file_added": "أضاف {actor} الملف {file} إلى {waste}.",
+      "waste_record_file_removed": "أزال {actor} الملف {file} من {waste}.",
+      "waste_record_voided": "ألغى {actor} سجل النفايات {waste}: {reason}",
+      "waste_record_action_raised": "أنشأ {actor} الإجراء {ref} لسجل النفايات {waste}.",
+      "emergency_contact_added": "أضاف {actor} جهة اتصال الطوارئ {contact}.",
+      "emergency_contact_updated": "عدّل {actor} جهة اتصال الطوارئ {contact}.",
+      "emergency_contact_removed": "أزال {actor} جهة اتصال الطوارئ {contact}.",
+      "emergency_contact_reordered": "غيّر {actor} ترتيب جهات اتصال الطوارئ.",
+      "emergency_contact_copied": "نسخ {actor} جهات اتصال طوارئ من مشروع آخر ({count}).",
+      "emergency_plan_created": "بدأ {actor} المراجعة {planRevision} من خطة الطوارئ.",
+      "emergency_plan_updated": "عدّل {actor} المراجعة {planRevision} من خطة الطوارئ.",
+      "emergency_plan_submitted": "قدّم {actor} المراجعة {planRevision} من خطة الطوارئ للاعتماد.",
+      "emergency_plan_returned": "أعاد {actor} المراجعة {planRevision} من خطة الطوارئ: {reason}",
+      "emergency_plan_withdrawn": "سحب {actor} المراجعة {planRevision} من خطة الطوارئ.",
+      "emergency_plan_approved": "اعتمد {actor} المراجعة {planRevision} من خطة الطوارئ.",
+      "emergency_plan_superseded": "استُبدلت المراجعة {planRevision} من خطة الطوارئ.",
+      "emergency_plan_confirmed": "راجع {actor} خطة الطوارئ (المراجعة {planRevision}) وأكدها.",
+      "emergency_plan_discarded": "تجاهل {actor} مسودة المراجعة {planRevision} من خطة الطوارئ.",
+      "emergency_plan_file_added": "أضاف {actor} الملف {file} إلى خطة الطوارئ (المراجعة {planRevision}).",
+      "emergency_plan_file_removed": "أزال {actor} الملف {file} من خطة الطوارئ (المراجعة {planRevision}).",
+      "emergency_drill_planned": "خطط {actor} للتمرين {drill}.",
+      "emergency_drill_updated": "عدّل {actor} التمرين {drill}.",
+      "emergency_drill_held": "بدأ {actor} سجل التمرين {drill}.",
+      "emergency_drill_participants_changed": "غيّر {actor} المشاركين في {drill}.",
+      "emergency_drill_results_updated": "حفظ {actor} نتائج {drill}.",
+      "emergency_drill_improvement_added": "أضاف {actor} تحسينًا إلى {drill}.",
+      "emergency_drill_improvement_answered": "أجاب {actor} عن تحسين في {drill}.",
+      "emergency_drill_improvement_removed": "أزال {actor} تحسينًا من {drill}.",
+      "emergency_drill_action_raised": "أنشأ {actor} الإجراء {ref} من {drill}.",
+      "emergency_drill_file_added": "أضاف {actor} الملف {file} إلى {drill}.",
+      "emergency_drill_file_removed": "أزال {actor} الملف {file} من {drill}.",
+      "emergency_drill_closed": "أغلق {actor} التمرين {drill}.",
+      "emergency_drill_cancelled": "ألغى {actor} التمرين {drill}: {reason}",
+      "emergency_response_started": "بدأ {actor} سجل الاستجابة {response}.",
+      "emergency_response_entry_added": "كتب {actor} في {response}: {entry}.",
+      "emergency_response_entry_corrected": "صحّح {actor} قيدًا في {response}.",
+      "emergency_response_updated": "عدّل {actor} ملخص {response}.",
+      "emergency_response_event_linked": "ربط {actor} السجل {response} بحدث السلامة {event}.",
+      "emergency_response_improvement_added": "أضاف {actor} تحسينًا إلى {response}.",
+      "emergency_response_improvement_answered": "أجاب {actor} عن تحسين في {response}.",
+      "emergency_response_improvement_removed": "أزال {actor} تحسينًا من {response}.",
+      "emergency_response_action_raised": "أنشأ {actor} الإجراء {ref} من {response}.",
+      "emergency_response_file_added": "أضاف {actor} الملف {file} إلى {response}.",
+      "emergency_response_file_removed": "أزال {actor} الملف {file} من {response}.",
+      "emergency_response_closed": "أغلق {actor} سجل الاستجابة {response}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -2637,6 +2773,18 @@
       "empty": "لا شيء يحتاج إليك اليوم.",
       "loadMore": "تحميل المزيد",
       "linkOverdue": "إجراءاتي، المتأخرة: {count}"
+    },
+    "raise": {
+      "title": "إنشاء إجراء",
+      "missing": "أدخل المطلوب والمسؤول وتاريخ الاستحقاق.",
+      "what": "المطلوب",
+      "details": "التفاصيل",
+      "owner": "المسؤول",
+      "due": "تاريخ الاستحقاق",
+      "priority": "الأولوية"
+    },
+    "topic": {
+      "environment": "بيئي"
     }
   },
   "comments": {
@@ -2672,7 +2820,8 @@
       "syncCentre": "افتح مركز المزامنة",
       "routes": {
         "syncProbe": "سجل اختبار المزامنة (للتطوير)"
-      }
+      },
+      "emergency": "معلومات الطوارئ"
     },
     "centre": {
       "title": "المزامنة",
@@ -3196,7 +3345,8 @@
       "type": "تفتيش",
       "itemType": "بند تفتيش"
     },
-    "outboxFallback": "تفتيش"
+    "outboxFallback": "تفتيش",
+    "allCategories": "كل الفئات"
   },
   "safetyEvents": {
     "underReview": "قيد المراجعة",
@@ -3230,6 +3380,12 @@
         "medium": "علاج طبي؛ ضرر أو تسرب بسيط.",
         "high": "إصابة مضيعة للوقت؛ ضرر أو تسرب جسيم.",
         "critical": "وفاة أو عجز دائم؛ حريق أو تسرب كبير."
+      },
+      "environmentGuidance": {
+        "low": "محدود المكان ونُظّف فورًا.",
+        "medium": "محدود ويحتاج إلى تنظيف.",
+        "high": "جسيم أو وصل إلى خارج الموقع.",
+        "critical": "ضرر كبير أو دائم."
       }
     },
     "risk": {
@@ -3289,7 +3445,8 @@
       "areaRequired": "اختر منطقة.",
       "outcomeRequired": "اذكر ما كان يمكن أن يحدث (10 أحرف على الأقل).",
       "injuredRequired": "أضف الشخص المصاب.",
-      "future": "لا يمكن أن يكون الوقت في المستقبل."
+      "future": "لا يمكن أن يكون الوقت في المستقبل.",
+      "environmentHelp": "مثل: خلط النفايات أو حرقها، غبار، برميل يسرّب، مصرف مسدود، إضرار بالأشجار."
     },
     "people": {
       "titleInjured": "المصابون أو المعنيون",
@@ -3387,7 +3544,15 @@
       "family": "النوع",
       "anyFamily": "أي نوع",
       "showVoided": "إظهار الملغاة",
-      "empty": "لا توجد أحداث سلامة مطابقة."
+      "empty": "لا توجد أحداث سلامة مطابقة.",
+      "environment": "بيئي",
+      "anyEnvironment": "بيئي أو غير بيئي",
+      "environments": {
+        "true": "كل الأحداث البيئية",
+        "general": "بيئي وليس انسكابًا",
+        "spill": "انسكابات",
+        "significant": "انسكابات جسيمة"
+      }
     },
     "page": {
       "title": "حدث سلامة",
@@ -3456,7 +3621,10 @@
       "reason": "السبب",
       "statement": "الإفادة",
       "statementTitle": "إفادة {name}",
-      "tooShort": "اكتب {min} أحرف على الأقل."
+      "tooShort": "اكتب {min} أحرف على الأقل.",
+      "spill": "الانسكاب",
+      "spillMissing": "تفاصيل الانسكاب ناقصة",
+      "editSpill": "تعديل تفاصيل الانسكاب"
     },
     "review": {
       "title": "المراجعة",
@@ -3565,7 +3733,14 @@
         "required": "مطلوب",
         "optional": "اختياري"
       },
-      "areaRequired": "المنطقة مطلوبة"
+      "areaRequired": "المنطقة مطلوبة",
+      "environmentLabel": "بيئي",
+      "environmentHint": "يطلب «انسكاب» من المُبلِّغ المادة والكمية وإلى أين وصلت.",
+      "environment": {
+        "none": "غير بيئي",
+        "general": "بيئي",
+        "spill": "انسكاب"
+      }
     },
     "matrix": {
       "title": "مصفوفة المخاطر",
@@ -3586,6 +3761,59 @@
       "versions": "الإصدارات",
       "versionLine": "الإصدار {version} · {size} · {date} · {name}",
       "system": "افتراضي"
+    },
+    "environmental": "بيئي",
+    "spill": {
+      "significant": "انسكاب جسيم",
+      "title": "تفاصيل الانسكاب",
+      "substance": "المادة المنسكبة",
+      "choose": "اختر",
+      "substances": {
+        "fuel": "وقود",
+        "oil": "زيت",
+        "hydraulic_fluid": "سائل هيدروليكي",
+        "paint_solvent": "طلاء أو مذيب",
+        "chemical": "مادة كيميائية",
+        "concrete_washout": "مياه غسل الخرسانة",
+        "sewage": "مياه صرف صحي",
+        "other": "أخرى"
+      },
+      "productName": "اسم المنتج",
+      "quantity": "الكمية (تقديرية)",
+      "unit": "الوحدة",
+      "units": {
+        "l": "لتر",
+        "kg": "كغ"
+      },
+      "notKnown": "غير معروفة",
+      "reached": "إلى أين وصل؟",
+      "places": {
+        "hard_surface": "سطح صلب",
+        "soil": "التربة",
+        "drain": "مصرف",
+        "water_body": "مياه: بحر أو وادٍ أو مياه جوفية",
+        "outside_site": "خارج الموقع"
+      },
+      "significantHint": "يحتاج هذا الانسكاب إلى تحقيق. سيُبلَّغ فريق السلامة لديك الآن.",
+      "contained": "هل تم احتواؤه؟",
+      "containedValues": {
+        "yes": "نعم",
+        "partly": "جزئيًا",
+        "no": "لا"
+      },
+      "cleanUp": "ما تم من تنظيف حتى الآن",
+      "recovered": "الكمية المستردة",
+      "separator": "، ",
+      "reason": "سبب التغيير",
+      "reasonMissing": "أدخل سببًا من 5 أحرف على الأقل.",
+      "problems": {
+        "substance": "اختر المادة المنسكبة.",
+        "productName": "أدخل اسم المنتج.",
+        "quantity": "أدخل الكمية أو اختر «غير معروفة».",
+        "reached": "اختر إلى أين وصل الانسكاب.",
+        "contained": "حدد هل تم احتواء الانسكاب.",
+        "recovered": "لا يمكن أن تزيد الكمية المستردة على الكمية المنسكبة."
+      }
     }
   },
   "riskAssessments": {
@@ -4849,7 +5077,8 @@
       "existingHint": "الرمز المطابق لمعدة مسجلة لدى شركتك.",
       "schedules": "جداول التفتيش",
       "fromOn": "في هذا المشروع منذ",
-      "place": "المكان"
+      "place": "المكان",
+      "placeWarning": "حدد المكان ليجد الناس هذه المعدة عند الطوارئ."
     },
     "form": {
       "edit": "تعديل المعدة",
@@ -5104,7 +5333,681 @@
       "addSchedule": "إضافة نموذج",
       "templateRetired": "نموذج متوقف",
       "required": "الشهادات المطلوبة",
-      "missing": "أدخل اسمًا ومدة تنبيه أقصر من كل فترة."
+      "missing": "أدخل اسمًا ومدة تنبيه أقصر من كل فترة.",
+      "emergency": "معدات طوارئ",
+      "emergencyHint": "تظهر معدات هذه الفئة حسب المنطقة في تبويب الطوارئ لكل مشروع."
+    }
+  },
+  "recordFiles": {
+    "open": "فتح {name}",
+    "remove": "إزالة {name}"
+  },
+  "environment": {
+    "overview": {
+      "title": "البيئة",
+      "retry": "حاول مرة أخرى",
+      "reportObservation": "الإبلاغ عن خطر بيئي",
+      "reportSpill": "الإبلاغ عن انسكاب",
+      "recordWaste": "تسجيل نفايات",
+      "counts": {
+        "events": "أحداث مفتوحة",
+        "significant": "انسكابات جسيمة",
+        "actions": "إجراءات مفتوحة",
+        "overdue": "إجراءات متأخرة",
+        "proof": "إثبات تخلص ناقص"
+      },
+      "empty": "لا توجد سجلات بيئية بعد",
+      "all": "عرض الكل",
+      "events": "الأحداث",
+      "actions": "الإجراءات",
+      "inspections": "التفتيش",
+      "noInspections": "لا توجد عمليات تفتيش بيئي بعد.",
+      "startInspection": "بدء تفتيش",
+      "waste": "النفايات",
+      "thisMonth": "هذا الشهر",
+      "noWaste": "لم تُسجل نفايات هذا الشهر.",
+      "failed": "{count, plural, zero {# بند غير مطابق} one {بند واحد غير مطابق} two {بندان غير مطابقين} few {# بنود غير مطابقة} many {# بندًا غير مطابق} other {# بند غير مطابق}}"
+    },
+    "waste": {
+      "title": "النفايات",
+      "recordTitle": "سجل نفايات",
+      "back": "العودة إلى البيئة",
+      "backToList": "العودة إلى النفايات",
+      "new": "تسجيل نفايات",
+      "show": "عرض",
+      "all": "الكل",
+      "proofMissing": "إثبات التخلص ناقص",
+      "hazardous": "خطرة",
+      "notHazardous": "غير خطرة",
+      "voided": "ملغى",
+      "search": "ابحث بالرقم أو الناقل أو المستند",
+      "filters": "عوامل التصفية",
+      "from": "من",
+      "to": "إلى",
+      "anyType": "أي نوع",
+      "anyTreatment": "أي معالجة",
+      "anyHazard": "خطرة أو غير خطرة",
+      "showVoided": "إظهار الملغاة",
+      "empty": "لا توجد سجلات نفايات مطابقة.",
+      "totals": "الإجمالي",
+      "more": "تحميل المزيد",
+      "voidedBy": "ألغاه {name} في {date}: {reason}",
+      "fileFailed": "حُفظ السجل ولم يُحفظ ملفه. أضف الملف مرة أخرى.",
+      "raiseAction": "إنشاء إجراء",
+      "void": "إلغاء السجل",
+      "voidTitle": "إلغاء السجل {ref}",
+      "voidMeaning": "يبقى السجل ظاهرًا كملغى ولا يُحتسب في الإجماليات. لا يمكن التراجع عن ذلك.",
+      "reason": "السبب",
+      "reasonMissing": "أدخل سببًا من 5 أحرف على الأقل.",
+      "recorded": "سُجل",
+      "files": "الملفات",
+      "noFiles": "لا توجد ملفات بعد.",
+      "fileKind": "نوع الملف",
+      "adding": "جارٍ الإضافة…",
+      "addFile": "إضافة ملف",
+      "actions": "الإجراءات",
+      "units": {
+        "kg": "كيلوغرام",
+        "t": "طن",
+        "m3": "متر مكعب",
+        "l": "لتر",
+        "container": "حاويات"
+      },
+      "quantity": {
+        "kg": "{value} كغ",
+        "t": "{value} طن",
+        "m3": "{value} م³",
+        "l": "{value} لتر",
+        "container": "{count, plural, zero {{value} حاوية} one {حاوية واحدة} two {حاويتان} few {{value} حاويات} many {{value} حاوية} other {{value} حاوية}}"
+      },
+      "treatments": {
+        "reuse": "إعادة استخدام",
+        "recycling": "إعادة تدوير",
+        "treatment": "معالجة",
+        "incineration": "حرق",
+        "landfill": "مردم",
+        "other": "أخرى"
+      },
+      "fileKinds": {
+        "transport_document": "مستند النقل",
+        "disposal_proof": "إثبات التخلص",
+        "photo": "صورة",
+        "other": "أخرى"
+      },
+      "form": {
+        "new": "تسجيل نفايات",
+        "edit": "تعديل",
+        "collectedOn": "تاريخ النقل",
+        "type": "نوع النفايات",
+        "chooseType": "اختر نوعًا",
+        "hazardousHint": "تتطلب النفايات الخطرة الناقل والوجهة ورقم مستند النقل.",
+        "quantity": "الكمية",
+        "unit": "الوحدة",
+        "treatment": "المعالجة",
+        "chooseTreatment": "اختر طريقة المعالجة",
+        "collector": "الناقل",
+        "destination": "الوجهة",
+        "documentNumber": "رقم مستند النقل",
+        "plate": "لوحة المركبة",
+        "place": "المكان في الموقع",
+        "note": "ملاحظة",
+        "addDocument": "إضافة مستند النقل",
+        "changeDocument": "تغيير المستند",
+        "optionsFailed": "تعذر تحميل أنواع النفايات. أغلق النافذة وحاول مرة أخرى.",
+        "problems": {
+          "type": "اختر نوع النفايات.",
+          "quantity": "أدخل كمية أكبر من 0.",
+          "future": "لا يمكن أن يكون التاريخ في المستقبل.",
+          "tooOld": "يجب ألا يتجاوز التاريخ {days} يومًا مضت.",
+          "treatment": "اختر طريقة المعالجة.",
+          "hazardous": "تتطلب النفايات الخطرة الناقل والوجهة ورقم المستند."
+        }
+      },
+      "locked": "لا يمكن تعديل هذا السجل بعد مرور أكثر من {days} يومًا. إن كان خاطئًا فألغه وسجّله من جديد."
+    },
+    "settings": {
+      "title": "أنواع النفايات",
+      "intro": "تختار المشاريع من هذه القائمة عند تسجيل النفايات.",
+      "new": "نوع نفايات جديد",
+      "edit": "تعديل نوع النفايات",
+      "retired": "متوقف",
+      "retire": "إيقاف",
+      "reactivate": "إعادة التفعيل",
+      "moveUp": "نقل {name} إلى أعلى",
+      "moveDown": "نقل {name} إلى أسفل",
+      "missing": "أدخل اسمًا بالإنجليزية أو العربية.",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "unit": "الوحدة المعتادة",
+      "hazardousHint": "تتطلب سجلات هذا النوع الناقل والوجهة ورقم المستند.",
+      "hazardousInUse": "لا يمكن تغيير ذلك: توجد سجلات تستخدم هذا النوع."
+    }
+  },
+  "emergency": {
+    "title": "الطوارئ",
+    "back": "العودة إلى الطوارئ",
+    "more": "تحميل المزيد",
+    "alarmNote": "هذا التطبيق لا يطلق الإنذار. استخدم إنذار الموقع واتصل برقم الطوارئ.",
+    "inProgress": "استجابة جارية:",
+    "noAssemblyPoints": "تظهر نقاط التجمع هنا بعد اعتماد خطة الطوارئ. اسأل مشرفك.",
+    "noPlan": "لا توجد خطة طوارئ معتمدة بعد",
+    "openPlan": "فتح الخطة",
+    "seePlan": "الانتقال إلى الخطة",
+    "planApproved": "المراجعة {revision}، اعتُمدت في {date}",
+    "planDraft": "تجري كتابة المراجعة {revision}.",
+    "planWaiting": "المراجعة {revision} بانتظار الاعتماد.",
+    "reviewOn": "المراجعة التالية في {date}",
+    "reviewOverdue": "تأخرت المراجعة منذ {date}",
+    "allDrills": "كل التمارين",
+    "lastDrill": "آخر تمرين",
+    "noDrills": "لم يُجرَ أي تمرين بعد.",
+    "allEquipment": "كل المعدات",
+    "allResponses": "كل السجلات",
+    "reasonShort": "أدخل {min} أحرف على الأقل.",
+    "contacts": {
+      "title": "اتصل",
+      "done": "تم",
+      "manage": "تعديل جهات الاتصال",
+      "emptyManager": "أضف أرقام الطوارئ.",
+      "emptyReader": "اسأل مشرفك عن أرقام الطوارئ.",
+      "groups": {
+        "external": "خدمات الطوارئ",
+        "team": "فريق الطوارئ في الموقع"
+      },
+      "add": {
+        "external": "إضافة خدمة",
+        "team": "إضافة شخص"
+      },
+      "edit": "تعديل جهة الاتصال",
+      "editName": "تعديل {name}",
+      "removeName": "إزالة {name}",
+      "moveUp": "نقل {name} إلى أعلى",
+      "moveDown": "نقل {name} إلى أسفل",
+      "removeTitle": "إزالة جهة الاتصال هذه؟",
+      "removeBody": "لن يظهر {name} في قائمة الاتصال بعد الآن.",
+      "left": "لم يعد في هذا المشروع",
+      "callLabel": "الاتصال بـ {name}، {phone}",
+      "copy": "نسخ {phone}",
+      "copied": "تم النسخ",
+      "everyoneSees": "سيرى كل من في هذا المشروع رقم الهاتف هذا.",
+      "role": "الدور",
+      "chooseRole": "اختر دورًا",
+      "roleName": "اسم الدور",
+      "findPerson": "ابحث عن شخص في هذا المشروع",
+      "name": "الاسم",
+      "phone": "رقم الهاتف",
+      "phoneAlt": "رقم هاتف ثانٍ",
+      "phoneHint": {
+        "external": "رقم قصير مثل 998 أو رقم كامل.",
+        "team": "الرقم الكامل، مثل 05xxxxxxxx أو ‎+966…"
+      },
+      "hours": "أوقات التوفر",
+      "note": "ملاحظة",
+      "copyFrom": "نسخ من مشروع آخر",
+      "copySubmit": "نسخ",
+      "checkNumbers": "تحقق من صحة كل رقم لهذا الموقع قبل نسخه.",
+      "project": "المشروع",
+      "chooseProject": "اختر مشروعًا",
+      "nothingToCopy": "لا توجد خدمات طوارئ لنسخها في هذا المشروع.",
+      "problems": {
+        "role": "اختر دورًا.",
+        "roleName": "أدخل اسم الدور.",
+        "name": "أدخل اسمًا.",
+        "phone": {
+          "external": "أدخل رقمًا قصيرًا من 3 إلى 6 أرقام أو رقم هاتف كاملًا.",
+          "team": "أدخل رقم هاتف كاملًا."
+        },
+        "copy": "اختر مشروعًا وجهة اتصال واحدة على الأقل."
+      },
+      "roles": {
+        "civil_defence": "الدفاع المدني (الحريق)",
+        "ambulance": "الإسعاف",
+        "police": "الشرطة",
+        "hospital": "المستشفى",
+        "utility": "شركة الكهرباء أو الغاز أو المياه",
+        "environmental_authority": "الجهة البيئية المختصة",
+        "incident_controller": "قائد الحادث",
+        "fire_warden": "مراقب الحريق",
+        "first_aider": "مسعف أولي",
+        "rescue_team": "فريق الإنقاذ",
+        "security": "الأمن",
+        "spill_team": "فريق الانسكابات",
+        "other": "أخرى"
+      }
+    },
+    "offline": {
+      "title": "معلومات الطوارئ",
+      "open": "فتح معلومات الطوارئ المحفوظة",
+      "none": "لا توجد معلومات طوارئ محفوظة على هذا الجهاز. افتح مشروعًا مرة واحدة مع وجود اتصال.",
+      "missing": "معلومات الطوارئ لهذا المشروع غير موجودة على هذا الجهاز.",
+      "project": "المشروع",
+      "choose": "اختر مشروعًا",
+      "savedOn": "حُفظت على هذا الجهاز في {date}",
+      "old": "مضى على هذه النسخة أكثر من 7 أيام. اتصل بالإنترنت لتحديثها."
+    },
+    "equipment": {
+      "title": "معدات الطوارئ",
+      "add": "إضافة معدة",
+      "category": "الفئة",
+      "anyCategory": "أي فئة",
+      "attention": "تحتاج إلى متابعة",
+      "empty": "لا توجد معدات طوارئ لعرضها.",
+      "noPlace": "لم يُحدد المكان",
+      "lastPassed": "آخر اجتياز في {date}",
+      "neverPassed": "لم تُفتش بعد",
+      "counts": "{items, plural, zero {# معدة} one {معدة واحدة} two {معدتان} few {# معدات} many {# معدة} other {# معدة}} · لا تُستخدم: {doNotUse} · متأخرة: {overdue} · بلا مكان: {noPlace}"
+    },
+    "files": {
+      "title": "الملفات",
+      "none": "لا توجد ملفات بعد.",
+      "add": "إضافة ملف",
+      "adding": "جارٍ الإضافة…"
+    },
+    "improvements": {
+      "title": "التحسينات",
+      "none": "لا توجد تحسينات بعد.",
+      "number": "التحسين {seq}",
+      "answered": "تمت الإجابة",
+      "unanswered": "يحتاج إلى إجراء أو سبب",
+      "noAction": "لا حاجة إلى إجراء",
+      "noActionBecause": "لا حاجة إلى إجراء:",
+      "raise": "إنشاء إجراء",
+      "add": "إضافة تحسين",
+      "edit": "تعديل التحسين",
+      "what": "ما الذي ينبغي تحسينه؟",
+      "reason": "لماذا لا حاجة إلى إجراء؟",
+      "textShort": "صف التحسين."
+    },
+    "plannedDrills": "{count, plural, zero {# تمرين مخطط} one {تمرين مخطط واحد} two {تمرينان مخططان} few {# تمارين مخططة} many {# تمرينًا مخططًا} other {# تمرين مخطط}}",
+    "plan": {
+      "title": "خطة الاستجابة للطوارئ",
+      "backToCurrent": "العودة إلى الخطة الحالية",
+      "inForce": "سارية: المراجعة {revision}",
+      "openRevision": "قيد الإعداد: المراجعة {revision}",
+      "rev": "المراجعة {revision}",
+      "write": "كتابة الخطة",
+      "newRevision": "بدء مراجعة جديدة",
+      "earlier": "المراجعات السابقة",
+      "earlierItem": "المراجعة {revision}، من {from} إلى {to}",
+      "state": {
+        "draft": "مسودة المراجعة {revision}",
+        "submitted": "المراجعة {revision}، بانتظار الاعتماد",
+        "approved": "المراجعة {revision}، سارية",
+        "superseded": "المراجعة {revision}، مستبدلة"
+      },
+      "approvedBy": "اعتمدها {name} في {date}",
+      "selfApproved": "اعتمدها كاتبها: لم يكن في المشروع غيره من يستطيع اعتمادها.",
+      "submittedBy": "قدّمها {name}، {date}",
+      "reviewOn": "المراجعة التالية في {date}",
+      "reviewOverdue": "تأخرت المراجعة منذ {date}",
+      "changeNote": "ما الذي تغيّر",
+      "returned": "أُعيدت: {reason}",
+      "missingTitle": "ما ينقص قبل التقديم:",
+      "missing": {
+        "alarm": "كيفية إطلاق الإنذار",
+        "assembly_points": "نقطة تجمع واحدة على الأقل",
+        "assembly_point_name": "اسم نقطة تجمع",
+        "hospital": "أقرب مستشفى وطريق الوصول إليه",
+        "scenarios": "سيناريو واحد على الأقل",
+        "scenario_title": "عنوان سيناريو",
+        "scenario_steps": "خطوات سيناريو",
+        "outline_unconfirmed": "التحقق من الخطوات النموذجية",
+        "change_note": "ما الذي تغيّر في هذه المراجعة"
+      },
+      "blockedAsAuthor": "عملت على هذه المراجعة، لذا يجب أن يعتمدها شخص آخر.",
+      "submit": "تقديم للاعتماد",
+      "approve": "اعتماد",
+      "approveBody": "سيُطلب من كل من في المشروع قراءة هذه المراجعة، وستحل محل المراجعة السارية.",
+      "return": "إعادة للتعديل",
+      "returnReason": "ما الذي يجب تغييره؟",
+      "withdraw": "سحب",
+      "confirm": "رُوجعت وما زالت صحيحة",
+      "confirmBody": "استخدم هذا إذا راجعت الخطة ولا حاجة إلى أي تغيير.",
+      "confirmNote": "ما الذي تحققت منه؟",
+      "noteProblem": "اكتب ما تحققت منه، 5 أحرف على الأقل.",
+      "nextReview": "تاريخ المراجعة التالية",
+      "reviewProblem": "اختر تاريخ مراجعة بين شهر و24 شهرًا من اليوم.",
+      "discard": "تجاهل المسودة",
+      "discardBody": "تُحذف المسودة وملفاتها، وتبقى الخطة السارية.",
+      "print": "طباعة",
+      "openMap": "فتح في الخريطة",
+      "assemblyPoints": "نقاط التجمع",
+      "alarm": "إطلاق الإنذار",
+      "scenarios": "ماذا تفعل",
+      "hospital": "أقرب مستشفى",
+      "scope": "الموقع والنطاق",
+      "files": "مخططات الموقع والملفات",
+      "noFiles": "لا توجد ملفات بعد.",
+      "addFile": "إضافة ملف",
+      "kinds": {
+        "fire": "حريق",
+        "evacuation": "إخلاء",
+        "medical": "حالة طبية طارئة",
+        "spill": "انسكاب",
+        "collapse": "انهيار",
+        "rescue_height": "إنقاذ من ارتفاع",
+        "weather": "طقس شديد",
+        "electric_shock": "صعق كهربائي",
+        "other": "أخرى"
+      },
+      "editor": {
+        "language": "لغة الخطة",
+        "languageHint": "اكتب الخطة باللغة التي يقرؤها معظم العاملين في الموقع.",
+        "languages": {
+          "en": "الإنجليزية",
+          "ar": "العربية"
+        },
+        "alarmHint": "من يطلقه، وكيف يكون صوته، وبمن يُتصل أولًا.",
+        "pointName": "الاسم",
+        "pointNo": "نقطة التجمع {number}",
+        "directions": "كيفية الوصول",
+        "place": "المكان في المشروع",
+        "useLocation": "استخدام موقعي الحالي",
+        "clearLocation": "إزالة النقطة من الخريطة",
+        "locationFailed": "تعذرت قراءة موقعك. اسمح بالوصول إلى الموقع أو صف طريق الوصول.",
+        "addPoint": "إضافة نقطة تجمع",
+        "hospitalName": "المستشفى",
+        "hospitalDirections": "طريق الوصول من الموقع",
+        "hospitalPhone": "رقم الهاتف",
+        "outline": "البدء من",
+        "blankScenario": "سيناريو فارغ",
+        "addScenario": "إضافة سيناريو",
+        "scenarioTitle": "السيناريو",
+        "scenarioNo": "السيناريو {number}",
+        "stepNo": "الخطوة {number}",
+        "stepText": "المطلوب في الخطوة {number}",
+        "stepWho": "من ينفذ الخطوة {number}",
+        "who": "من (اختياري)",
+        "addStep": "إضافة خطوة",
+        "outlineWarning": "هذه خطوات نموذجية. عدّلها لتناسب هذا الموقع أو أكد أنها مناسبة.",
+        "outlineConfirmed": "تحققت من هذه الخطوات لهذا الموقع.",
+        "intervals": "كم مرة تُجرى التمارين",
+        "interval": {
+          "fire": "تمرين الحريق، كل … أشهر",
+          "evacuation": "تمرين الإخلاء، كل … أشهر"
+        },
+        "intervalProblem": "أدخل فترات التمارين بالأشهر الكاملة، من 1 إلى 24.",
+        "moveUp": "نقل {name} إلى أعلى",
+        "moveDown": "نقل {name} إلى أسفل",
+        "remove": "إزالة {name}",
+        "unsaved": "لديك تغييرات غير محفوظة.",
+        "allSaved": "كل التغييرات محفوظة."
+      }
+    },
+    "drills": {
+      "title": "التمارين",
+      "recordTitle": "تمرين",
+      "back": "العودة إلى التمارين",
+      "type": {
+        "fire": "حريق",
+        "evacuation": "إخلاء",
+        "medical": "طبي",
+        "spill": "انسكاب",
+        "rescue": "إنقاذ",
+        "other": "أخرى"
+      },
+      "status": {
+        "planned": "مخطط",
+        "held": "أُجري والسجل مفتوح",
+        "closed": "مغلق"
+      },
+      "cancelled": "ملغى",
+      "unannounced": "غير معلن",
+      "result": {
+        "satisfactory": "مُرضٍ",
+        "needs_improvement": "يحتاج إلى تحسين",
+        "unsatisfactory": "غير مُرضٍ"
+      },
+      "statusLabel": "الحالة",
+      "anyType": "أي نوع",
+      "anyStatus": "أي حالة",
+      "from": "من",
+      "to": "إلى",
+      "showCancelled": "إظهار الملغاة",
+      "empty": "لا توجد تمارين مطابقة.",
+      "cancelledBecause": "أُلغي هذا التمرين: {reason}",
+      "closedBy": "أغلقه {name}، {date}. السجل للقراءة فقط.",
+      "hold": "أُجري التمرين",
+      "holdBody": "يفتح هذا نداء الحضور والنتائج.",
+      "cancel": "إلغاء التمرين",
+      "cancelReason": "لماذا أُلغي؟",
+      "observers": "المراقبون",
+      "improvementNo": "التحسين {seq}",
+      "managerCloses": "يغلق أحد المديرين التمرين عند اكتمال السجل.",
+      "missingTitle": "ما ينقص قبل إغلاق التمرين:",
+      "missingParts": {
+        "participants": "من شارك",
+        "not_marked": "أشخاص لم يُحدد وضعهم في نداء الحضور",
+        "missing_note": "كيف عُثر على شخص مفقود",
+        "alarm_at": "وقت الإنذار",
+        "accounted_at": "وقت التأكد من وجود الجميع",
+        "ended_at": "وقت انتهاء التمرين",
+        "result": "النتيجة العامة",
+        "findings": "ما سار جيدًا أو سيئًا",
+        "improvements": "تحسين واحد على الأقل",
+        "improvement_answer": "إجراء أو سبب لعدم الحاجة إليه"
+      },
+      "close": "إغلاق التمرين",
+      "saveFirst": "احفظ النتائج أولًا.",
+      "results": "النتائج",
+      "alarmAt": "إطلاق الإنذار",
+      "accountedAt": "التأكد من وجود الجميع",
+      "endedAt": "انتهاء التمرين",
+      "now": "الآن",
+      "timeProblems": {
+        "outOfOrder": "{field}: هذا الوقت أسبق من وقت قبله.",
+        "tooLong": "{field}: مضى أكثر من 24 ساعة على بدء التمرين."
+      },
+      "countsAsEvacuation": "جرى إخلاء الأشخاص، فيُحتسب أيضًا تمرين إخلاء",
+      "countsLabel": "يُحتسب تمرين إخلاء",
+      "evacuationLabel": "زمن الإخلاء",
+      "alarmHeard": "سُمع الإنذار في كل مكان",
+      "routesClear": "مسارات الهروب سالكة",
+      "equipmentWorked": "عملت معدات الطوارئ",
+      "check": {
+        "yes": "نعم",
+        "no": "لا",
+        "not_tested": "لم يُختبر",
+        "not_used": "لم تُستخدم"
+      },
+      "overall": "النتيجة العامة",
+      "chooseResult": "اختر نتيجة",
+      "wentWell": "ما سار جيدًا",
+      "wentBadly": "ما سار سيئًا",
+      "saveResults": "حفظ النتائج",
+      "form": {
+        "plan": "التخطيط لتمرين",
+        "record": "تسجيل تمرين",
+        "edit": "تعديل التمرين",
+        "type": "النوع",
+        "title": "العنوان",
+        "plannedAt": "الموعد المخطط",
+        "heldAt": "وقت الإجراء",
+        "announced": "الناس على علم بهذا التمرين",
+        "unannouncedHint": "لا يراه قبل إجرائه إلا من يديرونه.",
+        "noPlan": "لا توجد في هذا المشروع خطة طوارئ معتمدة بعد، فلا يوجد سيناريو لاختياره.",
+        "scenario": "السيناريو من الخطة",
+        "noScenario": "بلا سيناريو",
+        "assemblyPoints": "نقاط التجمع المستخدمة",
+        "place": "المكان",
+        "coordinator": "المنسق",
+        "observers": "المراقبون (حتى {max})",
+        "objectives": "الأهداف",
+        "optionsFailed": "تعذر تحميل الخيارات. أغلق النافذة وحاول مرة أخرى.",
+        "problems": {
+          "title": "أدخل عنوانًا.",
+          "when": "أدخل التاريخ والوقت.",
+          "past": "يجب أن يكون موعد التمرين المخطط في المستقبل. استخدم «تسجيل تمرين» لتمرين أُجري.",
+          "future": "لا يمكن أن يكون وقت إجراء التمرين في المستقبل."
+        }
+      },
+      "next": "{type, select, fire {تمرين الحريق التالي مستحق في {date}} other {تمرين الإخلاء التالي مستحق في {date}}}",
+      "overdueBy": "{days, plural, zero {متأخر # يوم} one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}",
+      "tookPart": "{count, plural, zero {شارك # شخص} one {شارك شخص واحد} two {شارك شخصان} few {شارك # أشخاص} many {شارك # شخصًا} other {شارك # شخص}}",
+      "missing": "{count, plural, zero {# شخص مفقود} one {شخص مفقود واحد} two {شخصان مفقودان} few {# أشخاص مفقودين} many {# شخصًا مفقودًا} other {# شخص مفقود}}",
+      "minutes": "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "evacuationTime": "زمن الإخلاء: {count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}"
+    },
+    "rollCall": {
+      "title": "نداء الحضور",
+      "counter": "شارك: {tookPart} · مفقود: {missing} · لم يُحدد: {open}",
+      "tookPartCount": "شارك: {count}",
+      "missingCount": "مفقود: {count}",
+      "openCount": "لم يُحدد: {count}",
+      "result": {
+        "not_marked": "لم يُحدد",
+        "took_part": "شارك",
+        "missing": "مفقود",
+        "excused": "معذور"
+      },
+      "loadCrew": "تحميل طاقم اليوم",
+      "loadCrewHint": "يضيف العمال المعينين في هذا المشروع يوم التمرين. لا يُضاف من هو في القائمة مرتين.",
+      "load": "تحميل",
+      "employer": "جهة العمل",
+      "anyEmployer": "كل جهات العمل",
+      "position": "المسمى الوظيفي",
+      "anyPosition": "كل المسميات",
+      "addWorker": "إضافة عامل",
+      "searchWorkers": "ابحث بالاسم أو الرقم الوظيفي",
+      "addUser": "إضافة مستخدم",
+      "user": "المستخدم",
+      "addVisitor": "إضافة زائر",
+      "visitorName": "اسم الزائر",
+      "company": "الشركة",
+      "addHeadcount": "إضافة مجموعة بالعدد",
+      "groupName": "المجموعة",
+      "number": "عدد الأشخاص",
+      "search": "ابحث في القائمة",
+      "onlyOpen": "من لم يُحدد فقط",
+      "empty": "لا أحد في القائمة بعد.",
+      "removePerson": "إزالة {name} من القائمة",
+      "showMore": "عرض المزيد ({count})",
+      "markRest": "تحديد الباقين كمشاركين ({count})",
+      "markRestBody": "افعل ذلك فقط بعد أن ترى الجميع في نقطة التجمع.",
+      "howFound": "كيف عُثر على {name}؟",
+      "howFoundHint": "أين ومتى عُثر عليه؟",
+      "note": "ملاحظة",
+      "saveNote": "حفظ",
+      "problems": {
+        "person": "اختر شخصًا.",
+        "name": "أدخل اسمًا.",
+        "headcount": "أدخل اسم المجموعة وعدد الأشخاص."
+      },
+      "headcount": "{count, plural, zero {# شخص بالعدد} one {شخص واحد بالعدد} two {شخصان بالعدد} few {# أشخاص بالعدد} many {# شخصًا بالعدد} other {# شخص بالعدد}}"
+    },
+    "responses": {
+      "title": "سجلات الاستجابة",
+      "recordTitle": "سجل استجابة",
+      "back": "العودة إلى سجلات الاستجابة",
+      "start": "بدء سجل استجابة",
+      "startNow": "بدء السجل",
+      "startMissing": "اختر النوع وأدخل عنوانًا قصيرًا.",
+      "callFirst": "أطلق الإنذار واتصل برقم الطوارئ قبل أن تكتب هنا.",
+      "typeLabel": "نوع حالة الطوارئ",
+      "titleLabel": "ماذا يحدث؟",
+      "type": {
+        "fire": "حريق",
+        "medical": "طبية",
+        "spill": "انسكاب",
+        "collapse": "انهيار",
+        "rescue": "إنقاذ",
+        "weather": "طقس",
+        "other": "أخرى"
+      },
+      "status": {
+        "open": "جارية",
+        "closed": "مغلق"
+      },
+      "closeKind": {
+        "started_in_error": "إنذار كاذب أو بدأ بالخطأ"
+      },
+      "show": "عرض",
+      "all": "الكل",
+      "empty": "لا توجد سجلات استجابة.",
+      "startedAt": "بدأت {date}",
+      "startTime": "وقت البدء",
+      "place": "المكان",
+      "closedBy": "أغلقه {name}، {date}. السجل للقراءة فقط.",
+      "entry": {
+        "alarm_raised": "أُطلق الإنذار",
+        "service_called": "اتُصل بخدمة الطوارئ",
+        "service_arrived": "وصلت خدمة الطوارئ",
+        "evacuation_started": "بدأ الإخلاء",
+        "all_accounted_for": "تم التأكد من وجود الجميع",
+        "area_safe": "المنطقة آمنة",
+        "site_reopened": "أُعيد فتح الموقع",
+        "note": "ملاحظة"
+      },
+      "noteLabel": "ماذا حدث",
+      "noNames": "لا تكتب أسماء المصابين هنا. سجّلها في حدث السلامة.",
+      "entryTime": "الوقت إن لم يكن الآن",
+      "entryTimeRequired": "الوقت",
+      "entryKind": "القيد",
+      "entryMissing": "أدخل الوقت وما حدث.",
+      "addEntry": "إضافة إلى السجل",
+      "notSaved": "لم يُحفظ. حاول مرة أخرى.",
+      "tryAgain": "حاول مرة أخرى",
+      "changeText": "تعديل النص",
+      "log": "السجل",
+      "noEntries": "لم يُكتب شيء بعد.",
+      "writtenAt": "كُتب في {time}",
+      "corrected": "صُحّح",
+      "correction": "تصحيح",
+      "correct": "تصحيح",
+      "correctBody": "يبقى القيد الأول في السجل مشطوبًا.",
+      "summary": "الملخص",
+      "editDetails": "تعديل النوع والعنوان والمكان",
+      "endedAt": "وقت الانتهاء",
+      "endProblem": "لا يمكن أن يكون الانتهاء قبل البدء.",
+      "now": "الآن",
+      "services": "خدمات الطوارئ التي حضرت",
+      "noServices": "لا شيء",
+      "evacuated": "عدد من أُخلوا",
+      "evacuatedProblem": "أدخل عددًا صحيحًا للأشخاص.",
+      "accountedFor": "هل تم التأكد من وجود الجميع؟",
+      "accounted": {
+        "yes": "نعم",
+        "no": "لا",
+        "not_needed": "لا حاجة لذلك"
+      },
+      "planFollowed": "هل اتُبعت خطة الطوارئ؟",
+      "followed": {
+        "yes": "نعم",
+        "partly": "جزئيًا",
+        "no": "لا",
+        "no_plan": "لم تكن هناك خطة"
+      },
+      "planNote": "ما الذي اختلف عن الخطة",
+      "planRevision": "الخطة السارية",
+      "revision": "المراجعة {revision}",
+      "choose": "اختر",
+      "outcome": "كيف انتهت",
+      "lessons": "الدروس المستفادة",
+      "safetyEvent": "حدث السلامة",
+      "chooseEvent": "اختر حدث السلامة",
+      "linkedHidden": "مرتبط بحدث سلامة لا يمكنك فتحه.",
+      "noEvent": "لا حاجة إلى حدث سلامة",
+      "noEventReason": "لماذا لا حاجة إلى حدث سلامة؟",
+      "noEventProblem": "اذكر سبب عدم الحاجة إلى حدث سلامة، 5 أحرف على الأقل.",
+      "reportEvent": "الإبلاغ عن الحدث",
+      "saveSummary": "حفظ الملخص",
+      "saveFirst": "احفظ الملخص أولًا.",
+      "improvementNo": "التحسين {seq}",
+      "missingTitle": "ما ينقص قبل إغلاق السجل:",
+      "missingParts": {
+        "ended_at": "وقت الانتهاء",
+        "services": "خدمات الطوارئ التي حضرت",
+        "accounted_for": "هل تم التأكد من وجود الجميع",
+        "plan_followed": "هل اتُبعت الخطة",
+        "plan_note": "ما الذي اختلف عن الخطة",
+        "outcome": "كيف انتهت",
+        "safety_event": "حدث السلامة أو سبب عدم الحاجة إليه",
+        "improvement_answer": "إجراء أو سبب لعدم الحاجة إليه"
+      },
+      "close": "إغلاق السجل",
+      "errorReason": "ماذا حدث؟",
+      "linkedLog": "سجل الاستجابة",
+      "count": "{count, plural, zero {# سجل} one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}"
     }
   }
 }

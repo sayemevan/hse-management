@@ -403,6 +403,7 @@ describe('PLT-10 / PLT-15 daily lifecycle job', () => {
       'sync.maintenance',
       'inspections.due',
       'equipment.due',
+      'emergency.due',
       'safety_events.due',
       'risk_assessments.review_due',
     ]);

@@ -400,9 +400,9 @@ describe("PLT-34 risk matrix", () => {
 });
 
 describe("PLT-33 settings", () => {
-  it("seeds ten types, eleven categories and the cause lists once; the pack has an ETag", async () => {
+  it("seeds twelve types, eleven categories and the cause lists once; the pack has an ETag", async () => {
     const t = await team();
-    expect(t.settings.types).toHaveLength(10);
+    expect(t.settings.types).toHaveLength(12);
     expect(t.settings.lists.category).toHaveLength(11);
     expect(t.settings.lists.root_cause).toHaveLength(7);
     await t.manager.client.call("GET", "/safety-event-settings");
@@ -411,7 +411,7 @@ describe("PLT-33 settings", () => {
         "SELECT count(*) AS n FROM safety_event_type WHERE company_id = ?",
         t.target.id,
       ),
-    ).toBe(10);
+    ).toBe(12);
     const pack = await t.worker.client.raw(
       "GET",
       "/safety-event-settings/offline-pack",

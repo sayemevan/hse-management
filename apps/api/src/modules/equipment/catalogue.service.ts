@@ -1,4 +1,5 @@
 import {
+  EMERGENCY_TEMPLATE_SEEDS,
   EQUIPMENT_CATEGORY_SEEDS,
   EQUIPMENT_LIMITS,
   EQUIPMENT_TEMPLATE_CATEGORY,
@@ -10,7 +11,6 @@ import {
   type EquipmentTemplateSeed,
   generateId,
   normalizeSearchText,
-  type TemplateContent,
 } from '@hse/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -19,42 +19,18 @@ import type { Principal } from '../../core/auth/principal';
 import type { TenantCompany } from '../../core/context/tenant';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors/app-error';
 import { UnitOfWork } from '../../database/unit-of-work';
-import { TemplateService } from '../inspection';
+import { isSeedRace, SeedMarks } from '../../platform/seed-marks';
+import { checklistContent, TemplateService } from '../inspection';
 import { type EquipmentContext, errorText } from './equipment-context';
 import { EquipmentLimitError, EquipmentTemplateRetiredError } from './equipment.errors';
 import { equipment, equipmentCategory, type EquipmentCategoryRow } from './equipment.schema';
 
+/** The mark of the US-108 categories. */
+const EMERGENCY_CATEGORIES = 'equipment_categories.emergency';
+
 type CategoryInput = z.output<typeof equipmentCategoryRequestSchema>;
 
 const key = (value: string | null | undefined) => (value ? normalizeSearchText(value) : null);
-
-/** O-271: a starter template as template content; a failed item always needs a photo. */
-function templateContent(seed: EquipmentTemplateSeed): TemplateContent {
-  return {
-    description: null,
-    results: ['pass', 'fail', 'not_applicable'],
-    scoring: { method: 'pass_fail', passMark: null },
-    needsApproval: seed.needsApproval,
-    areaRequired: false,
-    sections: [
-      {
-        key: generateId(),
-        title: { en: seed.sectionEn, ar: seed.sectionAr },
-        items: seed.items.map(([en, ar, critical]) => ({
-          key: generateId(),
-          question: { en, ar },
-          expected: null,
-          guidance: null,
-          weight: 1,
-          critical,
-          defaultPriority: critical ? 'high' : 'medium',
-          photoOnFail: true,
-          photoAlways: false,
-        })),
-      },
-    ],
-  };
-}
 
 /** US-095 (O-264): company equipment categories, and the O-271 starter templates. */
 export class EquipmentCatalogueService {
@@ -69,57 +45,134 @@ export class EquipmentCatalogueService {
       .where(eq(equipmentCategory.companyId, companyId))
       .limit(1)
       .get();
-    if (existing) return;
-    const templates = await new TemplateService(this.ctx.deps).seedTemplates(
-      { id: companyId },
-      EQUIPMENT_TEMPLATE_CATEGORY,
-      EQUIPMENT_TEMPLATE_SEEDS.map((seed) => ({
-        seedKey: seed.seedKey,
-        nameEn: seed.nameEn,
-        nameAr: seed.nameAr,
-        content: templateContent(seed),
-      })),
-    );
+    if (existing) return this.addEmergencyCategories(companyId);
+    const templates = await this.seedTemplates(companyId, [
+      ...EQUIPMENT_TEMPLATE_SEEDS,
+      ...EMERGENCY_TEMPLATE_SEEDS,
+    ]);
     const now = this.ctx.now();
-    const work = new UnitOfWork(db);
+    const work = new UnitOfWork(db).add(
+      new SeedMarks(db).mark(companyId, EMERGENCY_CATEGORIES, now),
+    );
     EQUIPMENT_CATEGORY_SEEDS.forEach((seed, position) => {
       work.add(
         db
           .insert(equipmentCategory)
-          .values({
-            id: generateId(),
-            companyId,
-            nameEn: seed.nameEn,
-            nameAr: seed.nameAr,
-            nameKeyEn: key(seed.nameEn),
-            nameKeyAr: key(seed.nameAr),
-            status: 'active',
-            // A template skipped because the company already uses its name has no default schedule.
-            defaultSchedules: seed.schedules.flatMap(({ template, unit, count }) => {
-              const templateId = templates.get(template);
-              return templateId
-                ? [
-                    {
-                      templateId,
-                      unit,
-                      count,
-                      noticeDays: equipmentDefaultNotice(unit, count),
-                    },
-                  ]
-                : [];
-            }),
-            requiredCertificates: [...seed.certificates],
-            position,
-            seedKey: seed.seedKey,
-            createdAt: now,
-            createdBy: null,
-            updatedAt: now,
-            updatedBy: null,
-          })
+          .values(this.seedValues(companyId, seed, position, templates))
           .onConflictDoNothing(),
       );
     });
-    await work.commit();
+    try {
+      await work.commit();
+    } catch (error) {
+      if (!isSeedRace(error)) throw error;
+    }
+  }
+
+  private seedTemplates(
+    companyId: string,
+    seeds: readonly EquipmentTemplateSeed[],
+  ): Promise<Map<string, string>> {
+    return new TemplateService(this.ctx.deps).seedTemplates(
+      { id: companyId },
+      EQUIPMENT_TEMPLATE_CATEGORY,
+      seeds.map((seed) => ({
+        seedKey: seed.seedKey,
+        nameEn: seed.nameEn,
+        nameAr: seed.nameAr,
+        content: checklistContent(seed),
+      })),
+    );
+  }
+
+  private seedValues(
+    companyId: string,
+    seed: (typeof EQUIPMENT_CATEGORY_SEEDS)[number],
+    position: number,
+    templates: ReadonlyMap<string, string>,
+  ): typeof equipmentCategory.$inferInsert {
+    const now = this.ctx.now();
+    return {
+      id: generateId(),
+      companyId,
+      nameEn: seed.nameEn,
+      nameAr: seed.nameAr,
+      nameKeyEn: key(seed.nameEn),
+      nameKeyAr: key(seed.nameAr),
+      status: 'active',
+      // A template skipped because the company already uses its name has no default schedule.
+      defaultSchedules: seed.schedules.flatMap(({ template, unit, count }) => {
+        const templateId = templates.get(template);
+        return templateId
+          ? [{ templateId, unit, count, noticeDays: equipmentDefaultNotice(unit, count) }]
+          : [];
+      }),
+      requiredCertificates: [...seed.certificates],
+      emergency: seed.emergency ?? false,
+      position,
+      seedKey: seed.seedKey,
+      createdAt: now,
+      createdBy: null,
+      updatedAt: now,
+      updatedBy: null,
+    };
+  }
+
+  /**
+   * US-108 (O-300): the emergency categories, added once to a company that already has categories.
+   * One whose name is taken, or that no longer fits, is skipped; the mark records it.
+   */
+  private async addEmergencyCategories(companyId: string): Promise<void> {
+    const { db } = this.ctx;
+    const marks = new SeedMarks(db);
+    if (await marks.done(companyId, EMERGENCY_CATEGORIES)) return;
+    const rows = await db
+      .select()
+      .from(equipmentCategory)
+      .where(eq(equipmentCategory.companyId, companyId))
+      .all();
+    const seeds = EQUIPMENT_CATEGORY_SEEDS.filter(
+      (seed) => seed.emergency && !rows.some((row) => row.seedKey === seed.seedKey),
+    );
+    const taken = new Set(rows.flatMap((row) => [row.nameKeyEn, row.nameKeyAr]));
+    const templates = await this.seedTemplates(companyId, [
+      ...EQUIPMENT_TEMPLATE_SEEDS,
+      ...EMERGENCY_TEMPLATE_SEEDS,
+    ]);
+    const work = new UnitOfWork(db);
+    const skipped: string[] = [];
+    let position = Math.max(-1, ...rows.map((row) => row.position));
+    let count = rows.length;
+    for (const seed of seeds) {
+      if (
+        count >= EQUIPMENT_LIMITS.categoriesMax ||
+        taken.has(key(seed.nameEn)) ||
+        taken.has(key(seed.nameAr))
+      ) {
+        skipped.push(seed.seedKey);
+        continue;
+      }
+      count += 1;
+      position += 1;
+      const values = this.seedValues(companyId, seed, position, templates);
+      work.add(
+        db.insert(equipmentCategory).values(values),
+        this.ctx.audit.entry({
+          action: 'equipment_category.seeded',
+          actorUserId: null,
+          companyId,
+          entityType: 'equipment_category',
+          entityId: values.id as string,
+          newValue: { seedKey: seed.seedKey },
+        }),
+      );
+    }
+    work.add(marks.mark(companyId, EMERGENCY_CATEGORIES, this.ctx.now(), skipped));
+    try {
+      await work.commit();
+    } catch (error) {
+      if (!isSeedRace(error)) throw error;
+    }
   }
 
   /** Active published templates for the forms, by name. */
@@ -172,6 +225,7 @@ export class EquipmentCatalogueService {
       status: row.status,
       defaultSchedules: row.defaultSchedules,
       requiredCertificates: row.requiredCertificates,
+      emergency: row.emergency,
       equipmentCount: countOf.get(row.id) ?? 0,
     }));
   }
@@ -211,6 +265,8 @@ export class EquipmentCatalogueService {
       nameKeyAr: key(input.nameAr),
       defaultSchedules: input.defaultSchedules,
       requiredCertificates: [...new Set(input.requiredCertificates)],
+      // Kept as it is when an older page doesn't send it.
+      ...(input.emergency === undefined ? {} : { emergency: input.emergency }),
     };
   }
 

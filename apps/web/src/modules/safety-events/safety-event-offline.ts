@@ -11,6 +11,8 @@ import {
   type SafetySeverity,
 } from "@hse/shared";
 
+import { createElement } from "react";
+
 import { publicEnv } from "@/config/public-env";
 import { syncAccessToken } from "@/modules/auth/auth-session";
 import {
@@ -22,6 +24,8 @@ import {
 import { enqueue, listOutbox } from "@/modules/offline/outbox";
 import type { CompressedPhoto } from "@/modules/offline/photo";
 import { registerOfflineEntity } from "@/modules/offline/registry";
+
+import { SpillConflictValue, type SpillForm } from "./spill-section";
 
 /** T-90: the pages that work offline. */
 export const MY_REPORTS_ROUTE = "/safety-events";
@@ -59,6 +63,8 @@ export interface ReportDraft {
   projectId: string;
   projectCode: string;
   body: Partial<ReportSafetyEventRequest>;
+  /** US-102: the spill section as typed; it may be unfinished. */
+  spill?: SpillForm;
   typeNameEn: string | null;
   typeNameAr: string | null;
   updatedAt: number;
@@ -401,6 +407,8 @@ export function registerSafetyEvents(): void {
     labelKey: "safetyEvents.offline.type",
     routes: [MY_REPORTS_ROUTE, REPORT_ROUTE],
     conflictFields: SAFETY_EVENT_CONFLICT_FIELDS,
+    renderValue: (field, value) =>
+      field === "spill" ? createElement(SpillConflictValue, { value }) : undefined,
     async fromServer(item) {
       const copy = await readCopy(item.userId, item.entityId);
       if (!copy) return;

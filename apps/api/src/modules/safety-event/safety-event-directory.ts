@@ -1,9 +1,10 @@
-import type { SafetyEventCountsDto } from "@hse/shared";
+import { type SafetyEventCountsDto, safetyEventReference } from "@hse/shared";
 import { and, eq, isNull, lt, sql } from "drizzle-orm";
 
 import type { Principal } from "../../core/auth/principal";
 import type { Database } from "../../database/client";
 import { PermissionResolver } from "../identity";
+import { ProjectDirectory } from "../project";
 import { safetyEvent, safetyEventInvestigation } from "./safety-event.schema";
 
 /** What other modules (dashboards later) may know about safety events (PLT-33 FR-7). */
@@ -49,6 +50,41 @@ export class SafetyEventDirectory {
       )
       .get();
     return team ? row.projectId : null;
+  }
+
+  /** The event as another record may name it: null when the principal can't see it now. */
+  async viewable(
+    principal: Principal,
+    companyId: string,
+    eventId: string,
+  ): Promise<{
+    projectId: string;
+    reference: string | null;
+    title: string;
+    voided: boolean;
+  } | null> {
+    const projectId = await this.viewableProject(principal, companyId, eventId);
+    if (!projectId) return null;
+    const [row, project] = await Promise.all([
+      this.db
+        .select({
+          number: safetyEvent.number,
+          title: safetyEvent.title,
+          voidedAt: safetyEvent.voidedAt,
+        })
+        .from(safetyEvent)
+        .where(eq(safetyEvent.id, eventId))
+        .get(),
+      new ProjectDirectory(this.db).get(companyId, projectId),
+    ]);
+    return row && project
+      ? {
+          projectId,
+          reference: safetyEventReference(project.code, row.number),
+          title: row.title,
+          voided: row.voidedAt !== null,
+        }
+      : null;
   }
 
   async summaryForProject(

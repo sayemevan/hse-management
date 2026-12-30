@@ -129,7 +129,11 @@ export function StartInspectionScreen() {
   const item = equipment.find((e) => e.id === equipmentId) ?? null;
   // The item's scheduled templates first; the one asked for, or the only one, is chosen already.
   const scheduled = item ? versions.filter((v) => item.templateIds.includes(v.templateId)) : [];
-  const listed = [...scheduled, ...versions.filter((v) => !scheduled.includes(v))];
+  // From the Environment tab (US-104): that category's templates first, the others stay reachable.
+  const category = params.get('category');
+  const inCategory = category ? versions.filter((v) => v.categoryId === category && !scheduled.includes(v)) : [];
+  const first = [...scheduled, ...inCategory];
+  const listed = [...first, ...versions.filter((v) => !first.includes(v))];
   const suggested =
     versions.find((v) => v.templateId === params.get('template')) ?? (scheduled.length === 1 ? scheduled[0] : undefined);
   const versionId = chosenVersion || (suggested?.versionId ?? '');

@@ -5,7 +5,7 @@ import type { Principal } from '../../core/auth/principal';
 import type { TenantCompany } from '../../core/context/tenant';
 import type { Database } from '../../database/client';
 import type { PermissionResolver } from '../identity';
-import { EquipmentService } from './equipment.service';
+import { type EmergencyItem, EquipmentService } from './equipment.service';
 
 /** What other modules may know about equipment (T-35, O-284). */
 export class EquipmentDirectory {
@@ -30,6 +30,11 @@ export class EquipmentDirectory {
     projectId: string,
   ): Promise<EquipmentPackItemDto[]> {
     return this.service.forProject(tenant, projectId);
+  }
+
+  /** US-108 (T-146): the project's emergency equipment, with its Area. */
+  emergencyForProject(tenant: TenantCompany, projectId: string): Promise<EmergencyItem[]> {
+    return this.service.emergencyForProject(tenant, projectId);
   }
 
   async availability(

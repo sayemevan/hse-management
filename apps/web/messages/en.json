@@ -106,7 +106,8 @@
     "myToolboxTalks": "My toolbox talks",
     "myPpe": "My PPE",
     "equipment": "Equipment register",
-    "equipmentCategories": "Equipment categories"
+    "equipmentCategories": "Equipment categories",
+    "wasteTypes": "Waste types"
   },
   "changePassword": {
     "title": "Change password",
@@ -351,7 +352,28 @@
     "EQUIPMENT_HOLD_CLOSED": "This equipment was already returned to service for this reason. Reload the page.",
     "EQUIPMENT_EVIDENCE_REQUIRED": "A later approved inspection or a repair is needed first.",
     "EQUIPMENT_SELF_RELEASE": "Someone else must return this equipment to service.",
-    "INSPECTION_SUBJECT_INVALID": "The equipment to inspect was not found on this project."
+    "INSPECTION_SUBJECT_INVALID": "The equipment to inspect was not found on this project.",
+    "SPILL_DETAILS_REQUIRED": "Add the spill details first.",
+    "WASTE_TYPE_INACTIVE": "This waste type is retired. Choose another.",
+    "WASTE_TYPE_LIMIT": "The most waste types allowed is {max}.",
+    "WASTE_TYPE_IN_USE": "Records already use this type, so “hazardous” can’t change.",
+    "WASTE_RECORD_LOCKED": "This waste record can no longer be edited.",
+    "WASTE_RECORD_VOIDED": "This waste record is voided.",
+    "WASTE_FILE_LIMIT": "The most files allowed here is {max}.",
+    "EMERGENCY_CONTACT_LIMIT": "The most contacts allowed on a project is {max}.",
+    "EMERGENCY_PLAN_OPEN": "Another revision of the plan is already being written. Reload the page.",
+    "EMERGENCY_PLAN_INCOMPLETE": "The plan is not complete yet. Fill in what is missing.",
+    "EMERGENCY_PLAN_LOCKED": "This revision can’t be changed any more. Reload the page.",
+    "EMERGENCY_SELF_APPROVAL": "Someone else must approve a plan you worked on.",
+    "EMERGENCY_FILE_LIMIT": "The most files allowed here is {max}.",
+    "EMERGENCY_IMPROVEMENT_LIMIT": "The most improvements allowed is {max}.",
+    "DRILL_TRANSITION_NOT_ALLOWED": "This drill is no longer in a state that allows this. Reload the page.",
+    "DRILL_INCOMPLETE": "The drill record is not complete yet.",
+    "DRILL_LOCKED": "This drill is closed or cancelled and can’t be changed.",
+    "DRILL_PARTICIPANT_LIMIT": "The most participants allowed is {max}.",
+    "RESPONSE_INCOMPLETE": "The summary of this log is not complete yet.",
+    "RESPONSE_CLOSED": "This log is closed and can’t be changed.",
+    "RESPONSE_ENTRY_LIMIT": "The most entries allowed in a log is {max}."
   },
   "legal": {
     "termsTitle": "Terms of Service",
@@ -1148,7 +1170,9 @@
       "equipment": "Equipment",
       "permits": "Permits",
       "toolbox_talks": "Toolbox talks",
-      "ppe": "PPE"
+      "ppe": "PPE",
+      "environment": "Environment",
+      "emergency": "Emergency"
     },
     "company": {
       "view": {
@@ -1418,6 +1442,44 @@
           "label": "Manage PPE stock",
           "meaning": "Receive, adjust and write off stock, set low-stock limits and void mistaken issues."
         }
+      },
+      "waste": {
+        "view": {
+          "label": "View waste records",
+          "meaning": "See the project’s waste register and its files."
+        },
+        "record": {
+          "label": "Record waste",
+          "meaning": "Record collected waste and add its documents."
+        },
+        "manage": {
+          "label": "Manage waste records",
+          "meaning": "Edit and void anyone’s waste records."
+        }
+      },
+      "emergency": {
+        "view": {
+          "label": "View emergency information",
+          "meaning": "See emergency contacts, the plan, the equipment and drills."
+        },
+        "responses": {
+          "view": {
+            "label": "View response logs",
+            "meaning": "Read the logs of real emergencies."
+          }
+        },
+        "record": {
+          "label": "Record drills and responses",
+          "meaning": "Record a drill and write a response log."
+        },
+        "manage": {
+          "label": "Manage emergency preparedness",
+          "meaning": "Edit contacts, write the plan, plan drills, and close drills and logs."
+        },
+        "approve": {
+          "label": "Approve the emergency plan",
+          "meaning": "Approve, return or confirm the emergency response plan."
+        }
       }
     },
     "workforce": {
@@ -1515,6 +1577,14 @@
           "meaning": "PPE categories, items, sizes and service life."
         }
       }
+    },
+    "environment": {
+      "settings": {
+        "manage": {
+          "label": "Manage waste types",
+          "meaning": "Add, edit and retire the company’s waste types."
+        }
+      }
     }
   },
   "projectTabs": {
@@ -1531,7 +1601,9 @@
     "permits": "Permits",
     "toolboxTalks": "Toolbox talks",
     "ppe": "PPE",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "environment": "Environment",
+    "emergency": "Emergency"
   },
   "switcher": {
     "choose": "Projects",
@@ -1647,7 +1719,21 @@
       "equipment_certificate_expiring": "{count, plural, one {# equipment certificate expires} other {# equipment certificates expire}} soon on {project}.",
       "equipment_certificate_expired": "{count, plural, one {# equipment certificate has} other {# equipment certificates have}} expired on {project}.",
       "equipment_unavailable": "Do not use {equipment} ({project}). It was taken out of service.",
-      "equipment_released": "{equipment} is back in service ({project})."
+      "equipment_released": "{equipment} is back in service ({project}).",
+      "listSeparator": ", ",
+      "safety_event_significant_spill": "Significant spill: {ref} {title}. It needs an investigation.",
+      "emergency_plan_submitted": "The emergency plan of {project} (revision {revision}) is waiting for approval.",
+      "emergency_plan_returned": "The emergency plan of {project} (revision {revision}) was returned: {reason}",
+      "emergency_plan_approved": "The emergency plan of {project} is approved (revision {revision}). Read it.",
+      "emergency_plan_review_due": "The emergency plan of {project} is due for review soon.",
+      "emergency_plan_review_overdue": "The review of the emergency plan of {project} is overdue.",
+      "emergency_drill_planned": "You help run the drill {drill} on {project}.",
+      "emergency_drill_closed": "The drill {drill} on {project} is closed.",
+      "emergency_drill_due": "A drill is due soon on {project}: {drills}.",
+      "emergency_drill_overdue": "A drill is overdue on {project}: {drills}.",
+      "emergency_drill_not_recorded": "The planned drill {drill} on {project} has no record yet.",
+      "emergency_response_started": "Emergency on {project}: {response}.",
+      "emergency_response_closed": "The response log {response} on {project} is closed."
     }
   },
   "placePicker": {
@@ -1792,7 +1878,9 @@
       "permits": "Permits",
       "toolbox_talks": "Toolbox talks",
       "ppe": "PPE",
-      "equipment": "Equipment"
+      "equipment": "Equipment",
+      "environment": "Environment",
+      "emergency": "Emergency"
     },
     "empty": "Nothing has happened in this project yet.",
     "loadMore": "Load more",
@@ -2036,7 +2124,55 @@
       "equipment_hold_opened": "{equipment} was taken out of service. {hold}. {reason}",
       "equipment_hold_corrected": "{equipment} is back in service: the approved inspection found it safe.",
       "equipment_hold_released": "{actor} returned {equipment} to service ({hold}): {reason}",
-      "equipment_hold_action_raised": "{actor} raised the action {ref} for {equipment}."
+      "equipment_hold_action_raised": "{actor} raised the action {ref} for {equipment}.",
+      "safety_event_spill_updated": "{actor} changed the spill details of {ref}.",
+      "waste_record_created": "{actor} recorded waste: {waste}.",
+      "waste_record_updated": "{actor} edited the waste record {waste}.",
+      "waste_record_file_added": "{actor} added the file {file} to {waste}.",
+      "waste_record_file_removed": "{actor} removed the file {file} from {waste}.",
+      "waste_record_voided": "{actor} voided the waste record {waste}: {reason}",
+      "waste_record_action_raised": "{actor} raised the action {ref} for {waste}.",
+      "emergency_contact_added": "{actor} added the emergency contact {contact}.",
+      "emergency_contact_updated": "{actor} edited the emergency contact {contact}.",
+      "emergency_contact_removed": "{actor} removed the emergency contact {contact}.",
+      "emergency_contact_reordered": "{actor} changed the order of the emergency contacts.",
+      "emergency_contact_copied": "{actor} copied emergency contacts from another project ({count}).",
+      "emergency_plan_created": "{actor} started revision {planRevision} of the emergency plan.",
+      "emergency_plan_updated": "{actor} edited revision {planRevision} of the emergency plan.",
+      "emergency_plan_submitted": "{actor} submitted revision {planRevision} of the emergency plan for approval.",
+      "emergency_plan_returned": "{actor} returned revision {planRevision} of the emergency plan: {reason}",
+      "emergency_plan_withdrawn": "{actor} withdrew revision {planRevision} of the emergency plan.",
+      "emergency_plan_approved": "{actor} approved revision {planRevision} of the emergency plan.",
+      "emergency_plan_superseded": "Revision {planRevision} of the emergency plan was replaced.",
+      "emergency_plan_confirmed": "{actor} reviewed the emergency plan (revision {planRevision}) and confirmed it.",
+      "emergency_plan_discarded": "{actor} discarded the draft of revision {planRevision} of the emergency plan.",
+      "emergency_plan_file_added": "{actor} added the file {file} to the emergency plan (revision {planRevision}).",
+      "emergency_plan_file_removed": "{actor} removed the file {file} from the emergency plan (revision {planRevision}).",
+      "emergency_drill_planned": "{actor} planned the drill {drill}.",
+      "emergency_drill_updated": "{actor} edited the drill {drill}.",
+      "emergency_drill_held": "{actor} started the record of the drill {drill}.",
+      "emergency_drill_participants_changed": "{actor} changed the participants of {drill}.",
+      "emergency_drill_results_updated": "{actor} saved results of {drill}.",
+      "emergency_drill_improvement_added": "{actor} added an improvement to {drill}.",
+      "emergency_drill_improvement_answered": "{actor} answered an improvement of {drill}.",
+      "emergency_drill_improvement_removed": "{actor} removed an improvement from {drill}.",
+      "emergency_drill_action_raised": "{actor} raised the action {ref} from {drill}.",
+      "emergency_drill_file_added": "{actor} added the file {file} to {drill}.",
+      "emergency_drill_file_removed": "{actor} removed the file {file} from {drill}.",
+      "emergency_drill_closed": "{actor} closed the drill {drill}.",
+      "emergency_drill_cancelled": "{actor} cancelled the drill {drill}: {reason}",
+      "emergency_response_started": "{actor} started the response log {response}.",
+      "emergency_response_entry_added": "{actor} wrote in {response}: {entry}.",
+      "emergency_response_entry_corrected": "{actor} corrected an entry in {response}.",
+      "emergency_response_updated": "{actor} edited the summary of {response}.",
+      "emergency_response_event_linked": "{actor} linked {response} to the safety event {event}.",
+      "emergency_response_improvement_added": "{actor} added an improvement to {response}.",
+      "emergency_response_improvement_answered": "{actor} answered an improvement of {response}.",
+      "emergency_response_improvement_removed": "{actor} removed an improvement from {response}.",
+      "emergency_response_action_raised": "{actor} raised the action {ref} from {response}.",
+      "emergency_response_file_added": "{actor} added the file {file} to {response}.",
+      "emergency_response_file_removed": "{actor} removed the file {file} from {response}.",
+      "emergency_response_closed": "{actor} closed the response log {response}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -2637,6 +2773,18 @@
       "empty": "Nothing needs you today.",
       "loadMore": "Load more",
       "linkOverdue": "My actions, {count} overdue"
+    },
+    "raise": {
+      "title": "Raise an action",
+      "missing": "Enter what to do, the owner and the due date.",
+      "what": "What to do",
+      "details": "Details",
+      "owner": "Owner",
+      "due": "Due date",
+      "priority": "Priority"
+    },
+    "topic": {
+      "environment": "Environmental"
     }
   },
   "comments": {
@@ -2672,7 +2820,8 @@
       "syncCentre": "Open the sync centre",
       "routes": {
         "syncProbe": "Sync probe (development)"
-      }
+      },
+      "emergency": "Emergency information"
     },
     "centre": {
       "title": "Sync",
@@ -3196,7 +3345,8 @@
       "type": "Inspection",
       "itemType": "Inspection item"
     },
-    "outboxFallback": "Inspection"
+    "outboxFallback": "Inspection",
+    "allCategories": "All categories"
   },
   "safetyEvents": {
     "underReview": "Under review",
@@ -3230,6 +3380,12 @@
         "medium": "Medical treatment; minor damage or release.",
         "high": "Lost-time injury; serious damage or release.",
         "critical": "Fatality or permanent disability; major fire or release."
+      },
+      "environmentGuidance": {
+        "low": "Local, and cleaned up at once.",
+        "medium": "Limited, but needs clean-up.",
+        "high": "Serious, or reaches outside the site.",
+        "critical": "Major or lasting harm."
       }
     },
     "risk": {
@@ -3289,7 +3445,8 @@
       "areaRequired": "Choose an area.",
       "outcomeRequired": "Say what could have happened (at least 10 characters).",
       "injuredRequired": "Add the injured person.",
-      "future": "The time can't be in the future."
+      "future": "The time can't be in the future.",
+      "environmentHelp": "For example: waste mixed or burnt, dust, a leaking drum, a blocked drain, damage to trees."
     },
     "people": {
       "titleInjured": "People injured or involved",
@@ -3387,7 +3544,15 @@
       "family": "Kind",
       "anyFamily": "Any kind",
       "showVoided": "Show voided",
-      "empty": "No safety events match."
+      "empty": "No safety events match.",
+      "environment": "Environmental",
+      "anyEnvironment": "Environmental or not",
+      "environments": {
+        "true": "All environmental",
+        "general": "Environmental, not a spill",
+        "spill": "Spills",
+        "significant": "Significant spills"
+      }
     },
     "page": {
       "title": "Safety event",
@@ -3456,7 +3621,10 @@
       "reason": "Reason",
       "statement": "Statement",
       "statementTitle": "Statement of {name}",
-      "tooShort": "Write at least {min} characters."
+      "tooShort": "Write at least {min} characters.",
+      "spill": "Spill",
+      "spillMissing": "Spill details missing",
+      "editSpill": "Edit spill details"
     },
     "review": {
       "title": "Review",
@@ -3565,7 +3733,14 @@
         "required": "Required",
         "optional": "Optional"
       },
-      "areaRequired": "Area required"
+      "areaRequired": "Area required",
+      "environmentLabel": "Environmental",
+      "environmentHint": "“Spill” asks the reporter for the substance, the quantity and where it reached.",
+      "environment": {
+        "none": "Not environmental",
+        "general": "Environmental",
+        "spill": "Spill"
+      }
     },
     "matrix": {
       "title": "Risk matrix",
@@ -3586,6 +3761,59 @@
       "versions": "Versions",
       "versionLine": "Version {version} · {size} · {date} · {name}",
       "system": "Default"
+    },
+    "environmental": "Environmental",
+    "spill": {
+      "significant": "Significant spill",
+      "title": "Spill details",
+      "substance": "What was spilled",
+      "choose": "Choose",
+      "substances": {
+        "fuel": "Fuel",
+        "oil": "Oil",
+        "hydraulic_fluid": "Hydraulic fluid",
+        "paint_solvent": "Paint or solvent",
+        "chemical": "Chemical",
+        "concrete_washout": "Concrete washout",
+        "sewage": "Sewage",
+        "other": "Other"
+      },
+      "productName": "Product name",
+      "quantity": "Quantity (estimate)",
+      "unit": "Unit",
+      "units": {
+        "l": "litres",
+        "kg": "kg"
+      },
+      "notKnown": "Not known",
+      "reached": "Where did it reach?",
+      "places": {
+        "hard_surface": "Hard surface",
+        "soil": "Soil",
+        "drain": "Drain",
+        "water_body": "Water: sea, wadi or groundwater",
+        "outside_site": "Outside the site"
+      },
+      "significantHint": "This spill needs an investigation. Your HSE team will be told now.",
+      "contained": "Is it contained?",
+      "containedValues": {
+        "yes": "Yes",
+        "partly": "Partly",
+        "no": "No"
+      },
+      "cleanUp": "Clean-up done so far",
+      "recovered": "Quantity recovered",
+      "separator": ", ",
+      "reason": "Reason for the change",
+      "reasonMissing": "Enter a reason of at least 5 characters.",
+      "problems": {
+        "substance": "Choose what was spilled.",
+        "productName": "Enter the product name.",
+        "quantity": "Enter the quantity, or choose “Not known”.",
+        "reached": "Choose where the spill reached.",
+        "contained": "Say whether the spill is contained.",
+        "recovered": "The recovered quantity can’t be more than the spilled quantity."
+      }
     }
   },
   "riskAssessments": {
@@ -4849,7 +5077,8 @@
       "existingHint": "The exact code of equipment your company already has.",
       "schedules": "Inspection schedules",
       "fromOn": "On this project from",
-      "place": "Place"
+      "place": "Place",
+      "placeWarning": "Set the place, so people can find this equipment in an emergency."
     },
     "form": {
       "edit": "Edit equipment",
@@ -5104,7 +5333,681 @@
       "addSchedule": "Add a template",
       "templateRetired": "Retired template",
       "required": "Required certificates",
-      "missing": "Enter a name, and a notice shorter than each interval."
+      "missing": "Enter a name, and a notice shorter than each interval.",
+      "emergency": "Emergency equipment",
+      "emergencyHint": "Equipment of this category is listed by area on each project’s Emergency tab."
+    }
+  },
+  "recordFiles": {
+    "open": "Open {name}",
+    "remove": "Remove {name}"
+  },
+  "environment": {
+    "overview": {
+      "title": "Environment",
+      "retry": "Try again",
+      "reportObservation": "Report an environmental hazard",
+      "reportSpill": "Report a spill",
+      "recordWaste": "Record waste",
+      "counts": {
+        "events": "Open events",
+        "significant": "Significant spills",
+        "actions": "Open actions",
+        "overdue": "Overdue actions",
+        "proof": "Disposal proof missing"
+      },
+      "empty": "No environmental records yet",
+      "all": "Show all",
+      "events": "Events",
+      "actions": "Actions",
+      "inspections": "Inspections",
+      "noInspections": "No environmental inspections yet.",
+      "startInspection": "Start an inspection",
+      "waste": "Waste",
+      "thisMonth": "This month",
+      "noWaste": "No waste recorded this month.",
+      "failed": "{count, plural, one {# failed item} other {# failed items}}"
+    },
+    "waste": {
+      "title": "Waste",
+      "recordTitle": "Waste record",
+      "back": "Back to Environment",
+      "backToList": "Back to waste",
+      "new": "Record waste",
+      "show": "Show",
+      "all": "All",
+      "proofMissing": "Disposal proof missing",
+      "hazardous": "Hazardous",
+      "notHazardous": "Not hazardous",
+      "voided": "Voided",
+      "search": "Search by number, collector or document",
+      "filters": "Filters",
+      "from": "From",
+      "to": "To",
+      "anyType": "Any type",
+      "anyTreatment": "Any treatment",
+      "anyHazard": "Hazardous or not",
+      "showVoided": "Show voided",
+      "empty": "No waste records match.",
+      "totals": "Total",
+      "more": "Load more",
+      "voidedBy": "Voided by {name} on {date}: {reason}",
+      "fileFailed": "The record is saved, but its file was not. Add the file again.",
+      "raiseAction": "Raise an action",
+      "void": "Void",
+      "voidTitle": "Void {ref}",
+      "voidMeaning": "The record stays visible as voided and no longer counts in the totals. This can’t be undone.",
+      "reason": "Reason",
+      "reasonMissing": "Enter a reason of at least 5 characters.",
+      "recorded": "Recorded",
+      "files": "Files",
+      "noFiles": "No files yet.",
+      "fileKind": "Kind of file",
+      "adding": "Adding…",
+      "addFile": "Add a file",
+      "actions": "Actions",
+      "units": {
+        "kg": "Kilograms (kg)",
+        "t": "Tonnes (t)",
+        "m3": "Cubic metres (m³)",
+        "l": "Litres (l)",
+        "container": "Containers"
+      },
+      "quantity": {
+        "kg": "{value} kg",
+        "t": "{value} t",
+        "m3": "{value} m³",
+        "l": "{value} l",
+        "container": "{count, plural, one {{value} container} other {{value} containers}}"
+      },
+      "treatments": {
+        "reuse": "Reuse",
+        "recycling": "Recycling",
+        "treatment": "Treatment",
+        "incineration": "Incineration",
+        "landfill": "Landfill",
+        "other": "Other"
+      },
+      "fileKinds": {
+        "transport_document": "Transport document",
+        "disposal_proof": "Disposal proof",
+        "photo": "Photo",
+        "other": "Other"
+      },
+      "form": {
+        "new": "Record waste",
+        "edit": "Edit",
+        "collectedOn": "Collected on",
+        "type": "Type of waste",
+        "chooseType": "Choose a type",
+        "hazardousHint": "Hazardous waste needs the collector, the destination and the transport document number.",
+        "quantity": "Quantity",
+        "unit": "Unit",
+        "treatment": "Treatment",
+        "chooseTreatment": "Choose a treatment",
+        "collector": "Collector",
+        "destination": "Destination",
+        "documentNumber": "Transport document number",
+        "plate": "Vehicle plate",
+        "place": "Place on site",
+        "note": "Note",
+        "addDocument": "Add the transport document",
+        "changeDocument": "Change the document",
+        "optionsFailed": "The waste types could not be loaded. Close and try again.",
+        "problems": {
+          "type": "Choose the type of waste.",
+          "quantity": "Enter a quantity above 0.",
+          "future": "The date can’t be in the future.",
+          "tooOld": "The date can be at most {days} days ago.",
+          "treatment": "Choose the treatment.",
+          "hazardous": "Hazardous waste needs the collector, the destination and the document number."
+        }
+      },
+      "locked": "This record can no longer be edited: more than {days} days have passed. Void it and record it again if it is wrong."
+    },
+    "settings": {
+      "title": "Waste types",
+      "intro": "Projects choose from this list when they record waste.",
+      "new": "New waste type",
+      "edit": "Edit waste type",
+      "retired": "Retired",
+      "retire": "Retire",
+      "reactivate": "Reactivate",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "missing": "Enter a name in English or Arabic.",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "unit": "Usual unit",
+      "hazardousHint": "Records of this type need a collector, a destination and a document number.",
+      "hazardousInUse": "This can’t change: records already use this type."
+    }
+  },
+  "emergency": {
+    "title": "Emergency",
+    "back": "Back to Emergency",
+    "more": "Load more",
+    "alarmNote": "This app doesn’t raise the alarm. Use the site alarm and call the emergency number.",
+    "inProgress": "Response in progress:",
+    "noAssemblyPoints": "The assembly points show here once the emergency plan is approved. Ask your supervisor.",
+    "noPlan": "No approved emergency plan yet",
+    "openPlan": "Open the plan",
+    "seePlan": "Go to the plan",
+    "planApproved": "Revision {revision}, approved on {date}",
+    "planDraft": "Revision {revision} is being written.",
+    "planWaiting": "Revision {revision} is waiting for approval.",
+    "reviewOn": "Next review on {date}",
+    "reviewOverdue": "Review overdue since {date}",
+    "allDrills": "All drills",
+    "lastDrill": "Last drill",
+    "noDrills": "No drill held yet.",
+    "allEquipment": "All equipment",
+    "allResponses": "All logs",
+    "reasonShort": "Enter at least {min} characters.",
+    "contacts": {
+      "title": "Call",
+      "done": "Done",
+      "manage": "Edit contacts",
+      "emptyManager": "Add your emergency numbers.",
+      "emptyReader": "Ask your supervisor for the emergency numbers.",
+      "groups": {
+        "external": "Emergency services",
+        "team": "Site emergency team"
+      },
+      "add": {
+        "external": "Add a service",
+        "team": "Add a person"
+      },
+      "edit": "Edit contact",
+      "editName": "Edit {name}",
+      "removeName": "Remove {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "removeTitle": "Remove this contact?",
+      "removeBody": "{name} will no longer show in the call list.",
+      "left": "No longer on this project",
+      "callLabel": "Call {name}, {phone}",
+      "copy": "Copy {phone}",
+      "copied": "Copied",
+      "everyoneSees": "Everyone on this project will see this phone number.",
+      "role": "Role",
+      "chooseRole": "Choose a role",
+      "roleName": "Name of the role",
+      "findPerson": "Find a person on this project",
+      "name": "Name",
+      "phone": "Phone number",
+      "phoneAlt": "Second phone number",
+      "phoneHint": {
+        "external": "A short number such as 998, or a full number.",
+        "team": "The full number, such as 05xxxxxxxx or +966…"
+      },
+      "hours": "Available",
+      "note": "Note",
+      "copyFrom": "Copy from another project",
+      "copySubmit": "Copy",
+      "checkNumbers": "Check that every number is right for this site before you copy it.",
+      "project": "Project",
+      "chooseProject": "Choose a project",
+      "nothingToCopy": "This project has no emergency services to copy.",
+      "problems": {
+        "role": "Choose a role.",
+        "roleName": "Enter the name of the role.",
+        "name": "Enter a name.",
+        "phone": {
+          "external": "Enter a short number of 3 to 6 digits, or a full phone number.",
+          "team": "Enter a full phone number."
+        },
+        "copy": "Choose a project and at least one contact."
+      },
+      "roles": {
+        "civil_defence": "Civil defence (fire)",
+        "ambulance": "Ambulance",
+        "police": "Police",
+        "hospital": "Hospital",
+        "utility": "Electricity, gas or water company",
+        "environmental_authority": "Environmental authority",
+        "incident_controller": "Incident controller",
+        "fire_warden": "Fire warden",
+        "first_aider": "First aider",
+        "rescue_team": "Rescue team",
+        "security": "Security",
+        "spill_team": "Spill team",
+        "other": "Other"
+      }
+    },
+    "offline": {
+      "title": "Emergency information",
+      "open": "Open the saved emergency information",
+      "none": "No emergency information is saved on this device. Open a project once with a connection.",
+      "missing": "The emergency information of this project is not on this device.",
+      "project": "Project",
+      "choose": "Choose a project",
+      "savedOn": "Saved on this device on {date}",
+      "old": "This copy is more than 7 days old. Connect to update it."
+    },
+    "equipment": {
+      "title": "Emergency equipment",
+      "add": "Add equipment",
+      "category": "Category",
+      "anyCategory": "Any category",
+      "attention": "Needs attention",
+      "empty": "No emergency equipment to show.",
+      "noPlace": "No place set",
+      "lastPassed": "Last passed on {date}",
+      "neverPassed": "Not inspected yet",
+      "counts": "{items, plural, one {# item} other {# items}} · {doNotUse} do not use · {overdue} overdue · {noPlace} without a place"
+    },
+    "files": {
+      "title": "Files",
+      "none": "No files yet.",
+      "add": "Add a file",
+      "adding": "Adding…"
+    },
+    "improvements": {
+      "title": "Improvements",
+      "none": "No improvements yet.",
+      "number": "Improvement {seq}",
+      "answered": "Answered",
+      "unanswered": "Needs an action or a reason",
+      "noAction": "No action needed",
+      "noActionBecause": "No action needed:",
+      "raise": "Raise an action",
+      "add": "Add an improvement",
+      "edit": "Edit improvement",
+      "what": "What should get better?",
+      "reason": "Why is no action needed?",
+      "textShort": "Describe the improvement."
+    },
+    "plannedDrills": "{count, plural, one {# drill planned} other {# drills planned}}",
+    "plan": {
+      "title": "Emergency response plan",
+      "backToCurrent": "Back to the current plan",
+      "inForce": "In force: revision {revision}",
+      "openRevision": "Being prepared: revision {revision}",
+      "rev": "Revision {revision}",
+      "write": "Write the plan",
+      "newRevision": "Start a new revision",
+      "earlier": "Earlier revisions",
+      "earlierItem": "Revision {revision}, {from} to {to}",
+      "state": {
+        "draft": "Draft of revision {revision}",
+        "submitted": "Revision {revision}, waiting for approval",
+        "approved": "Revision {revision}, in force",
+        "superseded": "Revision {revision}, replaced"
+      },
+      "approvedBy": "approved by {name} on {date}",
+      "selfApproved": "Approved by its author: nobody else on the project could approve it.",
+      "submittedBy": "Submitted by {name}, {date}",
+      "reviewOn": "Next review on {date}",
+      "reviewOverdue": "Review overdue since {date}",
+      "changeNote": "What changed",
+      "returned": "Returned: {reason}",
+      "missingTitle": "Still missing before you can submit:",
+      "missing": {
+        "alarm": "How the alarm is raised",
+        "assembly_points": "At least one assembly point",
+        "assembly_point_name": "Name of an assembly point",
+        "hospital": "The nearest hospital and how to get there",
+        "scenarios": "At least one scenario",
+        "scenario_title": "Title of a scenario",
+        "scenario_steps": "Steps of a scenario",
+        "outline_unconfirmed": "Check the example steps",
+        "change_note": "What changed in this revision"
+      },
+      "blockedAsAuthor": "You worked on this revision, so someone else must approve it.",
+      "submit": "Submit for approval",
+      "approve": "Approve",
+      "approveBody": "Everyone on the project will be asked to read this revision. It replaces the one in force.",
+      "return": "Return for changes",
+      "returnReason": "What must change?",
+      "withdraw": "Withdraw",
+      "confirm": "Reviewed, still right",
+      "confirmBody": "Use this when you reviewed the plan and nothing needs to change.",
+      "confirmNote": "What did you check?",
+      "noteProblem": "Write what you checked, at least 5 characters.",
+      "nextReview": "Next review on",
+      "reviewProblem": "Choose a review date from 1 to 24 months from today.",
+      "discard": "Discard the draft",
+      "discardBody": "The draft and its files are deleted. The plan in force stays.",
+      "print": "Print",
+      "openMap": "Open in the map",
+      "assemblyPoints": "Assembly points",
+      "alarm": "Raising the alarm",
+      "scenarios": "What to do",
+      "hospital": "Nearest hospital",
+      "scope": "Site and scope",
+      "files": "Site plans and files",
+      "noFiles": "No files yet.",
+      "addFile": "Add a file",
+      "kinds": {
+        "fire": "Fire",
+        "evacuation": "Evacuation",
+        "medical": "Medical emergency",
+        "spill": "Spill",
+        "collapse": "Collapse",
+        "rescue_height": "Rescue from height",
+        "weather": "Severe weather",
+        "electric_shock": "Electric shock",
+        "other": "Other"
+      },
+      "editor": {
+        "language": "Language of the plan",
+        "languageHint": "Write the plan in the language most people on this site read.",
+        "languages": {
+          "en": "English",
+          "ar": "Arabic"
+        },
+        "alarmHint": "Who raises it, how it sounds, and whom to call first.",
+        "pointName": "Name",
+        "pointNo": "Assembly point {number}",
+        "directions": "How to get there",
+        "place": "Place in the project",
+        "useLocation": "Use where I am now",
+        "clearLocation": "Remove the map point",
+        "locationFailed": "Your location could not be read. Allow location, or describe how to get there.",
+        "addPoint": "Add an assembly point",
+        "hospitalName": "Hospital",
+        "hospitalDirections": "How to get there from the site",
+        "hospitalPhone": "Phone number",
+        "outline": "Start from",
+        "blankScenario": "An empty scenario",
+        "addScenario": "Add scenario",
+        "scenarioTitle": "Scenario",
+        "scenarioNo": "Scenario {number}",
+        "stepNo": "Step {number}",
+        "stepText": "What to do in step {number}",
+        "stepWho": "Who does step {number}",
+        "who": "Who (optional)",
+        "addStep": "Add a step",
+        "outlineWarning": "These are example steps. Change them for this site, or confirm that they fit.",
+        "outlineConfirmed": "I checked these steps for this site.",
+        "intervals": "How often to hold drills",
+        "interval": {
+          "fire": "Fire drill, every … months",
+          "evacuation": "Evacuation drill, every … months"
+        },
+        "intervalProblem": "Enter the drill intervals in whole months, from 1 to 24.",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "remove": "Remove {name}",
+        "unsaved": "You have unsaved changes.",
+        "allSaved": "All changes are saved."
+      }
+    },
+    "drills": {
+      "title": "Drills",
+      "recordTitle": "Drill",
+      "back": "Back to drills",
+      "type": {
+        "fire": "Fire",
+        "evacuation": "Evacuation",
+        "medical": "Medical",
+        "spill": "Spill",
+        "rescue": "Rescue",
+        "other": "Other"
+      },
+      "status": {
+        "planned": "Planned",
+        "held": "Held, record open",
+        "closed": "Closed"
+      },
+      "cancelled": "Cancelled",
+      "unannounced": "Unannounced",
+      "result": {
+        "satisfactory": "Satisfactory",
+        "needs_improvement": "Needs improvement",
+        "unsatisfactory": "Unsatisfactory"
+      },
+      "statusLabel": "Status",
+      "anyType": "Any type",
+      "anyStatus": "Any status",
+      "from": "From",
+      "to": "To",
+      "showCancelled": "Show cancelled",
+      "empty": "No drills match.",
+      "cancelledBecause": "This drill was cancelled: {reason}",
+      "closedBy": "Closed by {name}, {date}. The record is read-only.",
+      "hold": "The drill was held",
+      "holdBody": "This opens the roll call and the results.",
+      "cancel": "Cancel the drill",
+      "cancelReason": "Why is it cancelled?",
+      "observers": "Observers",
+      "improvementNo": "Improvement {seq}",
+      "managerCloses": "A manager closes the drill once the record is complete.",
+      "missingTitle": "Still missing before the drill can be closed:",
+      "missingParts": {
+        "participants": "Who took part",
+        "not_marked": "People not marked in the roll call",
+        "missing_note": "How a missing person was found",
+        "alarm_at": "Time of the alarm",
+        "accounted_at": "Time everyone was accounted for",
+        "ended_at": "Time the drill ended",
+        "result": "Overall result",
+        "findings": "What went well or badly",
+        "improvements": "At least one improvement",
+        "improvement_answer": "An action, or a reason for none"
+      },
+      "close": "Close the drill",
+      "saveFirst": "Save the results first.",
+      "results": "Results",
+      "alarmAt": "Alarm raised",
+      "accountedAt": "Everyone accounted for",
+      "endedAt": "Drill ended",
+      "now": "Now",
+      "timeProblems": {
+        "outOfOrder": "{field}: this time is before an earlier one.",
+        "tooLong": "{field}: this is more than 24 hours after the drill started."
+      },
+      "countsAsEvacuation": "People were evacuated, so this also counts as an evacuation drill",
+      "countsLabel": "Counts as an evacuation drill",
+      "evacuationLabel": "Evacuation time",
+      "alarmHeard": "Alarm heard everywhere",
+      "routesClear": "Escape routes clear",
+      "equipmentWorked": "Emergency equipment worked",
+      "check": {
+        "yes": "Yes",
+        "no": "No",
+        "not_tested": "Not tested",
+        "not_used": "Not used"
+      },
+      "overall": "Overall result",
+      "chooseResult": "Choose a result",
+      "wentWell": "What went well",
+      "wentBadly": "What went badly",
+      "saveResults": "Save results",
+      "form": {
+        "plan": "Plan a drill",
+        "record": "Record a drill",
+        "edit": "Edit drill",
+        "type": "Type",
+        "title": "Title",
+        "plannedAt": "Planned for",
+        "heldAt": "Held at",
+        "announced": "People know about this drill",
+        "unannouncedHint": "Only the people who run it can see it until it is held.",
+        "noPlan": "This project has no approved emergency plan yet, so there is no scenario to choose.",
+        "scenario": "Scenario of the plan",
+        "noScenario": "No scenario",
+        "assemblyPoints": "Assembly points used",
+        "place": "Place",
+        "coordinator": "Coordinator",
+        "observers": "Observers (up to {max})",
+        "objectives": "Objectives",
+        "optionsFailed": "The choices could not be loaded. Close and try again.",
+        "problems": {
+          "title": "Enter a title.",
+          "when": "Enter the date and time.",
+          "past": "A planned drill must be in the future. Use “Record a drill” for one that was held.",
+          "future": "The time a drill was held can’t be in the future."
+        }
+      },
+      "next": "{type, select, fire {Next fire drill due {date}} other {Next evacuation drill due {date}}}",
+      "overdueBy": "{days, plural, one {# day overdue} other {# days overdue}}",
+      "tookPart": "{count, plural, one {# took part} other {# took part}}",
+      "missing": "{count, plural, one {# person missing} other {# people missing}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "evacuationTime": "Evacuation time: {count, plural, one {# minute} other {# minutes}}"
+    },
+    "rollCall": {
+      "title": "Roll call",
+      "counter": "Took part: {tookPart} · Missing: {missing} · Not marked: {open}",
+      "tookPartCount": "Took part: {count}",
+      "missingCount": "Missing: {count}",
+      "openCount": "Not marked: {count}",
+      "result": {
+        "not_marked": "Not marked",
+        "took_part": "Took part",
+        "missing": "Missing",
+        "excused": "Excused"
+      },
+      "loadCrew": "Load today’s crew",
+      "loadCrewHint": "Adds the workers assigned to this project on the day of the drill. People already in the list are not added twice.",
+      "load": "Load",
+      "employer": "Employer",
+      "anyEmployer": "Every employer",
+      "position": "Job position",
+      "anyPosition": "Every position",
+      "addWorker": "Add a worker",
+      "searchWorkers": "Search by name or employee number",
+      "addUser": "Add an app user",
+      "user": "User",
+      "addVisitor": "Add a visitor",
+      "visitorName": "Visitor’s name",
+      "company": "Company",
+      "addHeadcount": "Add a group by number",
+      "groupName": "Group",
+      "number": "Number of people",
+      "search": "Search the list",
+      "onlyOpen": "Not marked only",
+      "empty": "Nobody in the list yet.",
+      "removePerson": "Remove {name} from the list",
+      "showMore": "Show more ({count})",
+      "markRest": "Mark the rest as took part ({count})",
+      "markRestBody": "Do this only when you have seen everyone at the assembly point.",
+      "howFound": "How was {name} found?",
+      "howFoundHint": "Where and when were they found?",
+      "note": "Note",
+      "saveNote": "Save",
+      "problems": {
+        "person": "Choose a person.",
+        "name": "Enter a name.",
+        "headcount": "Enter a name for the group and the number of people."
+      },
+      "headcount": "{count, plural, one {# person counted} other {# people counted}}"
+    },
+    "responses": {
+      "title": "Response logs",
+      "recordTitle": "Response log",
+      "back": "Back to response logs",
+      "start": "Start a response log",
+      "startNow": "Start the log",
+      "startMissing": "Choose the type and enter a short title.",
+      "callFirst": "Raise the alarm and call the emergency number before you write here.",
+      "typeLabel": "Type of emergency",
+      "titleLabel": "What is happening?",
+      "type": {
+        "fire": "Fire",
+        "medical": "Medical",
+        "spill": "Spill",
+        "collapse": "Collapse",
+        "rescue": "Rescue",
+        "weather": "Weather",
+        "other": "Other"
+      },
+      "status": {
+        "open": "In progress",
+        "closed": "Closed"
+      },
+      "closeKind": {
+        "started_in_error": "False alarm or started in error"
+      },
+      "show": "Show",
+      "all": "All",
+      "empty": "No response logs.",
+      "startedAt": "Started {date}",
+      "startTime": "Started at",
+      "place": "Place",
+      "closedBy": "Closed by {name}, {date}. The log is read-only.",
+      "entry": {
+        "alarm_raised": "Alarm raised",
+        "service_called": "Emergency service called",
+        "service_arrived": "Emergency service arrived",
+        "evacuation_started": "Evacuation started",
+        "all_accounted_for": "Everyone accounted for",
+        "area_safe": "Area is safe",
+        "site_reopened": "Site reopened",
+        "note": "Note"
+      },
+      "noteLabel": "What happened",
+      "noNames": "Don’t write names of injured people here. Record them in the safety event.",
+      "entryTime": "Time, if not now",
+      "entryTimeRequired": "Time",
+      "entryKind": "Entry",
+      "entryMissing": "Enter the time, and what happened.",
+      "addEntry": "Add to the log",
+      "notSaved": "Not saved. Try again.",
+      "tryAgain": "Try again",
+      "changeText": "Change the text",
+      "log": "Log",
+      "noEntries": "Nothing written yet.",
+      "writtenAt": "Written at {time}",
+      "corrected": "Corrected",
+      "correction": "Correction",
+      "correct": "Correct",
+      "correctBody": "The first entry stays in the log, struck through.",
+      "summary": "Summary",
+      "editDetails": "Edit type, title and place",
+      "endedAt": "Ended at",
+      "endProblem": "The end can’t be before the start.",
+      "now": "Now",
+      "services": "Emergency services that came",
+      "noServices": "None",
+      "evacuated": "People evacuated",
+      "evacuatedProblem": "Enter a whole number of people.",
+      "accountedFor": "Was everyone accounted for?",
+      "accounted": {
+        "yes": "Yes",
+        "no": "No",
+        "not_needed": "Not needed"
+      },
+      "planFollowed": "Was the emergency plan followed?",
+      "followed": {
+        "yes": "Yes",
+        "partly": "Partly",
+        "no": "No",
+        "no_plan": "There was no plan"
+      },
+      "planNote": "What was different from the plan",
+      "planRevision": "Plan in force",
+      "revision": "Revision {revision}",
+      "choose": "Choose",
+      "outcome": "How it ended",
+      "lessons": "Lessons learned",
+      "safetyEvent": "Safety event",
+      "chooseEvent": "Choose the safety event",
+      "linkedHidden": "Linked to a safety event you can’t open.",
+      "noEvent": "No safety event needed",
+      "noEventReason": "Why is no safety event needed?",
+      "noEventProblem": "Say why no safety event is needed, at least 5 characters.",
+      "reportEvent": "Report the event",
+      "saveSummary": "Save the summary",
+      "saveFirst": "Save the summary first.",
+      "improvementNo": "Improvement {seq}",
+      "missingTitle": "Still missing before the log can be closed:",
+      "missingParts": {
+        "ended_at": "When it ended",
+        "services": "Which emergency services came",
+        "accounted_for": "Whether everyone was accounted for",
+        "plan_followed": "Whether the plan was followed",
+        "plan_note": "What was different from the plan",
+        "outcome": "How it ended",
+        "safety_event": "The safety event, or why none is needed",
+        "improvement_answer": "An action, or a reason for none"
+      },
+      "close": "Close the log",
+      "errorReason": "What happened?",
+      "linkedLog": "Response log",
+      "count": "{count, plural, one {# log} other {# logs}}"
     }
   }
 }

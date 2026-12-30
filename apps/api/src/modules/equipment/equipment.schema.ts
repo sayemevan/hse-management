@@ -48,6 +48,8 @@ export const equipmentCategory = sqliteTable(
     requiredCertificates: text('required_certificates', { mode: 'json' })
       .$type<EquipmentCertificateType[]>()
       .notNull(),
+    /** US-108 (T-146): listed as emergency equipment. */
+    emergency: integer('emergency', { mode: 'boolean' }).notNull().default(false),
     position: integer('position').notNull(),
     seedKey: text('seed_key'),
     ...audit(),

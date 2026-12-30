@@ -61,6 +61,7 @@ import {
   SafetyEventTransitionError,
   SelfClosureError,
   SeverityBelowMinimumError,
+  SpillDetailsRequiredError,
 } from "./safety-event.errors";
 import {
   safetyEvent,
@@ -75,7 +76,12 @@ import {
   type SafetyEventTypeRow,
   safetyListItem,
 } from "./safety-event.schema";
-import { type Loaded, SafetyEventService } from "./safety-event.service";
+import {
+  type Loaded,
+  SafetyEventService,
+  significantSpill,
+  spillDetailsOf,
+} from "./safety-event.service";
 
 type ClassifyInput = z.output<typeof classifySafetyEventRequestSchema>;
 type TransitionInput = z.output<typeof safetyEventTransitionRequestSchema>;
@@ -213,7 +219,15 @@ export class SafetyEventWorkflow {
       type = await this.service.reportType(tenant.id, input.typeId, null);
       next.typeId = type.id;
       next.family = type.family;
+      if (type.environmentKind !== row.environmentKind)
+        next.environmentKind = type.environmentKind;
     }
+    const environmentKind =
+      next.environmentKind === undefined
+        ? row.environmentKind
+        : next.environmentKind;
+    if (input.spill && environmentKind !== "spill")
+      throw new ValidationError([{ path: "spill", message: "notAllowed" }]);
     if (input.categoryIds !== undefined) {
       const current = await this.service.categoryIds(row.id);
       await this.service.assertCategories(
@@ -289,18 +303,23 @@ export class SafetyEventWorkflow {
       );
     }
     if (input.reviewNote !== undefined) next.reviewNote = input.reviewNote;
-    next.investigationRequired = investigationRequired(
-      type.investigation,
-      severity,
-    );
+    // T-142: worked out again from the corrected details; a started investigation stays.
+    next.investigationRequired =
+      investigationRequired(
+        type.investigation,
+        severity,
+        significantSpill({ environmentKind }, input.spill ?? loaded.spill),
+      ) ||
+      (loaded.investigation !== null && row.investigationRequired);
     return { next, type, statements, changed: Object.keys(next) };
   }
 
   /** Classification complete (US-043): categories, confirmed severity, rating where required. */
-  private async assertClassified(
-    row: SafetyEventRow,
-    type: SafetyEventTypeRow,
-  ): Promise<void> {
+  private async assertClassified({
+    row,
+    type,
+    spill,
+  }: Pick<Loaded, "row" | "type" | "spill">): Promise<void> {
     const categories = await this.service.categoryIds(row.id);
     const missing: string[] = [];
     if (categories.length === 0) missing.push("categoryIds");
@@ -313,6 +332,8 @@ export class SafetyEventWorkflow {
       throw new RiskRatingRequiredError();
     if (type.areaRequired && !row.areaId)
       throw new ValidationError([{ path: "place", message: "required" }]);
+    if (row.environmentKind === "spill" && !spill)
+      throw new SpillDetailsRequiredError();
   }
 
   async classify(
@@ -326,13 +347,29 @@ export class SafetyEventWorkflow {
     this.assertOpen(loaded);
     const self = await this.assertReviewer(loaded);
     const { row } = loaded;
+    const given = Object.entries(input).flatMap(([key, value]) =>
+      value === undefined || key === "baseVersion" ? [] : [key],
+    );
+    const spillOnly =
+      input.spill !== undefined &&
+      given.every((key) => key === "spill" || key === "spillChangeReason");
     if (
       row.status !== "reported" &&
-      !(input.severity && Object.keys(input).length <= 2)
+      !(input.severity && given.length === 1) &&
+      !(spillOnly && row.status === "under_investigation")
     ) {
-      // After the review only the severity may still be raised (O-166).
+      // After the review only the severity may still be raised (O-166); the spill details can be
+      // corrected while it is investigated (US-102).
       throw new SafetyEventTransitionError(row.status);
     }
+    const recorded = spillDetailsOf(loaded.spill);
+    const spillChanged =
+      input.spill !== undefined &&
+      JSON.stringify(input.spill) !== JSON.stringify(recorded);
+    if (recorded && spillChanged && !input.spillChangeReason)
+      throw new ValidationError([
+        { path: "spillChangeReason", message: "required" },
+      ]);
     if (input.baseVersion !== undefined && input.baseVersion !== row.version) {
       throw new SafetyEventTransitionError(row.status);
     }
@@ -387,31 +424,48 @@ export class SafetyEventWorkflow {
         ),
       this.service.guard(row.id, version, now, principal.userId),
       ...statements,
-      ...this.ctx.record(principal.userId, after, project, type, {
-        audit: "safety_event.classified",
-        activity: "safety_event.classified",
-        oldValue: before,
-        newValue: {
-          ...next,
-          ...(input.categoryIds ? { categoryIds: input.categoryIds } : {}),
-        },
-        changes: { before, after: next },
-        snapshot: { severity: after.severity },
-      }),
+      ...(spillOnly
+        ? []
+        : this.ctx.record(principal.userId, after, project, type, {
+            audit: "safety_event.classified",
+            activity: "safety_event.classified",
+            oldValue: before,
+            newValue: {
+              ...next,
+              ...(input.categoryIds ? { categoryIds: input.categoryIds } : {}),
+            },
+            changes: { before, after: next },
+            snapshot: { severity: after.severity },
+          })),
+      ...(input.spill && spillChanged
+        ? this.service.spillStatements(
+            after,
+            project,
+            type,
+            loaded.spill,
+            input.spill,
+            principal.userId,
+            recorded ? (input.spillChangeReason ?? null) : null,
+          )
+        : []),
     ];
-    if (
-      next.severity &&
-      next.severity !== (row.severity ?? row.reportedSeverity)
-    ) {
+    const significant = await this.service.newlySignificant(
+      row,
+      significantSpill(row, loaded.spill),
+      significantSpill(after, input.spill ?? loaded.spill),
+    );
+    const known = row.severity ?? row.reportedSeverity;
+    if (significant || (next.severity && next.severity !== known)) {
       all.push(
         ...(await this.service.severityNotifications(
           tenant,
           after,
           project,
           type,
-          row.severity ?? row.reportedSeverity,
-          next.severity,
+          known,
+          next.severity ?? known,
           principal.userId,
+          significant,
         )),
       );
     }
@@ -599,7 +653,7 @@ export class SafetyEventWorkflow {
   ): Promise<Statement[]> {
     const { row } = loaded;
     if (loaded.investigation) throw new SafetyEventTransitionError(row.status);
-    await this.assertClassified(row, loaded.type);
+    await this.assertClassified(loaded);
     const review = await this.reviewDecisionFields(loaded, principal);
     const members = await this.assertTeam(
       tenant,
@@ -704,6 +758,7 @@ export class SafetyEventWorkflow {
             module: "safety_event",
             recordId: recommendation.id,
             label: `${reference} · Recommendation ${String(recommendation.seq)}`,
+            topic: row.environmentKind ? "environment" : null,
           },
           type: ACTION_TYPE[recommendation.kind],
           priority:
@@ -800,6 +855,11 @@ export class SafetyEventWorkflow {
     };
   }
 
+  /** T-142: the stored answer, and the shared rule once more. */
+  private needsInvestigation({ row, spill }: Loaded): boolean {
+    return row.investigationRequired || significantSpill(row, spill);
+  }
+
   private async act(
     tenant: TenantCompany,
     loaded: Loaded,
@@ -807,8 +867,8 @@ export class SafetyEventWorkflow {
     actions: readonly SafetyActionInput[],
   ): Promise<Statement[]> {
     const { row } = loaded;
-    if (row.investigationRequired) throw new InvestigationRequiredError();
-    await this.assertClassified(row, loaded.type);
+    if (this.needsInvestigation(loaded)) throw new InvestigationRequiredError();
+    await this.assertClassified(loaded);
     const review = await this.reviewDecisionFields(loaded, principal);
     const first = await this.nextSeq(row.id);
     const entries = actions.map((action, index) => ({
@@ -845,8 +905,9 @@ export class SafetyEventWorkflow {
     let extra: Partial<SafetyEventRow>;
     if (row.status === "reported") {
       // "No further action" from review (O-174).
-      if (row.investigationRequired) throw new InvestigationRequiredError();
-      await this.assertClassified(row, loaded.type);
+      if (this.needsInvestigation(loaded))
+        throw new InvestigationRequiredError();
+      await this.assertClassified(loaded);
       if (!loaded.access.manage && !loaded.access.close)
         throw new ForbiddenError();
       extra = {
@@ -864,7 +925,10 @@ export class SafetyEventWorkflow {
         )
       )
         throw new OpenActionsError();
-      if (row.investigationRequired && !loaded.investigation?.completedAt)
+      if (
+        this.needsInvestigation(loaded) &&
+        !loaded.investigation?.completedAt
+      )
         throw new InvestigationRequiredError();
       if (
         loaded.investigation &&

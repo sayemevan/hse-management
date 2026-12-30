@@ -1,3 +1,5 @@
+import type { ActionTopic } from '@hse/shared';
+
 import type { Principal } from '../../core/auth/principal';
 import type { RequestMeta } from '../../core/http/request-meta';
 import type { Database } from '../../database/client';
@@ -10,6 +12,8 @@ export interface ActionSourceRecord {
   /** Web route of the record, relative to the company site. */
   href: string | null;
   projectId: string;
+  /** T-143: kept on the action when it is raised. */
+  topic?: ActionTopic | null;
 }
 
 /**

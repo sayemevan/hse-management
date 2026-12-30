@@ -9,6 +9,7 @@ import {
   EQUIPMENT_LIMITS,
   EQUIPMENT_SUBJECT,
   equipmentAvailability,
+  type EmergencyEquipmentItemDto,
   type EquipmentCategoryDto,
   type EquipmentCountsDto,
   type EquipmentDto,
@@ -99,6 +100,11 @@ type PlaceInput = RegisterInput['place'];
 const L = EQUIPMENT_LIMITS;
 /** D1 binds at most 100 parameters per statement. */
 const IDS_PER_QUERY = 90;
+
+export type EmergencyItem = EmergencyEquipmentItemDto & {
+  areaId: string | null;
+  areaName: string | null;
+};
 
 export const codeKey = (code: string) => code.trim().toLowerCase();
 const searchKey = (input: { code: string; name: string; serial?: string | null | undefined }) =>
@@ -1353,6 +1359,57 @@ export class EquipmentService {
   ): Promise<EquipmentPackItemDto[]> {
     if (!(await this.projectAccess(tenant, project, principal)).view) throw new ForbiddenError();
     return this.forProject(tenant, project.id);
+  }
+
+  /** US-108: the project's items of the categories marked as emergency equipment. */
+  async emergencyForProject(tenant: TenantCompany, projectId: string): Promise<EmergencyItem[]> {
+    const today = this.ctx.today(tenant);
+    const rows = await this.db
+      .select({
+        item: equipment,
+        areaId: sql<string | null>`(select a.area_id from equipment_assignment a where a.equipment_id = equipment.id and a.project_id = ${projectId} and a.from_on <= ${today} and (a.to_on is null or a.to_on >= ${today}) limit 1)`,
+      })
+      .from(equipment)
+      .innerJoin(equipmentCategory, eq(equipmentCategory.id, equipment.categoryId))
+      .where(
+        and(
+          eq(equipment.companyId, tenant.id),
+          eq(equipmentCategory.emergency, true),
+          isNull(equipment.retiredAt),
+          this.onProject(projectId, today),
+        ),
+      )
+      .orderBy(asc(equipment.codeKey))
+      .all();
+    const ids = rows.map(({ item }) => item.id);
+    const [summaries, passed, areas] = await Promise.all([
+      this.summaries(
+        tenant,
+        rows.map(({ item }) => item),
+        projectId,
+      ),
+      this.ctx.inspections.lastPassed(tenant.id, EQUIPMENT_SUBJECT, ids),
+      this.ctx.places.resolveMany(
+        tenant.id,
+        projectId,
+        rows.flatMap(({ areaId }) => areaId ?? []),
+      ),
+    ]);
+    return summaries.map((summary, index) => {
+      const areaId = rows[index]?.areaId ?? null;
+      return {
+        id: summary.id,
+        code: summary.code,
+        name: summary.name,
+        category: summary.category,
+        placeName: summary.placeName,
+        availability: summary.availability,
+        warnings: summary.warnings,
+        lastPassedOn: passed.get(summary.id) ?? null,
+        areaId,
+        areaName: areaId ? (areas.get(areaId)?.names[0] ?? null) : null,
+      };
+    });
   }
 
   /** Everything on the project today that isn't retired, by asset code. */

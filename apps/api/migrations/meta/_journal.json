@@ -197,6 +197,20 @@
       "when": 1798638538643,
       "tag": "0027_sprint15_seed_permissions_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1798642673266,
+      "tag": "0028_sprint16_environment_emergency",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1798642674703,
+      "tag": "0029_sprint16_seed_permissions_triggers",
+      "breakpoints": true
     }
   ]
 }

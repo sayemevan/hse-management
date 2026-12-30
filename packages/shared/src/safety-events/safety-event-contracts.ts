@@ -5,6 +5,13 @@ import {
   type ActionPriority,
 } from "../actions/action-contracts";
 import type { RiskBandKey, RiskText } from "../risk/risk-contracts";
+import {
+  ENVIRONMENT_KINDS,
+  type EnvironmentKind,
+  SPILL_LIMITS,
+  type SpillDetails,
+  spillDetailsSchema,
+} from "./spill-contracts";
 
 /**
  * The safety event engine (Sprint 11: PLT-33, US-040 – US-046; D-62, D-63). One event model for
@@ -196,11 +203,16 @@ export function severityAtLeast(
   return !minimum || severityRank(severity) >= severityRank(minimum);
 }
 
-/** O-159 (Q-21): the one rule, used by the device and the server. */
+/**
+ * O-159 (Q-21): the one rule, used by the device and the server. A significant spill always needs
+ * an investigation (T-142, O-290), whatever the severity and the type's rule.
+ */
 export function investigationRequired(
   rule: InvestigationRule,
   severity: SafetySeverity | null | undefined,
+  significantSpill = false,
 ): boolean {
+  if (significantSpill) return true;
   if (rule === "required") return true;
   if (rule === "optional") return false;
   return severity === "high" || severity === "critical";
@@ -252,6 +264,7 @@ export interface SeedEventType {
   minSeverity: SafetySeverity | null;
   injuryDetails: boolean;
   riskRating: RiskRatingRule;
+  environmentKind?: EnvironmentKind;
 }
 
 export const SEED_EVENT_TYPES: readonly SeedEventType[] = [
@@ -314,6 +327,7 @@ export const SEED_EVENT_TYPES: readonly SeedEventType[] = [
     minSeverity: null,
     injuryDetails: false,
     riskRating: "optional",
+    environmentKind: "general",
   },
   {
     key: "first_aid",
@@ -355,7 +369,36 @@ export const SEED_EVENT_TYPES: readonly SeedEventType[] = [
     injuryDetails: true,
     riskRating: "optional",
   },
+  // Sprint 16 (O-287): also added once to companies that already have types.
+  {
+    key: "environmental_observation",
+    en: "Environmental Observation",
+    ar: "ملاحظة بيئية",
+    family: "hazard",
+    investigation: "by_severity",
+    minSeverity: null,
+    injuryDetails: false,
+    riskRating: "required",
+    environmentKind: "general",
+  },
+  {
+    key: "spill",
+    en: "Spill",
+    ar: "انسكاب",
+    family: "incident",
+    investigation: "by_severity",
+    minSeverity: null,
+    injuryDetails: false,
+    riskRating: "optional",
+    environmentKind: "spill",
+  },
 ];
+
+/** The seed keys added to existing companies in Sprint 16 (PLT-41). */
+export const ADDED_EVENT_TYPE_KEYS = [
+  "environmental_observation",
+  "spill",
+] as const;
 
 export const SEED_SAFETY_LISTS: Record<
   SafetyList,
@@ -543,6 +586,7 @@ export const SAFETY_EVENT_CONFLICT_FIELDS = [
   "immediateAction",
   "typeId",
   "categoryIds",
+  "spill",
 ] as const;
 /** T-90: the module's own reference pack. */
 export const SAFETY_EVENT_SETTINGS_PACK = "safety-event-settings";
@@ -646,6 +690,8 @@ export const reportSafetyEventRequestSchema = z.object({
   people: z.array(safetyPersonSchema).max(L.peopleMax).default([]),
   witnesses: z.array(reportWitnessSchema).max(L.witnessesMax).default([]),
   followUpOf: z.uuid().optional(),
+  /** T-141: the form requires it for a spill; the server accepts a report without it. */
+  spill: spillDetailsSchema.nullable().optional(),
 });
 export type ReportSafetyEventRequest = z.input<
   typeof reportSafetyEventRequestSchema
@@ -666,6 +712,7 @@ export const updateSafetyEventRequestSchema = z.object({
   potentialOutcome: optionalText(L.potentialOutcomeMax),
   damageDetails: optionalText(L.detailsMax),
   environmentDetails: optionalText(L.detailsMax),
+  spill: spillDetailsSchema.optional(),
   baseVersion: z.number().int().min(1).optional(),
 });
 export type UpdateSafetyEventRequest = z.input<
@@ -686,6 +733,14 @@ export const classifySafetyEventRequestSchema = z.object({
     .optional(),
   place: placeSelectionSchema,
   reviewNote: optionalText(L.reviewNoteMax),
+  spill: spillDetailsSchema.optional(),
+  /** Required when details already recorded are changed. */
+  spillChangeReason: z
+    .string()
+    .trim()
+    .min(SPILL_LIMITS.reasonMin, "tooShort")
+    .max(SPILL_LIMITS.reasonMax, "tooLong")
+    .optional(),
   baseVersion: z.number().int().min(1).optional(),
 });
 export type ClassifySafetyEventRequest = z.input<
@@ -826,6 +881,8 @@ export const eventTypeRequestSchema = z.intersection(
     injuryDetails: z.boolean().default(false),
     areaRequired: z.boolean().default(false),
     riskRating: z.enum(RISK_RATING_RULES).default("optional"),
+    /** PLT-41; kept as it is when absent. */
+    environmentKind: z.enum(ENVIRONMENT_KINDS).nullable().optional(),
   }),
 );
 export type EventTypeRequest = z.input<typeof eventTypeRequestSchema>;
@@ -839,7 +896,11 @@ export const SAFETY_EVENT_FILTERS = [
   "mine",
 ] as const;
 
+/** PLT-41: any environmental event, one kind, or only spills that need an investigation. */
+export const ENVIRONMENT_FILTERS = ["true", "general", "spill", "significant"] as const;
+
 export const safetyEventListQuerySchema = z.object({
+  environment: z.enum(ENVIRONMENT_FILTERS).optional(),
   filter: z.enum(SAFETY_EVENT_FILTERS).optional(),
   status: z.enum(SAFETY_EVENT_STATUSES).optional(),
   type: z.uuid().optional(),
@@ -885,6 +946,8 @@ export interface SafetyEventTypeDto {
   injuryDetails: boolean;
   areaRequired: boolean;
   riskRating: RiskRatingRule;
+  environmentKind: EnvironmentKind | null;
+  seedKey: string | null;
   active: boolean;
   position: number;
   inUse: boolean;
@@ -892,6 +955,7 @@ export interface SafetyEventTypeDto {
 
 export interface SafetyListItemDto {
   id: string;
+  seedKey: string | null;
   list: SafetyList;
   nameEn: string | null;
   nameAr: string | null;
@@ -1033,6 +1097,9 @@ export interface SafetyEventSummaryDto {
   voided: boolean;
   investigationOverdueDays: number;
   urgent: boolean;
+  environmentKind: EnvironmentKind | null;
+  /** A spill that reached a drain, water or the outside of the site (O-290). */
+  significantSpill: boolean;
   version: number;
 }
 
@@ -1059,6 +1126,10 @@ export interface SafetyEventDto extends SafetyEventSummaryDto {
   potentialOutcome: string | null;
   damageDetails: string | null;
   environmentDetails: string | null;
+  spill: SpillDetails | null;
+  /** The type is a spill and its details were never recorded (T-141). */
+  spillMissing: boolean;
+  canEditSpill: boolean;
   risk: SafetyRiskDto | null;
   investigationRequired: boolean;
   reviewNote: string | null;

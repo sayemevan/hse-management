@@ -247,6 +247,28 @@ Migrations: `0024_sprint14_toolbox_talks_ppe.sql` (tables) and `0025_sprint14_se
 
 Migrations: `0026_sprint15_equipment.sql` (tables and the inspection columns) and `0027_sprint15_seed_permissions_triggers.sql` (six permissions with their default rows, platform permissions moved down six places, the no-delete triggers, and the triggers that fix an item's company, an assignment's item and project, the facts of holds, maintenance and certificates, closed holds, and an inspection's subject).
 
+## Tables (Sprint 16)
+
+| Table                         | Module       | Purpose                            | Notes                                                                                                                                            |
+| ----------------------------- | ------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `safety_event_spill`          | safety-event | Spill details, 1:1 (US-102)        | Substance, quantity or `quantity_unknown`, `reached` JSON, `contained`, clean-up. Missing on a report from an older app (T-141). Never deleted.  |
+| `waste_type`                  | environment  | Company waste types (US-103)       | Names in both languages, `hazardous`, default `unit`, `status`, `position`, `seed_key`.                                                          |
+| `waste_record`                | environment  | One load that left the site        | `number` per project (`WST`), snapshots of the type name and `hazardous`, `search_key`, void columns, `version`.                                 |
+| `waste_record_file`           | environment  | Files of a record                  | `kind`: transport document, disposal proof, photo, other. Removed with a flag.                                                                   |
+| `emergency_contact`           | emergency    | Call list of a project (US-106)    | Group, role, name and phone kept on the row, optional user or workforce member, `position`, removed flag.                                        |
+| `emergency_plan`              | emergency    | One row per plan revision (US-107) | `content` JSON, intervals, `review_on`, `editor_ids`, approval columns; one open and one approved revision per project (partial unique indexes). |
+| `emergency_drill`             | emergency    | Drills (US-109)                    | `number` (`DRL`), times, checks, `result`, `coordinator_id`, `observer_ids` JSON, cancel columns, `version`.                                     |
+| `emergency_drill_participant` | emergency    | Named people and headcount rows    | Name snapshots, `result` of the roll call; a person once per drill. Can be deleted until the drill is closed.                                    |
+| `emergency_improvement`       | emergency    | What to improve                    | Owner: drill or response; `no_action_reason`. Its actions are in `action` (source `emergency`).                                                  |
+| `emergency_response`          | emergency    | Response logs (US-110)             | `number` (`ERL`), summary, linked `safety_event_id` or a reason for none, `plan_revision_id` in force at the start, `version`.                   |
+| `emergency_response_entry`    | emergency    | Append-only log lines              | `corrects_id` points at the entry it corrects.                                                                                                   |
+| `emergency_file`              | emergency    | Files                              | Owner: plan, drill or response.                                                                                                                  |
+| `seed_mark`                   | platform     | Which seeds a company already got  | Key (`company_id`, `key`) and the seeds skipped because the name was taken. A seed is never added twice.                                         |
+
+`safety_event_type` and `safety_event` gained `environment_kind` (T-140), `action` gained `topic` with an index (T-143), and `equipment_category` gained `emergency` (T-146).
+
+Migrations: `0028_sprint16_environment_emergency.sql` (tables and columns) and `0029_sprint16_seed_permissions_triggers.sql` (nine permissions with their default rows, platform permissions moved down nine places, kinds, topics and the emergency mark set on existing rows, and the T-150 triggers: nothing is deleted, voided waste records, submitted and approved plans, closed drills and closed responses don't change, log entries are append-only, an action's topic is fixed).
+
 ## TODO
 
 - [ ] ERD for company and project (Sprints 2–5)

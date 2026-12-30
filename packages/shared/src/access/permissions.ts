@@ -56,7 +56,9 @@ export type PermissionModule =
   | 'permits'
   | 'toolbox_talks'
   | 'ppe'
-  | 'equipment';
+  | 'equipment'
+  | 'environment'
+  | 'emergency';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -434,6 +436,56 @@ export const PERMISSIONS = [
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 16 (D-78: O-304, O-306). PM holds .manage and .approve so T-46 lets them add Safety Officers.
+  { code: 'environment.settings.manage', module: 'environment', scope: 'company', defaults: [CA, HD, HM] },
+  {
+    code: 'projects.waste.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, CL, CO, AU],
+  },
+  {
+    code: 'projects.waste.record',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM],
+  },
+  {
+    code: 'projects.waste.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  {
+    code: 'projects.emergency.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK, CL, CO, AU],
+  },
+  {
+    code: 'projects.emergency.responses.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, CO, AU],
+  },
+  {
+    code: 'projects.emergency.record',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM],
+  },
+  {
+    code: 'projects.emergency.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  {
+    code: 'projects.emergency.approve',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM],
   },
   // Platform scope (not editable by companies)
   {

@@ -3,6 +3,7 @@ import {
   type ActionDueState,
   type ActionPriority,
   type ActionStatus,
+  type ActionTopic,
   type ActionType,
   addIsoDays,
   ACTION_DUE_SOON_DAYS,
@@ -62,6 +63,7 @@ export interface ActionFilters {
   ownerId?: string | undefined;
   placeId?: string | undefined;
   source?: string | undefined;
+  topic?: ActionTopic | undefined;
   ownerIds?: readonly string[] | undefined;
   voided: boolean;
   search?: string | undefined;
@@ -344,6 +346,7 @@ export class ActionRepository {
     if (filters.ownerId) conditions.push(eq(action.ownerId, filters.ownerId));
     if (filters.ownerIds) conditions.push(inArray(action.ownerId, [...filters.ownerIds]));
     if (filters.source) conditions.push(eq(action.sourceModule, filters.source));
+    if (filters.topic) conditions.push(eq(action.topic, filters.topic));
     if (filters.placeId) {
       const place = or(
         eq(action.areaId, filters.placeId),
@@ -400,6 +403,29 @@ export class ActionRepository {
       rows: rows.slice(0, ACTION_PAGE_SIZE),
       next: rows.length > ACTION_PAGE_SIZE ? offset + ACTION_PAGE_SIZE : null,
     };
+  }
+
+  /** Sprint 16 (US-105): how many the same filter lists. */
+  async countForProject(
+    companyId: string,
+    projectId: string,
+    scope: ListScope,
+    filters: ActionFilters,
+    today: string,
+  ): Promise<number> {
+    const row = await this.db
+      .select({ n: sql<number>`count(*)` })
+      .from(action)
+      .where(
+        and(
+          eq(action.companyId, companyId),
+          eq(action.projectId, projectId),
+          await this.scopeCondition(scope),
+          ...this.filterConditions(filters, today),
+        ),
+      )
+      .get();
+    return row?.n ?? 0;
   }
 
   /** Distinct owners of a project's actions that aren't closed (for "Owner has no access"). */

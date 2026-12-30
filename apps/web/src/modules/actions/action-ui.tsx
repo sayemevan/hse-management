@@ -5,6 +5,7 @@ import type {
   ActionListItemDto,
   ActionPriority,
   ActionStatus,
+  ActionTopic,
 } from '@hse/shared';
 import {
   AlertOctagon,
@@ -16,6 +17,7 @@ import {
   Circle,
   CircleDot,
   Clock,
+  Leaf,
   Lock,
   MapPin,
   ShieldCheck,
@@ -25,6 +27,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { useDateFormat } from '@/modules/i18n/use-date-format';
+import { SmallChip } from '@/modules/inspections/inspection-ui';
 import { cn } from '@/utils/cn';
 
 const STATUS_STYLE: Record<ActionStatus, { Icon: typeof Circle; tone: string }> = {
@@ -107,6 +110,12 @@ export function DueBadge({
 }
 
 /** One action in a list (PLT-24): number, title, chips, owner, place, source. */
+/** T-143: "Environmental", in words. */
+export function TopicChip({ topic }: { topic: ActionTopic | null }) {
+  const t = useTranslations('actions.topic');
+  return topic ? <SmallChip icon={Leaf}>{t(topic)}</SmallChip> : null;
+}
+
 export function ActionCard({
   item,
   showProject = false,
@@ -132,6 +141,7 @@ export function ActionCard({
           <ActionStatusChip status={item.status} voided={item.voided} />
           <PriorityChip priority={item.priority} />
           <DueBadge state={item.dueState} dueOn={item.dueOn} daysOverdue={item.daysOverdue} />
+          <TopicChip topic={item.topic} />
         </div>
         <p className={cn('font-medium', item.voided ? 'line-through' : '')}>
           <bdi>{item.title}</bdi>

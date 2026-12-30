@@ -106,6 +106,8 @@ export interface EquipmentCategorySeed {
   nameAr: string;
   schedules: readonly { template: string; unit: EquipmentIntervalUnit; count: number }[];
   certificates: readonly EquipmentCertificateType[];
+  /** US-108 (O-299). */
+  emergency?: boolean;
 }
 
 const DAILY = { template: 'equipment_mobile_plant_daily', unit: 'day', count: 1 } as const;
@@ -135,7 +137,14 @@ export const EQUIPMENT_CATEGORY_SEEDS: readonly EquipmentCategorySeed[] = [
     nameAr: 'طفايات الحريق',
     schedules: [{ template: 'equipment_fire_extinguisher', unit: 'month', count: 1 }],
     certificates: [],
+    emergency: true,
   },
   { seedKey: 'gas_detector', nameEn: 'Gas detectors', nameAr: 'كاشفات الغاز', schedules: [], certificates: ['calibration'] },
+  { seedKey: 'first_aid_kit', nameEn: 'First-aid kits', nameAr: 'حقائب الإسعافات الأولية', schedules: [{ template: 'equipment_first_aid_kit', unit: 'month', count: 1 }], certificates: [], emergency: true },
+  { seedKey: 'aed', nameEn: 'AEDs (defibrillators)', nameAr: 'أجهزة إزالة الرجفان القلبي', schedules: [], certificates: [], emergency: true },
+  { seedKey: 'fire_hose', nameEn: 'Fire hose reels and blankets', nameAr: 'بكرات خراطيم وبطانيات الحريق', schedules: [], certificates: [], emergency: true },
+  { seedKey: 'spill_kit', nameEn: 'Spill kits', nameAr: 'حقائب مكافحة الانسكاب', schedules: [{ template: 'equipment_spill_kit', unit: 'month', count: 1 }], certificates: [], emergency: true },
+  { seedKey: 'eyewash', nameEn: 'Eyewash stations and showers', nameAr: 'محطات غسيل العيون والدش الطارئ', schedules: [], certificates: [], emergency: true },
+  { seedKey: 'alarm_lighting', nameEn: 'Alarms and emergency lighting', nameAr: 'أجهزة الإنذار وإضاءة الطوارئ', schedules: [], certificates: [], emergency: true },
   { seedKey: 'other', nameEn: 'Other', nameAr: 'أخرى', schedules: [], certificates: [] },
 ];

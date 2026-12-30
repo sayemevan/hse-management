@@ -11,8 +11,14 @@
  * Source modules register an `ActionSource` and create actions with `ActionEngine.prepare` in
  * their own `UnitOfWork`, inside `withActionNumber`. They never read the action tables.
  */
-import { registerPlaceUsage } from '../project';
+import type { ActionTopic } from '@hse/shared';
+
+import type { Principal } from '../../core/auth/principal';
+import type { TenantCompany } from '../../core/context/tenant';
+import { type ProjectRow, registerPlaceUsage } from '../project';
+import { ActionContext, type ActionDeps } from './action-context';
 import { ActionRepository } from './action.repository';
+import { ActionService } from './action.service';
 
 // O-112: a place used by any action (voided included) can't be deleted (T-39).
 registerPlaceUsage({
@@ -20,7 +26,18 @@ registerPlaceUsage({
   countRecordsUsing: (db, placeId) => new ActionRepository(db).countUsingPlace(placeId),
 });
 
-export { ActionContext, type ActionDeps } from './action-context';
+/** US-105: the actions part of another module's overview. */
+export function topicOverview(
+  deps: ActionDeps,
+  tenant: TenantCompany,
+  project: ProjectRow,
+  principal: Principal,
+  topic: ActionTopic,
+) {
+  return new ActionService(new ActionContext(deps)).topicOverview(tenant, project, principal, topic);
+}
+
+export { ActionContext, type ActionDeps };
 export { ActionDirectory, type SourceAction } from './action-directory';
 export {
   ActionEngine,

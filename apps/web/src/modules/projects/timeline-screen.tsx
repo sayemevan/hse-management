@@ -7,7 +7,7 @@ import {
   type ActivityGroup,
   localized,
 } from '@hse/shared';
-import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Truck, Users } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, Leaf, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Siren, Truck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -38,6 +38,8 @@ const GROUP_ICONS = {
   toolbox_talks: MessagesSquare,
   ppe: Shirt,
   equipment: Truck,
+  environment: Leaf,
+  emergency: Siren,
 } as const;
 
 /** The sentence of a timeline entry in the reader's language (PLT-18 FR-6; Sprint 8 History). */
@@ -51,6 +53,7 @@ export function useActivitySentence() {
   const recordLabel = useRecordLabel();
   const methods = useTranslations('actions.method');
   const equipment = useTranslations('equipment');
+  const emergency = useTranslations('emergency');
   const locale = useLocale();
   return useCallback(
     (entry: ActivityEntryDto) => {
@@ -122,6 +125,13 @@ export function useActivitySentence() {
             ? equipment(`certificates.type.${s.certificateType as 'insurance'}`)
             : s.certificateType
           : '',
+        // Sprint 16
+        waste: s.wasteReference ? ltr(s.wasteReference) : '',
+        contact: s.contactName ?? '',
+        planRevision: s.planRevision ?? 0,
+        drill: s.drillReference ? `${ltr(s.drillReference)} · ${s.drillTitle ?? ''}` : '',
+        response: s.responseReference ? `${ltr(s.responseReference)} · ${s.responseTitle ?? ''}` : '',
+        entry: s.entryKind ? emergency(`responses.entry.${s.entryKind as 'note'}`) : '',
       };
       if (entry.action === 'action.owner_changed') {
         const before = entry.changes?.before.owner;
@@ -138,7 +148,7 @@ export function useActivitySentence() {
       const key = entry.action.replace(/\./g, '_') as 'project_created';
       return t(key, values);
     },
-    [t, roles, statuses, levels, workforceStatus, positionName, recordLabel, methods, equipment, locale],
+    [t, roles, statuses, levels, workforceStatus, positionName, recordLabel, methods, equipment, emergency, locale],
   );
 }
 
@@ -211,7 +221,9 @@ export function TimelineScreen() {
           (value) =>
             (value !== 'members' || project.myPermissions.includes('projects.members.view')) &&
             (value !== 'workforce' || project.myPermissions.includes('projects.workforce.view')) &&
-            (value !== 'equipment' || project.myPermissions.includes('projects.equipment.view')),
+            (value !== 'equipment' || project.myPermissions.includes('projects.equipment.view')) &&
+            (value !== 'environment' || project.myPermissions.includes('projects.waste.view')) &&
+            (value !== 'emergency' || project.myPermissions.includes('projects.emergency.view')),
         ).map((value) => chip(value, t(`group.${value}`)))}
       </div>
       {error ? <Alert tone="danger">{error}</Alert> : null}

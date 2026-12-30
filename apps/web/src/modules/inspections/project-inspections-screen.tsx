@@ -61,6 +61,8 @@ export function ProjectInspectionsScreen() {
   const [version, setVersion] = useState(0);
   const filter = params.get('filter') ?? '';
   const cancelled = params.get('cancelled') === 'true';
+  // Opened from the Environment tab (US-104): one category, until it is cleared.
+  const category = params.get('category') ?? '';
   const key = `${params.toString()}#${String(version)}`;
 
   const setParams = useCallback(
@@ -81,6 +83,7 @@ export function ProjectInspectionsScreen() {
       () =>
         inspectionsService.list(project.id, {
           filter: filter || undefined,
+          category: category || undefined,
           cancelled,
         }),
       // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the filters
@@ -94,7 +97,7 @@ export function ProjectInspectionsScreen() {
 
   const loadMore = () => {
     inspectionsService
-      .list(project.id, { filter: filter || undefined, cancelled, offset: items.length })
+      .list(project.id, { filter: filter || undefined, category: category || undefined, cancelled, offset: items.length })
       .then((page) => {
         setPages((current) => [...current, page]);
       }, () => undefined);
@@ -158,6 +161,11 @@ export function ProjectInspectionsScreen() {
           {first ? <span className="tabular-nums">{first.counts.openFindings}</span> : null}
         </Link>
       </div>
+      {category ? (
+        <Button variant="secondary" className="self-start" onClick={() => { setParams({ category: null }); }}>
+          {t('allCategories')}
+        </Button>
+      ) : null}
       <Checkbox
         id="show-cancelled"
         label={t('showCancelled')}

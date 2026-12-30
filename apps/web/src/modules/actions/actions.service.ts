@@ -3,6 +3,7 @@ import type {
   ActionDto,
   ActionPageDto,
   ActionSummaryDto,
+  ActionTopic,
   AddCollaboratorsRequest,
   ChangeOwnerRequest,
   CommentDto,
@@ -30,6 +31,7 @@ export interface ActionListFilters {
   type?: string[];
   owner?: string;
   place?: string;
+  topic?: ActionTopic;
   noAccess?: boolean;
   voided?: boolean;
   search?: string;

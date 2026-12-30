@@ -18,8 +18,10 @@ import {
   CircleDashed,
   ClipboardCheck,
   Clock,
+  Droplets,
   Flame,
   Inbox,
+  Leaf,
   Lock,
   Search,
   ShieldAlert,
@@ -176,6 +178,24 @@ export function RiskBandChip({
 }
 
 /** One event in a list (Safety events tab, My reports). */
+/** PLT-41: the environmental mark, and "Significant spill" (O-290), always in words. */
+export function EnvironmentChips({
+  item,
+}: {
+  item: Pick<SafetyEventSummaryDto, "environmentKind" | "significantSpill">;
+}) {
+  const t = useTranslations("safetyEvents");
+  if (item.significantSpill)
+    return (
+      <SmallChip icon={Droplets} tone="danger">
+        {t("spill.significant")}
+      </SmallChip>
+    );
+  return item.environmentKind ? (
+    <SmallChip icon={Leaf}>{t("environmental")}</SmallChip>
+  ) : null;
+}
+
 export function EventCard({
   item,
   href,
@@ -224,6 +244,7 @@ export function EventCard({
               {t("overdue", { days: item.investigationOverdueDays })}
             </SmallChip>
           ) : null}
+          <EnvironmentChips item={item} />
           {item.reportedLate ? (
             <SmallChip icon={Clock}>{t("reportedLate")}</SmallChip>
           ) : null}

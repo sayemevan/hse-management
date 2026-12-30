@@ -609,6 +609,10 @@ export class InspectionService {
         break;
     }
     if (query.template) conditions.push(eq(inspection.templateId, query.template));
+    if (query.category)
+      conditions.push(
+        sql`${inspection.templateId} in (select id from inspection_template where category_id = ${query.category} and company_id = ${tenant.id})`,
+      );
     if (query.subject) {
       const [module = '', subjectId = ''] = query.subject.split(':');
       conditions.push(eq(inspection.subjectModule, module), eq(inspection.subjectId, subjectId));

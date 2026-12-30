@@ -108,6 +108,36 @@ export class InspectionDirectory {
     }));
   }
 
+  /** US-108: the day of the last approved inspection of each record that wasn't "unsafe". */
+  async lastPassed(
+    companyId: string,
+    module: string,
+    subjectIds: readonly string[],
+  ): Promise<Map<string, string>> {
+    const found = new Map<string, string>();
+    for (let start = 0; start < subjectIds.length; start += 80) {
+      const rows = await this.db
+        .select({
+          subjectId: inspection.subjectId,
+          on: sql<string | null>`max(${inspection.inspectedOn})`,
+        })
+        .from(inspection)
+        .where(
+          and(
+            eq(inspection.companyId, companyId),
+            eq(inspection.subjectModule, module),
+            inArray(inspection.subjectId, subjectIds.slice(start, start + 80)),
+            inArray(inspection.status, ['approved', 'closed']),
+            inArray(inspection.subjectVerdict, ['safe', 'safe_with_findings']),
+          ),
+        )
+        .groupBy(inspection.subjectId)
+        .all();
+      for (const row of rows) if (row.subjectId && row.on) found.set(row.subjectId, row.on);
+    }
+    return found;
+  }
+
   async openFindings(inspectionId: string): Promise<number> {
     const row = await this.db
       .select({ n: sql<number>`count(*)` })

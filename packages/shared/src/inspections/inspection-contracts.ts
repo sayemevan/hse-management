@@ -744,6 +744,8 @@ export const inspectionListQuerySchema = z.object({
     }),
   filter: z.enum(INSPECTION_FILTERS).optional(),
   template: z.uuid().optional(),
+  /** US-104: a template category of the company. */
+  category: z.uuid().optional(),
   /** `equipment:{id}` (PLT-39). */
   subject: z
     .string()
@@ -843,6 +845,8 @@ export interface TemplatePackVersionDto {
   versionNo: number;
   nameEn: string | null;
   nameAr: string | null;
+  /** Missing in packs saved before Sprint 16. */
+  categoryId?: string | null;
   categoryNameEn: string | null;
   categoryNameAr: string | null;
   current: boolean;

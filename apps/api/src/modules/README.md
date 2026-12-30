@@ -9,6 +9,8 @@ Sprint 10 added `inspection` (company inspection templates with immutable publis
 Sprint 7 added `workforce` (profiles, project assignments, training, certificates, medical,
 contacts, personal documents, workforce lists and the daily `workforce.expiry` job). Other modules
 use `WorkforceDirectory` (who is this person, are they available and fit for work on a project).
+Sprint 16 added `environment` (waste types and records, the Environment tab) and `emergency` (contacts,
+the response plan, drills, response logs and the daily `emergency.due` job); see their READMEs.
 
 ## Module template
 

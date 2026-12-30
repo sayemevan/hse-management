@@ -46,6 +46,8 @@ import {
   riskAssessmentSettingsRoutes,
 } from '../modules/risk-assessment';
 import { permitMeRoutes, permitSettingsRoutes, projectPermitRoutes } from '../modules/permit';
+import { projectEmergencyRoutes } from '../modules/emergency';
+import { environmentSettingsRoutes, projectEnvironmentRoutes } from '../modules/environment';
 import { equipmentRoutes, equipmentSettingsRoutes, projectEquipmentRoutes } from '../modules/equipment';
 import { ppeMeRoutes, ppeSettingsRoutes, projectPpeRoutes } from '../modules/ppe';
 import {
@@ -135,6 +137,9 @@ export const v1Routes = new Hono<AppEnv>()
   .use('/equipment-settings/*', resolveTenant(), requireCompanyContext())
   .use('/equipment', resolveTenant(), requireCompanyContext())
   .use('/equipment/*', resolveTenant(), requireCompanyContext())
+  // Sprint 16
+  .use('/environment-settings', resolveTenant(), requireCompanyContext())
+  .use('/environment-settings/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -172,6 +177,9 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/projects', projectEquipmentRoutes)
   .route('/equipment', equipmentRoutes)
   .route('/equipment-settings', equipmentSettingsRoutes)
+  .route('/projects', projectEnvironmentRoutes)
+  .route('/environment-settings', environmentSettingsRoutes)
+  .route('/projects', projectEmergencyRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)

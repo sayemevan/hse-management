@@ -79,6 +79,7 @@ registerActionSource({
       label: `${reference} · Recommendation ${String(found.recommendation.seq)}`,
       href: `/projects/${project.id}/safety-events/${found.parent.id}#recommendation-${found.recommendation.id}`,
       projectId: project.id,
+      topic: found.parent.environmentKind ? "environment" : null,
     };
   },
   // T-93: the action of an event is visible to whoever may see the event, not to its reporter alone.
@@ -138,6 +139,7 @@ registerActionSource({
 registerSyncEntity(safetyEventSyncEntity);
 
 export { safetyEventDueJob } from "./due.job";
+export { environmentEvents } from "./environment-overview";
 export { SafetyEventDirectory } from "./safety-event-directory";
 export {
   projectSafetyEventRoutes,

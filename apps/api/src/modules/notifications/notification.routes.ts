@@ -23,6 +23,7 @@ import {
 } from '../../platform/notification';
 import { permissionResolverFor, userNames, validateIdentitySession } from '../identity';
 import { ActionDirectory } from '../action';
+import { EmergencyDirectory } from '../emergency';
 import { EquipmentDirectory } from '../equipment';
 import { InspectionDirectory } from '../inspection';
 import { SafetyEventDirectory } from '../safety-event';
@@ -87,6 +88,7 @@ type Target =
       permission: 'roles.view' | 'users.view' | 'subscription.view' | 'workforce.view' | null;
       route: (row: NotificationRow, params: NotificationParams) => string;
     }
+  | { kind: 'emergency' }
   | { kind: 'none' };
 
 const TARGETS: Record<NotificationType, Target> = {
@@ -209,6 +211,20 @@ const TARGETS: Record<NotificationType, Target> = {
   'equipment.certificate_expired': { kind: 'equipment_digest', filter: 'certificates' },
   'equipment.unavailable': { kind: 'equipment' },
   'equipment.released': { kind: 'equipment' },
+  // Sprint 16 (O-305)
+  'safety_event.significant_spill': { kind: 'safety_event' },
+  'emergency.plan_submitted': { kind: 'emergency' },
+  'emergency.plan_returned': { kind: 'emergency' },
+  'emergency.plan_approved': { kind: 'emergency' },
+  'emergency.plan_review_due': { kind: 'emergency' },
+  'emergency.plan_review_overdue': { kind: 'emergency' },
+  'emergency.drill_planned': { kind: 'emergency' },
+  'emergency.drill_closed': { kind: 'emergency' },
+  'emergency.drill_due': { kind: 'emergency' },
+  'emergency.drill_overdue': { kind: 'emergency' },
+  'emergency.drill_not_recorded': { kind: 'emergency' },
+  'emergency.response_started': { kind: 'emergency' },
+  'emergency.response_closed': { kind: 'emergency' },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {
@@ -281,6 +297,14 @@ async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<Not
       return granted.has('projects.view') && granted.has('projects.equipment.view')
         ? { route: `/projects/${row.projectId}/equipment?filter=${target.filter}`, access: true }
         : { route: null, access: false };
+    }
+    case 'emergency': {
+      const route = await new EmergencyDirectory(createDatabase(c.env.DB), resolver).viewableRoute(
+        c.get('principal'),
+        company.id,
+        { projectId: row.projectId, entityType: row.entityType, entityId: row.entityId },
+      );
+      return { route, access: route !== null };
     }
     case 'my_safety_events':
       return { route: '/safety-events?tab=to_review', access: true };

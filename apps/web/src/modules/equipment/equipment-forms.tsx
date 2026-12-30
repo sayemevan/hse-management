@@ -18,6 +18,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 
 import { FormField } from '@/components/form/form-field';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -352,10 +353,13 @@ function DateField({
 /** US-095: New, or an existing item by its exact asset code. */
 export function AddEquipmentDialog({
   projectId,
+  emergency = false,
   onClose,
   onAdded,
 }: {
   projectId: string;
+  /** US-108: emergency categories first, and a warning when no place is chosen. */
+  emergency?: boolean;
   onClose: () => void;
   onAdded: (item: EquipmentDto) => void;
 }) {
@@ -374,6 +378,7 @@ export function AddEquipmentDialog({
   const [place, setPlace] = useState<PlaceSelection>(NO_PLACE);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [code, setCode] = useState('');
+  const [placeWarned, setPlaceWarned] = useState(false);
   const [found, setFound] = useState<EquipmentSummaryDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -381,8 +386,21 @@ export function AddEquipmentDialog({
   useEffect(() => {
     equipmentService
       .options(projectId)
-      .then(setOptions, (failure: unknown) => setError(errorMessage(failure)));
-  }, [projectId, errorMessage]);
+      .then(
+        (loaded) =>
+          setOptions(
+            emergency
+              ? {
+                  ...loaded,
+                  categories: [...loaded.categories].sort(
+                    (a, b) => Number(b.emergency) - Number(a.emergency),
+                  ),
+                }
+              : loaded,
+          ),
+        (failure: unknown) => setError(errorMessage(failure)),
+      );
+  }, [projectId, emergency, errorMessage]);
 
   const category = options?.categories.find((c) => c.id === value.categoryId);
   const proposed: { schedule: EquipmentDefaultSchedule; template: EquipmentTemplateOptionDto }[] = (
@@ -409,6 +427,10 @@ export function AddEquipmentDialog({
     const problem = mode === 'new' ? detailsProblem(value) : null;
     if (problem) {
       setError(tf(`problems.${problem}`));
+      return;
+    }
+    if (emergency && !place.areaId && !placeWarned) {
+      setPlaceWarned(true);
       return;
     }
     setSaving(true);
@@ -523,6 +545,7 @@ export function AddEquipmentDialog({
             <span className="text-sm font-medium">{t('place')}</span>
             <PlacePicker projectId={projectId} value={place} onChange={setPlace} />
           </div>
+          {placeWarned && !place.areaId ? <Alert tone="warning">{t('placeWarning')}</Alert> : null}
         </>
       ) : null}
     </FormDialog>

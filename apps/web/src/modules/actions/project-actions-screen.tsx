@@ -60,6 +60,7 @@ export function ProjectActionsScreen() {
     due: csv(params.get('due')),
     priority: csv(params.get('priority')),
     type: csv(params.get('type')),
+    ...(params.get('topic') === 'environment' ? { topic: 'environment' as const } : {}),
     noAccess: params.get('noAccess') === 'true',
     voided: params.get('voided') === 'true',
     search: params.get('search') ?? '',
@@ -233,6 +234,14 @@ export function ProjectActionsScreen() {
               ))}
             </Select>
           </div>
+          <Checkbox
+            id="action-topic"
+            label={t('topic.environment')}
+            checked={filters.topic === 'environment'}
+            onChange={(event) => {
+              setParams({ topic: event.target.checked ? 'environment' : null });
+            }}
+          />
           <Checkbox
             id="action-no-access"
             label={t('filterNoAccess')}

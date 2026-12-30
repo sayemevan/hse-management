@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  ENVIRONMENT_FILTERS,
   SAFETY_EVENT_FAMILIES,
   SAFETY_SEVERITIES,
   type SafetyEventPageDto,
 } from "@hse/shared";
 import { Megaphone } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -40,7 +42,11 @@ export function ProjectSafetyEventsScreen() {
   const tc = useTranslations("common");
   const errorMessage = useErrorMessage();
   const { project } = useCurrentProject();
+  const params = useSearchParams();
   const [filter, setFilter] = useState<Filter | null>("open");
+  const [environment, setEnvironment] = useState(
+    params.get("environment") ?? "",
+  );
   const [severity, setSeverity] = useState("");
   const [family, setFamily] = useState("");
   const [search, setSearch] = useState("");
@@ -55,6 +61,7 @@ export function ProjectSafetyEventsScreen() {
           filter,
           severity,
           family,
+          environment,
           search: search.trim(),
           voided,
           limit: 50,
@@ -72,7 +79,16 @@ export function ProjectSafetyEventsScreen() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [project.id, filter, severity, family, search, voided, errorMessage]);
+  }, [
+    project.id,
+    filter,
+    severity,
+    family,
+    environment,
+    search,
+    voided,
+    errorMessage,
+  ]);
 
   const counts = page?.counts;
   const countOf = (name: Filter) =>
@@ -128,7 +144,7 @@ export function ProjectSafetyEventsScreen() {
           </button>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Input
           aria-label={t("search")}
           placeholder={t("search")}
@@ -162,6 +178,20 @@ export function ProjectSafetyEventsScreen() {
           {SAFETY_EVENT_FAMILIES.map((f) => (
             <option key={f} value={f}>
               {tf(f)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label={t("environment")}
+          value={environment}
+          onChange={(e) => {
+            setEnvironment(e.target.value);
+          }}
+        >
+          <option value="">{t("anyEnvironment")}</option>
+          {ENVIRONMENT_FILTERS.map((f) => (
+            <option key={f} value={f}>
+              {t(`environments.${f}`)}
             </option>
           ))}
         </Select>

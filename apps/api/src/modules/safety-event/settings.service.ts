@@ -10,8 +10,11 @@ import {
   type SafetyListItemRequest,
   type SafetySettingsDto,
   type SafetySettingsPackDto,
+  ADDED_EVENT_TYPE_KEYS,
   SEED_EVENT_TYPES,
+  type SeedEventType,
   SEED_SAFETY_LISTS,
+  type EnvironmentKind,
 } from "@hse/shared";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { z } from "zod";
@@ -27,6 +30,7 @@ import type { RequestMeta } from "../../core/http/request-meta";
 import type { Database } from "../../database/client";
 import { type Statement, UnitOfWork } from "../../database/unit-of-work";
 import { type AuditAction, AuditLogService } from "../../platform/audit-log";
+import { isSeedRace, SeedMarks } from "../../platform/seed-marks";
 import type { PermissionResolver } from "../identity";
 import {
   FamilyLockedError,
@@ -82,6 +86,9 @@ function assertUnique(
   );
   if (clash) throw new SafetyListNameTakenError();
 }
+
+/** The mark of the PLT-41 types. */
+const SPRINT_16_TYPES = "safety_event_types.sprint_16";
 
 /** PLT-33 (O-164, O-165, O-171): event types and the three company lists, seeded on first use. */
 export class SafetySettingsService {
@@ -166,35 +173,15 @@ export class SafetySettingsService {
       .where(eq(safetyEventType.companyId, companyId))
       .limit(1)
       .get();
-    if (existing) return;
+    if (existing) return this.addSprint16Types(companyId);
     const now = this.now();
     const statements: Statement[] = SEED_EVENT_TYPES.map((type, index) =>
       this.db
         .insert(safetyEventType)
-        .values({
-          id: generateId(),
-          companyId,
-          nameEn: type.en,
-          nameAr: type.ar,
-          nameKeyEn: nameKey(type.en),
-          nameKeyAr: nameKey(type.ar),
-          family: type.family,
-          investigation: type.investigation,
-          minSeverity: type.minSeverity,
-          injuryDetails: type.injuryDetails,
-          areaRequired: false,
-          riskRating: type.riskRating,
-          position: index + 1,
-          active: true,
-          deactivatedAt: null,
-          seedKey: type.key,
-          createdAt: now,
-          createdBy: null,
-          updatedAt: now,
-          updatedBy: null,
-        })
+        .values(this.seedValues(companyId, type, index + 1))
         .onConflictDoNothing(),
     );
+    statements.push(new SeedMarks(this.db).mark(companyId, SPRINT_16_TYPES, now));
     for (const list of SAFETY_LISTS) {
       SEED_SAFETY_LISTS[list].forEach((item, index) => {
         statements.push(
@@ -228,6 +215,98 @@ export class SafetySettingsService {
       );
       if (!text.includes("UNIQUE")) throw error;
     }
+  }
+
+  private seedValues(
+    companyId: string,
+    type: SeedEventType,
+    position: number,
+  ): typeof safetyEventType.$inferInsert {
+    const now = this.now();
+    return {
+      id: generateId(),
+      companyId,
+      nameEn: type.en,
+      nameAr: type.ar,
+      nameKeyEn: nameKey(type.en),
+      nameKeyAr: nameKey(type.ar),
+      family: type.family,
+      investigation: type.investigation,
+      minSeverity: type.minSeverity,
+      injuryDetails: type.injuryDetails,
+      areaRequired: false,
+      riskRating: type.riskRating,
+      environmentKind: type.environmentKind ?? null,
+      position,
+      active: true,
+      deactivatedAt: null,
+      seedKey: type.key,
+      createdAt: now,
+      createdBy: null,
+      updatedAt: now,
+      updatedBy: null,
+    };
+  }
+
+  /**
+   * PLT-41 (O-287): Environmental Observation and Spill, added once to a company that already has
+   * types. Skipped when a name is taken or the list is full; the mark records it.
+   */
+  private async addSprint16Types(companyId: string): Promise<void> {
+    const marks = new SeedMarks(this.db);
+    if (await marks.done(companyId, SPRINT_16_TYPES)) return;
+    const rows = await this.typeRows(companyId);
+    const taken = new Set(rows.flatMap((r) => [r.nameKeyEn, r.nameKeyAr]));
+    const statements: Statement[] = [];
+    const skipped: string[] = [];
+    let count = rows.length;
+    let position = rows.at(-1)?.position ?? 0;
+    for (const key of ADDED_EVENT_TYPE_KEYS) {
+      const type = SEED_EVENT_TYPES.find((t) => t.key === key);
+      if (!type || rows.some((r) => r.seedKey === key)) continue;
+      if (
+        count >= SAFETY_EVENT_LIMITS.typesMax ||
+        taken.has(nameKey(type.en)) ||
+        taken.has(nameKey(type.ar))
+      ) {
+        skipped.push(key);
+        continue;
+      }
+      count += 1;
+      position += 1;
+      const values = this.seedValues(companyId, type, position);
+      statements.push(
+        this.db.insert(safetyEventType).values(values),
+        this.audit.entry({
+          action: "safety_event_type.seeded",
+          actorUserId: null,
+          companyId,
+          entityType: "safety_event_type",
+          entityId: values.id as string,
+          newValue: { seedKey: key },
+        }),
+      );
+    }
+    statements.push(marks.mark(companyId, SPRINT_16_TYPES, this.now(), skipped));
+    try {
+      await new UnitOfWork(this.db).add(...statements).commit();
+    } catch (error) {
+      if (!isSeedRace(error)) throw error;
+    }
+  }
+
+  /** PLT-41: only an incident can be a spill. Absent: the kind stays. */
+  private environmentKind(
+    input: Pick<z.output<typeof eventTypeRequestSchema>, "family" | "environmentKind">,
+    current: EnvironmentKind | null,
+  ): EnvironmentKind | null {
+    const kind =
+      input.environmentKind === undefined ? current : input.environmentKind;
+    if (kind === "spill" && input.family !== "incident")
+      throw new ValidationError([
+        { path: "environmentKind", message: "spillNeedsIncident" },
+      ]);
+    return kind;
   }
 
   // ---- Reading ---------------------------------------------------------------------------
@@ -315,6 +394,8 @@ export class SafetySettingsService {
       injuryDetails: row.injuryDetails,
       areaRequired: row.areaRequired,
       riskRating: row.riskRating,
+      environmentKind: row.environmentKind,
+      seedKey: row.seedKey,
       active: row.active,
       position: row.position,
       inUse,
@@ -324,6 +405,7 @@ export class SafetySettingsService {
   itemDto(row: SafetyListItemRow, inUse: boolean): SafetyListItemDto {
     return {
       id: row.id,
+      seedKey: row.seedKey,
       list: row.list,
       nameEn: row.nameEn,
       nameAr: row.nameAr,
@@ -390,6 +472,15 @@ export class SafetySettingsService {
     return { en, ar };
   }
 
+  /** Ids of the active seeded types, by seed key. */
+  async activeSeededTypes(companyId: string): Promise<Map<string, string>> {
+    return new Map(
+      (await this.typeRows(companyId)).flatMap((row) =>
+        row.active && row.seedKey ? [[row.seedKey, row.id] as const] : [],
+      ),
+    );
+  }
+
   async createType(
     tenant: TenantCompany,
     principal: Principal,
@@ -405,6 +496,7 @@ export class SafetySettingsService {
       throw new ValidationError([{ path: "nameEn", message: "limitReached" }]);
     }
     assertUnique(rows, names);
+    const environmentKind = this.environmentKind(parsed, null);
     const now = this.now();
     const id = generateId();
     await new UnitOfWork(this.db)
@@ -422,6 +514,7 @@ export class SafetySettingsService {
           injuryDetails: parsed.family === "incident" && parsed.injuryDetails,
           areaRequired: parsed.areaRequired,
           riskRating: parsed.riskRating,
+          environmentKind,
           position: (rows.at(-1)?.position ?? 0) + 1,
           active: true,
           deactivatedAt: null,
@@ -441,6 +534,7 @@ export class SafetySettingsService {
               ...names,
               family: parsed.family,
               investigation: parsed.investigation,
+              environmentKind,
             },
           },
         ),
@@ -478,6 +572,7 @@ export class SafetySettingsService {
       injuryDetails: parsed.family === "incident" && parsed.injuryDetails,
       areaRequired: parsed.areaRequired,
       riskRating: parsed.riskRating,
+      environmentKind: this.environmentKind(parsed, row.environmentKind),
     };
     await new UnitOfWork(this.db)
       .add(
@@ -497,12 +592,14 @@ export class SafetySettingsService {
               investigation: row.investigation,
               minSeverity: row.minSeverity,
               riskRating: row.riskRating,
+              environmentKind: row.environmentKind,
             },
             newValue: {
               ...names,
               investigation: next.investigation,
               minSeverity: next.minSeverity,
               riskRating: next.riskRating,
+              environmentKind: next.environmentKind,
             },
           },
         ),

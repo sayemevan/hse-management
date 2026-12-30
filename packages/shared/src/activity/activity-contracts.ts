@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment', 'environment', 'emergency'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
 
 export const ACTIVITY_ACTIONS = {
@@ -197,6 +197,55 @@ export const ACTIVITY_ACTIONS = {
   'equipment.hold_corrected': 'equipment',
   'equipment.hold_released': 'equipment',
   'equipment.hold_action_raised': 'equipment',
+  // Sprint 16: spill details, waste records and emergency management
+  'safety_event.spill_updated': 'safety_events',
+  'waste_record.created': 'environment',
+  'waste_record.updated': 'environment',
+  'waste_record.file_added': 'environment',
+  'waste_record.file_removed': 'environment',
+  'waste_record.voided': 'environment',
+  'waste_record.action_raised': 'environment',
+  'emergency_contact.added': 'emergency',
+  'emergency_contact.updated': 'emergency',
+  'emergency_contact.removed': 'emergency',
+  'emergency_contact.reordered': 'emergency',
+  'emergency_contact.copied': 'emergency',
+  'emergency_plan.created': 'emergency',
+  'emergency_plan.updated': 'emergency',
+  'emergency_plan.submitted': 'emergency',
+  'emergency_plan.returned': 'emergency',
+  'emergency_plan.withdrawn': 'emergency',
+  'emergency_plan.approved': 'emergency',
+  'emergency_plan.superseded': 'emergency',
+  'emergency_plan.confirmed': 'emergency',
+  'emergency_plan.discarded': 'emergency',
+  'emergency_plan.file_added': 'emergency',
+  'emergency_plan.file_removed': 'emergency',
+  'emergency_drill.planned': 'emergency',
+  'emergency_drill.updated': 'emergency',
+  'emergency_drill.held': 'emergency',
+  'emergency_drill.participants_changed': 'emergency',
+  'emergency_drill.results_updated': 'emergency',
+  'emergency_drill.improvement_added': 'emergency',
+  'emergency_drill.improvement_answered': 'emergency',
+  'emergency_drill.improvement_removed': 'emergency',
+  'emergency_drill.action_raised': 'emergency',
+  'emergency_drill.file_added': 'emergency',
+  'emergency_drill.file_removed': 'emergency',
+  'emergency_drill.closed': 'emergency',
+  'emergency_drill.cancelled': 'emergency',
+  'emergency_response.started': 'emergency',
+  'emergency_response.entry_added': 'emergency',
+  'emergency_response.entry_corrected': 'emergency',
+  'emergency_response.updated': 'emergency',
+  'emergency_response.event_linked': 'emergency',
+  'emergency_response.improvement_added': 'emergency',
+  'emergency_response.improvement_answered': 'emergency',
+  'emergency_response.improvement_removed': 'emergency',
+  'emergency_response.action_raised': 'emergency',
+  'emergency_response.file_added': 'emergency',
+  'emergency_response.file_removed': 'emergency',
+  'emergency_response.closed': 'emergency',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
@@ -292,6 +341,18 @@ export interface ActivitySnapshot {
   certificateType?: string;
   maintenanceKind?: string;
   date?: string | null;
+  // Sprint 16 (never phone numbers)
+  wasteReference?: string;
+  contactRole?: string;
+  contactName?: string;
+  planRevision?: number;
+  drillReference?: string;
+  drillTitle?: string;
+  drillType?: string;
+  responseReference?: string;
+  responseTitle?: string;
+  responseType?: string;
+  entryKind?: string;
 }
 
 export const timelineQuerySchema = z.object({

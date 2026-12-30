@@ -51,8 +51,9 @@ export function referencePacks(): ReferencePack[] {
   return [...packs.values()];
 }
 
-/** The pages of the sync layer itself; they always work offline. */
-export const OFFLINE_SHELL_ROUTES = ['/sync', '/offline'] as const;
+/** The pages of the sync layer itself and the emergency information (T-149); they always work
+ * offline. */
+export const OFFLINE_SHELL_ROUTES = ['/sync', '/offline', '/emergency'] as const;
 
 /** Pages that work offline: the shell's and the registered types'. */
 export function offlineRoutes(): string[] {

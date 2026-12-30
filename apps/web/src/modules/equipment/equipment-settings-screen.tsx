@@ -164,6 +164,7 @@ function CategoryDialog({
   const [required, setRequired] = useState<EquipmentCertificateType[]>(
     category?.requiredCertificates ?? [],
   );
+  const [emergency, setEmergency] = useState(category?.emergency ?? false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const free = data.templates.filter((x) => !schedules.some((s) => s.templateId === x.id));
@@ -187,6 +188,7 @@ function CategoryDialog({
           nameAr: ar,
           defaultSchedules: schedules,
           requiredCertificates: required,
+          emergency,
         };
         (category
           ? equipmentSettingsService.update(category.id, body)
@@ -214,6 +216,15 @@ function CategoryDialog({
           onChange={(e) => setAr(e.target.value)}
         />
       </FormField>
+      <div className="flex flex-col gap-1">
+        <Checkbox
+          id={`${ids}-emergency`}
+          label={t('emergency')}
+          checked={emergency}
+          onChange={(e) => setEmergency(e.target.checked)}
+        />
+        <p className="text-sm text-muted-foreground">{t('emergencyHint')}</p>
+      </div>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 font-medium">{t('schedules')}</legend>
         <p className="text-sm text-muted-foreground">{t('schedulesHint')}</p>

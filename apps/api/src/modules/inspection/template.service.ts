@@ -1,6 +1,8 @@
 import {
   type CategoryRequest,
   countItems,
+  ENVIRONMENT_TEMPLATE_CATEGORY,
+  ENVIRONMENT_TEMPLATE_SEEDS,
   generateId,
   INSPECTION_LIMITS,
   type InspectionCategoryDto,
@@ -26,6 +28,7 @@ import type { RequestMeta } from '../../core/http/request-meta';
 import type { Database } from '../../database/client';
 import { type Statement, UnitOfWork } from '../../database/unit-of-work';
 import { type AuditAction, AuditLogService } from '../../platform/audit-log';
+import { isSeedRace, SeedMarks } from '../../platform/seed-marks';
 import { type PermissionResolver, userSummaries } from '../identity';
 import {
   CategoryNameTakenError,
@@ -46,6 +49,7 @@ import {
   type InspectionTemplateVersionRow,
 } from './inspection.schema';
 import { SEED_CATEGORIES, STARTER_TEMPLATE, starterContent } from './inspection-seed';
+import { checklistContent } from './starter-content';
 
 export interface TemplateDeps {
   db: Database;
@@ -74,6 +78,9 @@ function clean(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
 }
+
+/** The mark of the US-104 templates. */
+const ENVIRONMENT_TEMPLATES = 'inspection_templates.environment';
 
 /** US-031, US-032: categories, templates and their versions (company level, T-75, T-76). */
 export class TemplateService {
@@ -133,6 +140,26 @@ export class TemplateService {
 
   /** Seeds the categories and the starter template on first use; safe to call on every read. */
   async ensureSeeded(tenant: Pick<TenantCompany, 'id'>): Promise<void> {
+    await this.seedFirst(tenant);
+    // US-104 (O-295): once per company, also for one that already uses inspections.
+    const marks = new SeedMarks(this.db);
+    if (await marks.done(tenant.id, ENVIRONMENT_TEMPLATES)) return;
+    const ids = await this.seedTemplates(
+      tenant,
+      ENVIRONMENT_TEMPLATE_CATEGORY,
+      ENVIRONMENT_TEMPLATE_SEEDS.map((seed) => ({ ...seed, content: checklistContent(seed) })),
+    );
+    const skipped = ENVIRONMENT_TEMPLATE_SEEDS.flatMap((s) => (ids.has(s.seedKey) ? [] : [s.seedKey]));
+    try {
+      await new UnitOfWork(this.db)
+        .add(marks.mark(tenant.id, ENVIRONMENT_TEMPLATES, this.now(), skipped))
+        .commit();
+    } catch (error) {
+      if (!isSeedRace(error)) throw error;
+    }
+  }
+
+  private async seedFirst(tenant: Pick<TenantCompany, 'id'>): Promise<void> {
     const existing = await this.db
       .select({ id: inspectionCategory.id })
       .from(inspectionCategory)
@@ -229,7 +256,7 @@ export class TemplateService {
     category: { key: string; en: string; ar: string },
     templates: readonly StarterTemplate[],
   ): Promise<Map<string, string>> {
-    await this.ensureSeeded(tenant);
+    await this.seedFirst(tenant);
     const now = this.now();
     const [categories, existing] = await Promise.all([
       this.categoryRows(tenant.id),
@@ -1192,6 +1219,7 @@ export class TemplateService {
           versionNo: version.versionNo,
           nameEn: template.nameEn,
           nameAr: template.nameAr,
+          categoryId: template.categoryId,
           categoryNameEn: category?.nameEn ?? null,
           categoryNameAr: category?.nameAr ?? null,
           current,

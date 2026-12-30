@@ -10,6 +10,7 @@ import { workforceExpiryJob } from './modules/workforce';
 import { actionDueJob } from './modules/action';
 import { syncMaintenanceJob } from './modules/sync';
 import { inspectionDueJob } from './modules/inspection';
+import { emergencyDueJob } from './modules/emergency';
 import { equipmentDueJob } from './modules/equipment';
 import { safetyEventDueJob } from './modules/safety-event';
 import { riskAssessmentReviewDueJob } from './modules/risk-assessment';
@@ -69,6 +70,8 @@ const DAILY_JOBS: readonly ScheduledJob[] = [
   inspectionDueJob,
   // Sprint 15 (T-137): right after the inspection reminders
   equipmentDueJob,
+  // Sprint 16 (T-151): right after the equipment reminders
+  emergencyDueJob,
   // Sprint 11
   safetyEventDueJob,
   // Sprint 12

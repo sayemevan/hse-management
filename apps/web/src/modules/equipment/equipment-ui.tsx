@@ -175,7 +175,15 @@ export function EquipmentCard({
   );
 }
 
-function PhotoThumb({ load, name }: { load: () => Promise<Blob>; name: string }) {
+export function PhotoThumb({
+  load,
+  name,
+  small,
+}: {
+  load: () => Promise<Blob>;
+  name: string;
+  small?: boolean;
+}) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     const state: { url: string | null; gone: boolean } = { url: null, gone: false };
@@ -195,9 +203,9 @@ function PhotoThumb({ load, name }: { load: () => Promise<Blob>; name: string })
   }, []);
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element -- a blob URL, not an optimisable asset
-    <img src={src} alt={name} className="size-24 rounded-lg object-cover" />
+    <img src={src} alt={name} className={cn(small ? 'size-16' : 'size-24', 'rounded-lg object-cover')} />
   ) : (
-    <span aria-hidden className="block size-24 rounded-lg bg-muted" />
+    <span aria-hidden className={cn(small ? 'size-16' : 'size-24', 'block rounded-lg bg-muted')} />
   );
 }
 

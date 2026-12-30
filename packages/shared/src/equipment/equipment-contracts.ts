@@ -254,6 +254,8 @@ export const equipmentCategoryRequestSchema = z
     nameAr: optionalText(L.categoryNameMax),
     defaultSchedules: z.array(defaultSchedule).max(L.defaultSchedulesMax).default([]),
     requiredCertificates: z.array(z.enum(EQUIPMENT_CERTIFICATE_TYPES)).max(L.requiredCertificatesMax).default([]),
+    /** US-108: emergency equipment; kept as it is when absent. */
+    emergency: z.boolean().optional(),
   })
   .superRefine((value, ctx) => {
     const names = [value.nameEn, value.nameAr].filter((n): n is string => Boolean(n));
@@ -408,6 +410,8 @@ export interface EquipmentCategoryDto {
   status: 'active' | 'retired';
   defaultSchedules: EquipmentDefaultSchedule[];
   requiredCertificates: EquipmentCertificateType[];
+  /** US-108: listed as emergency equipment. */
+  emergency: boolean;
   equipmentCount: number;
 }
 

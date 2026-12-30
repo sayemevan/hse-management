@@ -3,6 +3,7 @@
 import {
   type CauseKind,
   investigationRequired,
+  isSignificantSpill,
   type RiskMatrixDto,
   SAFETY_EVENT_LIMITS,
   SAFETY_SEVERITIES,
@@ -13,11 +14,13 @@ import {
   type SafetySeverity,
   type SafetyVoidKind,
   type SafetyWitnessDto,
+  SPILL_LIMITS,
+  type SpillDetails,
   type TimelinePageDto,
   addIsoDays,
   zonedIsoDate,
 } from "@hse/shared";
-import { AlertOctagon, Lock, Plus, Search, Trash2 } from "lucide-react";
+import { AlertOctagon, FileWarning, Lock, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -36,6 +39,7 @@ import {
 } from "@/modules/actions/comment-thread";
 import { PersonSelect } from "@/modules/actions/person-select";
 import { useReadOnly } from "@/modules/billing/use-subscription-state";
+import { EventResponseLogs } from "@/modules/emergency/event-response-logs";
 import { useDateFormat } from "@/modules/i18n/use-date-format";
 import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { SmallChip } from "@/modules/inspections/inspection-ui";
@@ -46,6 +50,7 @@ import { FormDialog } from "@/modules/workforce/workforce-ui";
 
 import { REPORT_ROUTE } from "./safety-event-offline";
 import {
+  EnvironmentChips,
   EventStatusChip,
   RiskBandChip,
   RiskGrid,
@@ -57,11 +62,18 @@ import {
   safetyEventsService,
   safetySettingsService,
 } from "./safety-events.service";
+import {
+  readSpillForm,
+  SpillDetailsList,
+  SpillFields,
+  spillForm,
+} from "./spill-section";
 
 type Dialog =
   | { kind: "assign"; required?: boolean }
   | { kind: "reassign" }
   | { kind: "act" }
+  | { kind: "spill" }
   | { kind: "close" }
   | { kind: "void" }
   | { kind: "return" }
@@ -201,6 +213,12 @@ export function SafetyEventScreen() {
               score={dto.risk.score}
             />
           ) : null}
+          <EnvironmentChips item={dto} />
+          {dto.spillMissing ? (
+            <SmallChip icon={FileWarning} tone="warning">
+              {t("spillMissing")}
+            </SmallChip>
+          ) : null}
           {dto.investigationRequired ? (
             <SmallChip icon={Search} tone="warning">
               {t("investigationRequired")}
@@ -244,6 +262,28 @@ export function SafetyEventScreen() {
       <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
         <h2 className="text-lg font-semibold">{t("report")}</h2>
         <p className="whitespace-pre-line">{dto.description}</p>
+        {dto.environmentKind === "spill" ? (
+          <div className="flex flex-col gap-3 rounded-lg border border-border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">{t("spill")}</h3>
+              {dto.canEditSpill && !dto.canClassify && !readOnly ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setDialog({ kind: "spill" });
+                  }}
+                >
+                  {t("editSpill")}
+                </Button>
+              ) : null}
+            </div>
+            {dto.spill ? (
+              <SpillDetailsList details={dto.spill} />
+            ) : (
+              <p className="text-sm">{t("spillMissing")}</p>
+            )}
+          </div>
+        ) : null}
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           {dto.potentialOutcome ? (
             <Detail label={tr("couldHave")} value={dto.potentialOutcome} />
@@ -301,6 +341,8 @@ export function SafetyEventScreen() {
           </ul>
         ) : null}
       </section>
+
+      <EventResponseLogs projectId={project.id} eventId={dto.id} />
 
       {dto.canClassify && !readOnly ? (
         <ReviewPanel
@@ -554,6 +596,25 @@ export function SafetyEventScreen() {
           }}
         />
       ) : null}
+      {dialog?.kind === "spill" ? (
+        <SpillDialog
+          details={dto.spill}
+          error={error}
+          onClose={() => {
+            setDialog(null);
+          }}
+          onSubmit={(details, reason) => {
+            run(
+              safetyEventsService.classify(project.id, dto.id, {
+                spill: details,
+                ...(reason ? { spillChangeReason: reason } : {}),
+                baseVersion: dto.version,
+              }),
+              t("saved"),
+            );
+          }}
+        />
+      ) : null}
       {dialog?.kind === "act" || dialog?.kind === "raise" ? (
         <ActionDialog
           dto={dto}
@@ -730,6 +791,64 @@ function Detail({
   );
 }
 
+/** US-102: corrected during the investigation, with a reason once details were recorded. */
+function SpillDialog({
+  details,
+  error: failed,
+  onClose,
+  onSubmit,
+}: {
+  details: SpillDetails | null;
+  error: string | null;
+  onClose: () => void;
+  onSubmit: (details: SpillDetails, reason: string) => void;
+}) {
+  const t = useTranslations("safetyEvents.spill");
+  const tp = useTranslations("safetyEvents.page");
+  const tc = useTranslations("common");
+  const reasonId = useId();
+  const [form, setForm] = useState(() => spillForm(details));
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <FormDialog
+      open
+      title={tp("editSpill")}
+      error={error ?? failed}
+      submitLabel={tc("save")}
+      cancelLabel={tc("cancel")}
+      onClose={onClose}
+      onSubmit={() => {
+        const read = readSpillForm(form);
+        if ("problem" in read) {
+          setError(t(`problems.${read.problem}`));
+          return;
+        }
+        if (details && reason.trim().length < SPILL_LIMITS.reasonMin) {
+          setError(t("reasonMissing"));
+          return;
+        }
+        setError(null);
+        onSubmit(read.details, details ? reason.trim() : "");
+      }}
+    >
+      <SpillFields value={form} onChange={setForm} />
+      {details ? (
+        <FormField id={reasonId} label={t("reason")} required>
+          <Input
+            id={reasonId}
+            value={reason}
+            maxLength={SPILL_LIMITS.reasonMax}
+            onChange={(e) => {
+              setReason(e.target.value);
+            }}
+          />
+        </FormField>
+      ) : null}
+    </FormDialog>
+  );
+}
+
 /** US-043: classification on the matrix grid and the decision. */
 function ReviewPanel({
   dto,
@@ -747,9 +866,15 @@ function ReviewPanel({
   const t = useTranslations("safetyEvents.review");
   const ts = useTranslations("safetyEvents.severity");
   const tp = useTranslations("safetyEvents.page");
+  const tsp = useTranslations("safetyEvents.spill");
   const typeName = useTypeName();
   const errorMessage = useErrorMessage();
-  const ids = { type: useId(), severity: useId(), note: useId() };
+  const ids = {
+    type: useId(),
+    severity: useId(),
+    note: useId(),
+    spillReason: useId(),
+  };
   const [settings, setSettings] = useState<SafetySettingsDto | null>(null);
   const [matrix, setMatrix] = useState<RiskMatrixDto | null>(null);
   const [typeId, setTypeId] = useState(dto.typeId);
@@ -763,6 +888,8 @@ function ReviewPanel({
       : null,
   );
   const [note, setNote] = useState(dto.reviewNote ?? "");
+  const [spill, setSpill] = useState(() => spillForm(dto.spill));
+  const [spillReason, setSpillReason] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -771,12 +898,36 @@ function ReviewPanel({
   }, []);
 
   const type = settings?.types.find((x) => x.id === typeId);
+  const isSpill = (type?.environmentKind ?? null) === "spill";
   const required = type
-    ? investigationRequired(type.investigation, severity)
+    ? investigationRequired(
+        type.investigation,
+        severity,
+        isSpill && isSignificantSpill(spill),
+      )
     : dto.investigationRequired;
-  const save = async (): Promise<boolean> => {
-    setSaving(true);
+  const spillTouched =
+    isSpill && JSON.stringify(spill) !== JSON.stringify(spillForm(dto.spill));
+  /** `finishing`: the review can't end while the spill details are missing (US-102). */
+  const save = async (finishing: boolean): Promise<boolean> => {
     onError(null);
+    let spillBody: { spill?: SpillDetails; spillChangeReason?: string } = {};
+    if (isSpill && (spillTouched || (finishing && !dto.spill))) {
+      const read = readSpillForm(spill);
+      if ("problem" in read) {
+        onError(tsp(`problems.${read.problem}`));
+        return false;
+      }
+      if (dto.spill && spillReason.trim().length < SPILL_LIMITS.reasonMin) {
+        onError(tsp("reasonMissing"));
+        return false;
+      }
+      spillBody = {
+        spill: read.details,
+        ...(dto.spill ? { spillChangeReason: spillReason.trim() } : {}),
+      };
+    }
+    setSaving(true);
     try {
       await safetyEventsService.classify(projectId, dto.id, {
         typeId,
@@ -784,6 +935,7 @@ function ReviewPanel({
         severity,
         risk,
         reviewNote: note.trim() || null,
+        ...spillBody,
         baseVersion: dto.version,
       });
       return true;
@@ -795,7 +947,7 @@ function ReviewPanel({
     }
   };
   const decide = (next: Dialog) => {
-    void save().then((ok) => {
+    void save(true).then((ok) => {
       if (ok) onDialog(next);
     });
   };
@@ -845,6 +997,23 @@ function ReviewPanel({
           </Select>
         </FormField>
       </div>
+      {isSpill ? (
+        <>
+          <SpillFields value={spill} onChange={setSpill} />
+          {dto.spill && spillTouched ? (
+            <FormField id={ids.spillReason} label={tsp("reason")} required>
+              <Input
+                id={ids.spillReason}
+                value={spillReason}
+                maxLength={SPILL_LIMITS.reasonMax}
+                onChange={(e) => {
+                  setSpillReason(e.target.value);
+                }}
+              />
+            </FormField>
+          ) : null}
+        </>
+      ) : null}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("categories")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -910,7 +1079,7 @@ function ReviewPanel({
           variant="secondary"
           disabled={saving}
           onClick={() => {
-            void save().then((ok) => {
+            void save(false).then((ok) => {
               if (ok) onDone(tp("saved"));
             });
           }}

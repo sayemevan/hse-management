@@ -53,6 +53,17 @@ export class NotificationService {
     private readonly clock: () => number = Date.now,
   ) {}
 
+  /** Was anyone told this about the record before? For notices sent only once. */
+  async wasSent(type: NotificationType, entityId: string): Promise<boolean> {
+    const row = await this.db
+      .select({ id: notification.id })
+      .from(notification)
+      .where(and(eq(notification.type, type), eq(notification.entityId, entityId)))
+      .limit(1)
+      .get();
+    return row !== undefined;
+  }
+
   entries(event: NotificationEvent): Statement[] {
     const params = JSON.stringify(event.params);
     if (new TextEncoder().encode(params).length > NOTIFICATION_PARAMS_MAX_BYTES) {

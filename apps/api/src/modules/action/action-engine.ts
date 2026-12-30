@@ -3,6 +3,7 @@ import {
   ACTION_LIMITS,
   type ActionPriority,
   actionReference,
+  type ActionTopic,
   type ActionType,
   addIsoDays,
   generateId,
@@ -38,7 +39,13 @@ export interface NewAction {
   tenant: TenantCompany;
   project: ActionProject;
   /** `label`: a registered source may give its label itself (its record is in the same batch). */
-  source: { module: string; recordId?: string | null; label?: string };
+  source: {
+    module: string;
+    recordId?: string | null;
+    label?: string;
+    /** T-143: for a record in the same batch; otherwise the source's `describe` says it. */
+    topic?: ActionTopic | null;
+  };
   type: ActionType;
   priority: ActionPriority;
   title: string;
@@ -47,6 +54,8 @@ export interface NewAction {
   dueOn: string;
   place?: PlaceSelection | null;
   collaboratorIds?: readonly string[];
+  /** Manual actions only; other actions take the topic of their source. */
+  topic?: ActionTopic | null;
   createdBy: string;
 }
 
@@ -98,7 +107,7 @@ export class ActionEngine {
       throw new ValidationError(issues.map((issue) => ({ ...issue, path: `place.${issue.path}` })));
     }
 
-    const label = await this.sourceLabel(tenant, project, input.source);
+    const { label, topic } = await this.sourceFacts(tenant, project, input);
     const assigned = number ?? (await this.ctx.numbers.peek(project.id, 'action'));
     const now = new Date(this.ctx.now());
     const row: ActionRow = {
@@ -109,6 +118,7 @@ export class ActionEngine {
       sourceModule: input.source.module,
       sourceRecordId: input.source.recordId ?? null,
       sourceLabel: label,
+      topic,
       type: input.type,
       priority: input.priority,
       status: 'open',
@@ -192,6 +202,7 @@ export class ActionEngine {
           ownerId: row.ownerId,
           dueOn: row.dueOn,
           collaborators,
+          ...(topic ? { topic } : {}),
         },
       }),
       ...notify('action.assigned', [row.ownerId]),
@@ -214,26 +225,29 @@ export class ActionEngine {
     });
   }
 
-  private async sourceLabel(
+  private async sourceFacts(
     tenant: TenantCompany,
     project: ActionProject,
-    source: NewAction['source'],
-  ): Promise<string> {
-    if (source.module === 'manual') return MANUAL_SOURCE_LABEL;
+    { source, topic = null }: NewAction,
+  ): Promise<{ label: string; topic: ActionTopic | null }> {
+    if (source.module === 'manual') return { label: MANUAL_SOURCE_LABEL, topic };
     if (!source.recordId) throw new ValidationError([{ path: 'source', message: 'required' }]);
     if (source.module === 'action') {
       const closed = await this.ctx.repo.find(tenant.id, project.id, source.recordId);
       if (closed?.status !== 'closed' || closed.voidedAt !== null) {
         throw new ValidationError([{ path: 'followUpOf', message: 'actionNotClosed' }]);
       }
-      return actionReference(project.code, closed.number);
+      return { label: actionReference(project.code, closed.number), topic: closed.topic };
     }
     const registered = actionSource(source.module);
     if (!registered) throw new NotFoundError();
-    if (source.label) return source.label;
+    if (source.label && source.topic !== undefined)
+      return { label: source.label, topic: source.topic };
     const described = await registered.describe(this.ctx.db, tenant.id, source.recordId);
+    // With a label the record may be in the same batch, so it can't be described yet.
+    if (source.label) return { label: source.label, topic: described?.topic ?? null };
     if (described?.projectId !== project.id) throw new NotFoundError();
-    return described.label;
+    return { label: described.label, topic: described.topic ?? null };
   }
 }
 

@@ -87,6 +87,11 @@ describe('US-016 create project', () => {
       'projects.archive',
       'projects.edit',
       // Sprint 15 (D-75: O-283)
+      'projects.emergency.approve',
+      'projects.emergency.manage',
+      'projects.emergency.record',
+      'projects.emergency.responses.view',
+      'projects.emergency.view',
       'projects.equipment.manage',
       'projects.equipment.release',
       'projects.equipment.report',
@@ -128,6 +133,9 @@ describe('US-016 create project', () => {
       'projects.toolbox_talks.manage',
       'projects.toolbox_talks.view',
       'projects.view',
+      'projects.waste.manage',
+      'projects.waste.record',
+      'projects.waste.view',
       'projects.workforce.manage',
       'projects.workforce.view',
     ]);
@@ -209,6 +217,10 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.actions.verify',
       'projects.actions.view',
       // Sprint 15 (D-75: O-283)
+      'projects.emergency.manage',
+      'projects.emergency.record',
+      'projects.emergency.responses.view',
+      'projects.emergency.view',
       'projects.equipment.manage',
       'projects.equipment.release',
       'projects.equipment.report',
@@ -244,6 +256,9 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.toolbox_talks.manage',
       'projects.toolbox_talks.view',
       'projects.view',
+      'projects.waste.manage',
+      'projects.waste.record',
+      'projects.waste.view',
       'projects.workforce.manage',
       'projects.workforce.view',
     ]);

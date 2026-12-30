@@ -7,6 +7,7 @@ import {
   type CommentPageDto,
   daysBetween,
   generateId,
+  isSignificantSpill,
   type MySafetyEventsPageDto,
   type MySafetyEventsQuery,
   type MySafetyEventTab,
@@ -31,6 +32,8 @@ import {
   type SafetyRecommendationDto,
   type SafetyWitnessDto,
   severityAtLeast,
+  SIGNIFICANT_SPILL_PLACES,
+  type SpillDetails,
   type TimelinePageDto,
   type updateSafetyEventRequestSchema,
   type updateWitnessRequestSchema,
@@ -109,6 +112,8 @@ import {
   safetyEventRecommendation,
   type SafetyEventRecommendationRow,
   type SafetyEventRow,
+  safetyEventSpill,
+  type SafetyEventSpillRow,
   safetyEventType,
   type SafetyEventTypeRow,
   safetyEventWitness,
@@ -152,6 +157,8 @@ export interface Loaded {
   access: SafetyEventAccess;
   investigation: SafetyEventInvestigationRow | null;
   members: string[];
+  /** T-141: also kept when the event is no longer of a spill type. */
+  spill: SafetyEventSpillRow | null;
 }
 
 export interface CreateResult {
@@ -163,6 +170,30 @@ export function placeOf(
   row: Pick<SafetyEventRow, "areaId" | "locationId" | "workZoneId">,
 ): string | null {
   return row.workZoneId ?? row.locationId ?? row.areaId;
+}
+
+export function spillDetailsOf(
+  row: SafetyEventSpillRow | null | undefined,
+): SpillDetails | null {
+  if (!row) return null;
+  return {
+    substance: row.substance,
+    productName: row.productName,
+    quantity: row.quantity,
+    unit: row.unit,
+    reached: row.reached,
+    contained: row.contained,
+    cleanUp: row.cleanUp,
+    recovered: row.recovered,
+  };
+}
+
+/** T-142: significant only while the event is a spill. */
+export function significantSpill(
+  row: Pick<SafetyEventRow, "environmentKind">,
+  spill: Pick<SpillDetails, "reached"> | null | undefined,
+): boolean {
+  return row.environmentKind === "spill" && isSignificantSpill(spill);
 }
 
 function isUnique(error: unknown, text: string): boolean {
@@ -305,7 +336,81 @@ export class SafetyEventService {
       access,
       investigation,
       members,
+      spill: await this.spillRow(row.id),
     };
+  }
+
+  // ---- Spill details (US-102) ------------------------------------------------------------
+
+  async spillRow(eventId: string): Promise<SafetyEventSpillRow | null> {
+    return (
+      (await this.ctx.db
+        .select()
+        .from(safetyEventSpill)
+        .where(eq(safetyEventSpill.eventId, eventId))
+        .get()) ?? null
+    );
+  }
+
+  /** Writes the section and its history entry; nothing when it says the same. A new report has its own entry. */
+  spillStatements(
+    row: SafetyEventRow,
+    project: SafetyEventProject,
+    type: SafetyEventTypeRow,
+    before: SafetyEventSpillRow | null,
+    details: SpillDetails,
+    by: string,
+    reason: string | null = null,
+    reporting = false,
+  ): Statement[] {
+    const old = spillDetailsOf(before);
+    if (old && JSON.stringify(old) === JSON.stringify(details)) return [];
+    const now = new Date(this.ctx.now());
+    const values = {
+      ...details,
+      quantityUnknown: details.quantity === null,
+      updatedAt: now,
+      updatedBy: by,
+    };
+    return [
+      this.ctx.db
+        .insert(safetyEventSpill)
+        .values({
+          id: generateId(),
+          companyId: row.companyId,
+          eventId: row.id,
+          ...values,
+          createdAt: now,
+          createdBy: by,
+        })
+        .onConflictDoUpdate({ target: safetyEventSpill.eventId, set: values }),
+      ...(reporting
+        ? []
+        : this.ctx.record(by, row, project, type, {
+            audit: "safety_event.spill_updated",
+            activity: "safety_event.spill_updated",
+            oldValue: old ? { ...old } : null,
+            newValue: { ...details, ...(reason ? { reason } : {}) },
+            changes: { before: { spill: old }, after: { spill: details } },
+            snapshot: reason ? { reason } : {},
+          })),
+    ];
+  }
+
+  /** O-290: HSE leads hear once that a spill became significant. */
+  async newlySignificant(
+    row: SafetyEventRow,
+    before: boolean,
+    after: boolean,
+  ): Promise<boolean> {
+    return (
+      after &&
+      !before &&
+      !(await this.ctx.notifications.wasSent(
+        "safety_event.significant_spill",
+        row.id,
+      ))
+    );
   }
 
   /** T-41, T-93: may this user see the event now? Used for notification recipients. */
@@ -400,7 +505,10 @@ export class SafetyEventService {
   ): Promise<SafetyEventSummaryDto[]> {
     if (rows.length === 0) return [];
     const typeIds = [...new Set(rows.map((r) => r.typeId))];
-    const [types, reporters, overdue] = await Promise.all([
+    const spillIds = rows
+      .filter((r) => r.environmentKind === "spill")
+      .map((r) => r.id);
+    const [types, reporters, overdue, spills] = await Promise.all([
       this.ctx.db
         .select()
         .from(safetyEventType)
@@ -408,7 +516,18 @@ export class SafetyEventService {
         .all(),
       this.people(rows.map((r) => r.reportedBy)),
       this.overdueDays(tenant, rows),
+      spillIds.length > 0
+        ? this.ctx.db
+            .select({
+              eventId: safetyEventSpill.eventId,
+              reached: safetyEventSpill.reached,
+            })
+            .from(safetyEventSpill)
+            .where(inArray(safetyEventSpill.eventId, spillIds))
+            .all()
+        : [],
     ]);
+    const spillOf = new Map(spills.map((s) => [s.eventId, s]));
     const typeById = new Map(types.map((t) => [t.id, t]));
     const placeNames = new Map<string, string>();
     for (const projectId of new Set(rows.map((r) => r.projectId))) {
@@ -433,6 +552,8 @@ export class SafetyEventService {
         typeNameEn: type?.nameEn ?? null,
         typeNameAr: type?.nameAr ?? null,
         family: row.family,
+        environmentKind: row.environmentKind,
+        significantSpill: significantSpill(row, spillOf.get(row.id)),
         title: row.title,
         status: row.status,
         severity: row.severity,
@@ -770,6 +891,8 @@ export class SafetyEventService {
       potentialOutcome: row.potentialOutcome,
       damageDetails: row.damageDetails,
       environmentDetails: row.environmentDetails,
+      spill: spillDetailsOf(loaded.spill),
+      spillMissing: row.environmentKind === "spill" && !loaded.spill,
       risk:
         row.riskScore !== null && row.riskBand !== null
           ? {
@@ -856,6 +979,12 @@ export class SafetyEventService {
         open &&
         access.manage &&
         row.status === "reported" &&
+        (await this.mayReview(loaded)),
+      canEditSpill:
+        open &&
+        access.manage &&
+        row.environmentKind === "spill" &&
+        (row.status === "reported" || row.status === "under_investigation") &&
         (await this.mayReview(loaded)),
       canEditInvestigation:
         open &&
@@ -1001,6 +1130,24 @@ export class SafetyEventService {
         break;
     }
     if (query.type) conditions.push(eq(safetyEvent.typeId, query.type));
+    if (query.environment === "true")
+      conditions.push(sql`${safetyEvent.environmentKind} is not null`);
+    else if (query.environment)
+      conditions.push(
+        eq(
+          safetyEvent.environmentKind,
+          query.environment === "significant" ? "spill" : query.environment,
+        ),
+      );
+    if (query.environment === "significant") {
+      const places = sql.join(
+        SIGNIFICANT_SPILL_PLACES.map((p) => sql`${p}`),
+        sql`, `,
+      );
+      conditions.push(
+        sql`exists (select 1 from safety_event_spill s, json_each(s.reached) r where s.event_id = ${safetyEvent.id} and r.value in (${places}))`,
+      );
+    }
     if (query.family) conditions.push(eq(safetyEvent.family, query.family));
     if (query.severity)
       conditions.push(
@@ -1428,6 +1575,10 @@ export class SafetyEventService {
     }
     await this.assertCategories(tenant.id, input.categoryIds);
     this.checkFamilyFields(type, input, input.people);
+    const spill = input.spill ?? null;
+    if (spill && type.environmentKind !== "spill")
+      throw new ValidationError([{ path: "spill", message: "notAllowed" }]);
+    const significant = isSignificantSpill(spill);
     const people = await this.resolvePeople(tenant.id, type, input.people);
     if (input.witnesses.length > SAFETY_EVENT_LIMITS.witnessesMax) {
       throw new WitnessLimitError(SAFETY_EVENT_LIMITS.witnessesMax);
@@ -1471,6 +1622,7 @@ export class SafetyEventService {
           number,
           typeId: type.id,
           family: type.family,
+          environmentKind: type.environmentKind,
           title: input.title,
           description: input.description,
           occurredAt: new Date(input.occurredAt),
@@ -1500,7 +1652,8 @@ export class SafetyEventService {
           riskBand: null,
           riskBandLabel: null,
           status: "reported",
-          investigationRequired: type.investigation === "required",
+          investigationRequired:
+            type.investigation === "required" || significant,
           reviewStartedAt: null,
           reviewStartedBy: null,
           reviewedAt: null,
@@ -1574,6 +1727,7 @@ export class SafetyEventService {
               severity: row.reportedSeverity,
               people: people.length,
               witnesses: witnesses.length,
+              ...(spill ? { spill } : {}),
               ...offlineAudit(offline),
             },
             snapshot: { severity: row.reportedSeverity },
@@ -1586,8 +1740,22 @@ export class SafetyEventService {
             null,
             row.reportedSeverity,
             principal.userId,
+            significant,
           )),
         ];
+        if (spill)
+          statements.push(
+            ...this.spillStatements(
+              row,
+              project,
+              type,
+              null,
+              spill,
+              principal.userId,
+              null,
+              true,
+            ),
+          );
         if (followUpOf) {
           statements.push(
             this.ctx.audit.entry({
@@ -1663,19 +1831,23 @@ export class SafetyEventService {
     previous: string | null,
     severity: string,
     actorUserId: string,
+    /** O-290: the spill is significant, now for the first time. */
+    significant = false,
   ): Promise<Statement[]> {
-    const critical = severity === "critical" || type.seedKey === "fatality";
-    const high = critical || severity === "high";
-    if (previous !== null) {
-      // A raised severity notifies only when it crosses into High or Critical.
-      const wasCritical = previous === "critical";
-      const wasHigh = wasCritical || previous === "high";
-      if (!(critical && !wasCritical) && !(high && !wasHigh)) return [];
-    }
+    const wasCritical = previous === "critical";
+    const critical =
+      (severity === "critical" || type.seedKey === "fatality") && !wasCritical;
+    const high =
+      critical ||
+      (severity === "high" && !wasCritical && previous !== "high");
+    // A raised severity notifies only when it crosses into High or Critical.
+    if (previous !== null && !critical && !high && !significant) return [];
     const recipients = new Set(
-      await this.reviewers(tenant.id, project.id, null),
+      previous === null || high
+        ? await this.reviewers(tenant.id, project.id, null)
+        : [],
     );
-    if (high) {
+    if (high || significant) {
       for (const id of await this.ctx.audience.companyRoleHolders(tenant.id, [
         "hse_director",
         "hse_manager",
@@ -1692,6 +1864,8 @@ export class SafetyEventService {
     }
     const typeName = critical
       ? "safety_event.critical_reported"
+      : significant
+        ? "safety_event.significant_spill"
       : high
         ? "safety_event.high_reported"
         : "safety_event.reported";
@@ -1784,8 +1958,20 @@ export class SafetyEventService {
           { path: "typeId", message: "familyChange" },
         ]);
       next.typeId = type.id;
-      next.investigationRequired = type.investigation === "required";
+      if (type.environmentKind !== row.environmentKind)
+        next.environmentKind = type.environmentKind;
     }
+    const kind =
+      next.environmentKind === undefined
+        ? row.environmentKind
+        : next.environmentKind;
+    if (values.spill && kind !== "spill")
+      throw new ValidationError([{ path: "spill", message: "notAllowed" }]);
+    const spill = values.spill ?? spillDetailsOf(loaded.spill);
+    const significant = kind === "spill" && isSignificantSpill(spill);
+    const required = type.investigation === "required" || significant;
+    if (required !== row.investigationRequired)
+      next.investigationRequired = required;
     if (values.title !== undefined) next.title = values.title;
     if (values.description !== undefined) next.description = values.description;
     if (values.occurredAt !== undefined) {
@@ -1930,6 +2116,36 @@ export class SafetyEventService {
         changes: { before, after: next },
       }),
     );
+    if (values.spill)
+      statements.push(
+        ...this.spillStatements(
+          after,
+          project,
+          type,
+          loaded.spill,
+          values.spill,
+          principal.userId,
+        ),
+      );
+    if (
+      await this.newlySignificant(
+        row,
+        significantSpill(row, loaded.spill),
+        significant,
+      )
+    )
+      statements.push(
+        ...(await this.severityNotifications(
+          tenant,
+          after,
+          project,
+          type,
+          after.reportedSeverity,
+          after.reportedSeverity,
+          principal.userId,
+          true,
+        )),
+      );
     if (claim) {
       statements.push(
         this.ctx.keys.record(claim, {
@@ -1946,7 +2162,7 @@ export class SafetyEventService {
       record: {
         id: row.id,
         version,
-        ...this.headerValues(after, values.categoryIds ?? null),
+        ...this.headerValues(after, values.categoryIds ?? null, spill),
       },
     };
   }
@@ -1954,6 +2170,7 @@ export class SafetyEventService {
   headerValues(
     row: SafetyEventRow,
     categoryIds: readonly string[] | null,
+    spill: SpillDetails | null,
   ): Record<string, unknown> {
     return {
       title: row.title,
@@ -1964,6 +2181,7 @@ export class SafetyEventService {
       immediateAction: row.immediateAction,
       typeId: row.typeId,
       ...(categoryIds ? { categoryIds } : {}),
+      ...(row.environmentKind === "spill" ? { spill } : {}),
     };
   }
 
@@ -1973,7 +2191,11 @@ export class SafetyEventService {
   ): Promise<SyncSnapshot> {
     return {
       version: row.version,
-      values: this.headerValues(row, await this.categoryIds(row.id)),
+      values: this.headerValues(
+        row,
+        await this.categoryIds(row.id),
+        spillDetailsOf(await this.spillRow(row.id)),
+      ),
       projectId: row.projectId,
       projectCode,
       label: `Safety event ${safetyEventReference(projectCode, row.number) ?? ""}`,

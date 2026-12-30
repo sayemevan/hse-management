@@ -18,7 +18,7 @@ import {
   severityAtLeast,
   TREATMENTS,
 } from "@hse/shared";
-import { Camera, LocateFixed, Plus, Trash2 } from "lucide-react";
+import { Camera, Leaf, LocateFixed, Plus, Trash2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
@@ -51,6 +51,12 @@ import {
   saveDraft,
 } from "./safety-event-offline";
 import { FAMILY_ICONS, useTypeName } from "./safety-event-ui";
+import {
+  readSpillForm,
+  type SpillForm,
+  spillForm,
+  SpillFields,
+} from "./spill-section";
 
 /** O-181: projects that take reports (accepting records, or On Hold). */
 const REPORTING_STATUSES = ["mobilization", "active", "on_hold"];
@@ -80,6 +86,7 @@ export function ReportScreen() {
   const t = useTranslations("safetyEvents.report");
   const ts = useTranslations("safetyEvents.severity");
   const tf = useTranslations("safetyEvents.family");
+  const tsp = useTranslations("safetyEvents.spill");
   const tp = useTranslations("safetyEvents.people");
   const tc = useTranslations("common");
   const params = useSearchParams();
@@ -103,19 +110,29 @@ export function ReportScreen() {
   const [settings, setSettings] = useState<SafetySettingsPackDto | null>(null);
   const [pack, setPack] = useState<OfflinePackDto | null>(null);
   const [projectId, setProjectId] = useState(params.get("project") ?? "");
-  const [family, setFamily] = useState<SafetyEventFamily | null>(null);
-  const [typeId, setTypeId] = useState("");
+  // Opened from the Environment tab (a type) or from a response log (family, place, time).
+  const askedFamily = SAFETY_EVENT_FAMILIES.find(
+    (f) => f === params.get("family"),
+  );
+  const [family, setFamily] = useState<SafetyEventFamily | null>(
+    askedFamily ?? null,
+  );
+  const [typeId, setTypeId] = useState(params.get("type") ?? "");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [areaId, setAreaId] = useState("");
-  const [locationId, setLocationId] = useState("");
-  const [when, setWhen] = useState(() => localInput(Date.now()));
+  const [areaId, setAreaId] = useState(params.get("area") ?? "");
+  const [locationId, setLocationId] = useState(params.get("location") ?? "");
+  const [when, setWhen] = useState(() =>
+    localInput(Number(params.get("at")) || Date.now()),
+  );
   const [severity, setSeverity] = useState<SafetySeverity | "">("");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [immediateAction, setImmediateAction] = useState("");
   const [potentialOutcome, setPotentialOutcome] = useState("");
   const [damage, setDamage] = useState("");
   const [environment, setEnvironment] = useState("");
+  const [spill, setSpill] = useState<SpillForm>(() => spillForm());
+  const [categoriesTouched, setCategoriesTouched] = useState(false);
   const [people, setPeople] = useState<PersonRow[]>([]);
   const [witnesses, setWitnesses] = useState<WitnessRow[]>([]);
   const [photos, setPhotos] = useState<CompressedPhoto[]>([]);
@@ -162,6 +179,8 @@ export function ReportScreen() {
           setImmediateAction(b.immediateAction ?? "");
           setPotentialOutcome(b.potentialOutcome ?? "");
           setCategoryIds(b.categoryIds ?? []);
+          setCategoriesTouched(true);
+          if (draft.spill) setSpill(draft.spill);
           if (b.occurredAt) setWhen(localInput(b.occurredAt));
         }
       }
@@ -188,6 +207,16 @@ export function ReportScreen() {
     if (type) setFamily(type.family);
   }, [type]);
 
+  // US-101: the Environmental category is selected with an environmental type, until the
+  // reporter chooses the categories.
+  const environmentalId = settings?.categories.find(
+    (c) => c.seedKey === "environmental" && c.active,
+  )?.id;
+  const environmentKind = type?.environmentKind ?? null;
+  const suggestCategory = !categoriesTouched && environmentKind !== null;
+  const chosenCategories =
+    suggestCategory && environmentalId ? [environmentalId] : categoryIds;
+
   if (!user || projects === null) {
     return (
       <div className="flex items-center gap-3" role="status">
@@ -203,6 +232,7 @@ export function ReportScreen() {
   const locations = (area?.children ?? []).filter((l) => l.active);
   const serious = severity === "high" || severity === "critical";
 
+  const spillResult = readSpillForm(spill);
   const body = () => ({
     typeId,
     title: title.trim(),
@@ -215,13 +245,18 @@ export function ReportScreen() {
     },
     location,
     reportedSeverity: (severity || "low") as SafetySeverity,
-    categoryIds,
+    categoryIds: chosenCategories,
     immediateAction: immediateAction.trim() || null,
     potentialOutcome:
       family === "near_miss" ? potentialOutcome.trim() || null : null,
     damageDetails: family === "incident" ? damage.trim() || null : null,
     environmentDetails:
-      family === "incident" ? environment.trim() || null : null,
+      family === "incident" && environmentKind !== "spill"
+        ? environment.trim() || null
+        : null,
+    ...(environmentKind === "spill" && "details" in spillResult
+      ? { spill: spillResult.details }
+      : {}),
     people: people
       .filter((p) => p.name.trim())
       .map((p) => ({
@@ -262,6 +297,8 @@ export function ReportScreen() {
     ) {
       return t("outcomeRequired");
     }
+    if (type.environmentKind === "spill" && "problem" in spillResult)
+      return tsp(`problems.${spillResult.problem}`);
     if (
       type.injuryDetails &&
       !people.some((p) => p.role === "injured" && p.name.trim())
@@ -314,6 +351,7 @@ export function ReportScreen() {
       projectId: project.id,
       projectCode: project.code,
       body: body(),
+      ...(environmentKind === "spill" ? { spill } : {}),
       typeNameEn: type?.nameEn ?? null,
       typeNameAr: type?.nameAr ?? null,
       updatedAt: Date.now(),
@@ -399,12 +437,15 @@ export function ReportScreen() {
                     setTypeId(x.id);
                   }}
                   className={cn(
-                    "min-h-10 rounded-full border px-4 text-sm",
+                    "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm",
                     typeId === x.id
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "border-border hover:bg-muted",
                   )}
                 >
+                  {x.environmentKind ? (
+                    <Leaf aria-hidden className="size-4" />
+                  ) : null}
                   {typeName(x)}
                 </button>
               ))}
@@ -437,6 +478,12 @@ export function ReportScreen() {
               }}
             />
           </FormField>
+          {environmentKind === "general" && family === "hazard" ? (
+            <p className="text-sm text-muted-foreground">{t("environmentHelp")}</p>
+          ) : null}
+          {environmentKind === "spill" ? (
+            <SpillFields value={spill} onChange={setSpill} />
+          ) : null}
           {family === "near_miss" ? (
             <FormField id={ids.outcome} label={t("couldHave")}>
               <Textarea
@@ -566,7 +613,11 @@ export function ReportScreen() {
                   >
                     <span className="font-medium">{ts(level)}</span>
                     <span className="text-xs text-muted-foreground">
-                      {ts(`guidance.${level}`)}
+                      {ts(
+                        environmentKind
+                          ? `environmentGuidance.${level}`
+                          : `guidance.${level}`,
+                      )}
                     </span>
                   </button>
                 );
@@ -581,7 +632,7 @@ export function ReportScreen() {
               </legend>
               <div className="flex flex-wrap gap-2">
                 {settings?.categories.map((c) => {
-                  const on = categoryIds.includes(c.id);
+                  const on = chosenCategories.includes(c.id);
                   return (
                     <button
                       key={c.id}
@@ -589,13 +640,15 @@ export function ReportScreen() {
                       aria-pressed={on}
                       disabled={
                         !on &&
-                        categoryIds.length >= SAFETY_EVENT_LIMITS.categoriesMax
+                        chosenCategories.length >=
+                          SAFETY_EVENT_LIMITS.categoriesMax
                       }
                       onClick={() => {
+                        setCategoriesTouched(true);
                         setCategoryIds(
                           on
-                            ? categoryIds.filter((x) => x !== c.id)
-                            : [...categoryIds, c.id],
+                            ? chosenCategories.filter((x) => x !== c.id)
+                            : [...chosenCategories, c.id],
                         );
                       }}
                       className={cn(
@@ -764,16 +817,18 @@ export function ReportScreen() {
                   }}
                 />
               </FormField>
-              <FormField id={ids.environment} label={t("environment")}>
-                <Textarea
-                  id={ids.environment}
-                  value={environment}
-                  maxLength={SAFETY_EVENT_LIMITS.detailsMax}
-                  onChange={(e) => {
-                    setEnvironment(e.target.value);
-                  }}
-                />
-              </FormField>
+              {environmentKind === "spill" ? null : (
+                <FormField id={ids.environment} label={t("environment")}>
+                  <Textarea
+                    id={ids.environment}
+                    value={environment}
+                    maxLength={SAFETY_EVENT_LIMITS.detailsMax}
+                    onChange={(e) => {
+                      setEnvironment(e.target.value);
+                    }}
+                  />
+                </FormField>
+              )}
             </div>
           ) : null}
 

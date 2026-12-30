@@ -101,6 +101,20 @@ export const NOTIFICATION_TYPES = [
   'equipment.certificate_expired',
   'equipment.unavailable',
   'equipment.released',
+  // Sprint 16 (O-305)
+  'safety_event.significant_spill',
+  'emergency.plan_submitted',
+  'emergency.plan_returned',
+  'emergency.plan_approved',
+  'emergency.plan_review_due',
+  'emergency.plan_review_overdue',
+  'emergency.drill_planned',
+  'emergency.drill_closed',
+  'emergency.drill_due',
+  'emergency.drill_overdue',
+  'emergency.drill_not_recorded',
+  'emergency.response_started',
+  'emergency.response_closed',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -211,6 +225,16 @@ export interface NotificationParams {
   equipmentName?: string;
   /** The inspected record on inspection notices (PLT-39). */
   subjectLabel?: string | null;
+  // Sprint 16
+  planRevision?: number;
+  drillReference?: string;
+  drillTitle?: string;
+  drillType?: string;
+  /** Drill types of a digest (`emergency.drill_due`, `emergency.drill_overdue`). */
+  drillTypes?: string[];
+  responseReference?: string;
+  responseTitle?: string;
+  responseType?: string;
 }
 
 export const notificationListQuerySchema = z.object({

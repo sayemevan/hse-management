@@ -10,12 +10,18 @@
  * company (time zones for the daily job), subscription (storage), platform/audit-log, activity,
  * notification, reminders, file-storage, comment, sync.
  */
+import { ENVIRONMENT_TEMPLATE_CATEGORY } from '@hse/shared';
 import { and, eq, or } from 'drizzle-orm';
 
 import { registerSyncEntity } from '../../platform/sync';
 import { registerActionSource } from '../action';
 import { ProjectDirectory, registerPlaceUsage } from '../project';
-import { inspection, inspectionFinding } from './inspection.schema';
+import {
+  inspection,
+  inspectionCategory,
+  inspectionFinding,
+  inspectionTemplate,
+} from './inspection.schema';
 import { inspectionItemSyncEntity, inspectionSyncEntity } from './inspection-sync';
 import { onFindingActionChanged } from './inspection-workflow';
 
@@ -38,9 +44,11 @@ registerActionSource({
   module: 'inspection',
   async describe(db, companyId, findingId) {
     const found = await db
-      .select({ finding: inspectionFinding, parent: inspection })
+      .select({ finding: inspectionFinding, parent: inspection, category: inspectionCategory.seedKey })
       .from(inspectionFinding)
       .innerJoin(inspection, eq(inspection.id, inspectionFinding.inspectionId))
+      .innerJoin(inspectionTemplate, eq(inspectionTemplate.id, inspection.templateId))
+      .innerJoin(inspectionCategory, eq(inspectionCategory.id, inspectionTemplate.categoryId))
       .where(and(eq(inspectionFinding.companyId, companyId), eq(inspectionFinding.id, findingId)))
       .get();
     if (!found) return null;
@@ -51,6 +59,8 @@ registerActionSource({
       label: `${reference} · Finding ${String(found.finding.seq)}`,
       href: `/projects/${project.id}/inspections/${found.parent.id}#finding-${found.finding.id}`,
       projectId: project.id,
+      // T-143
+      topic: found.category === ENVIRONMENT_TEMPLATE_CATEGORY.key ? 'environment' : null,
     };
   },
   onActionChanged: onFindingActionChanged,
@@ -71,6 +81,8 @@ export {
   registerInspectionSubject,
 } from './inspection-subjects';
 export { InspectionSubjectInvalidError } from './inspection.errors';
+export { environmentInspections } from './environment-overview';
+export { checklistContent } from './starter-content';
 export { TemplateService } from './template.service';
 export { inspectionDueJob } from './due.job';
 export {

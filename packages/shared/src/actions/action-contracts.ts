@@ -211,6 +211,10 @@ const placeSelectionSchema = z
   .nullable()
   .optional();
 
+/** T-143: what an action is about, set once when it is raised. */
+export const ACTION_TOPICS = ['environment'] as const;
+export type ActionTopic = (typeof ACTION_TOPICS)[number];
+
 export const createActionRequestSchema = z.object({
   title: trimmed(ACTION_LIMITS.titleMin, ACTION_LIMITS.titleMax),
   type: z.enum(ACTION_TYPES).default('corrective'),
@@ -223,6 +227,7 @@ export const createActionRequestSchema = z.object({
   collaboratorIds: z.array(z.uuid()).max(50).optional(),
   /** O-97: a follow-up of a closed action of the same project. */
   followUpOf: z.uuid().optional(),
+  topic: z.enum(ACTION_TOPICS).optional(),
 });
 export type CreateActionRequest = z.input<typeof createActionRequestSchema>;
 
@@ -325,6 +330,7 @@ export const actionListQuerySchema = z.object({
   owner: z.uuid().optional(),
   place: z.uuid().optional(),
   source: z.string().max(40).optional(),
+  topic: z.enum(ACTION_TOPICS).optional(),
   noAccess: bool,
   voided: bool,
   search: z.string().trim().max(100).optional(),
@@ -390,6 +396,7 @@ export interface ActionListItemDto {
   owner: ActionPersonDto;
   place: ActionPlaceDto | null;
   source: ActionSourceDto;
+  topic: ActionTopic | null;
   progressPercent: number | null;
   voided: boolean;
   updatedAt: number;

@@ -2,6 +2,7 @@ import {
   BODY_PARTS,
   CAUSE_KINDS,
   CLOSURE_KINDS,
+  ENVIRONMENT_KINDS,
   INJURY_NATURES,
   INVESTIGATION_RULES,
   PERSON_ROLES,
@@ -15,6 +16,10 @@ import {
   SAFETY_LISTS,
   SAFETY_SEVERITIES,
   SAFETY_VOID_KINDS,
+  SPILL_CONTAINED,
+  SPILL_SUBSTANCES,
+  SPILL_UNITS,
+  type SpillPlace,
   TREATMENTS,
 } from "@hse/shared";
 import {
@@ -59,6 +64,8 @@ export const safetyEventType = sqliteTable(
       .notNull()
       .default(false),
     riskRating: text("risk_rating", { enum: RISK_RATING_RULES }).notNull(),
+    /** T-140 (Sprint 16): null when not environmental. */
+    environmentKind: text("environment_kind", { enum: ENVIRONMENT_KINDS }),
     position: integer("position").notNull(),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     deactivatedAt: timestamp("deactivated_at"),
@@ -118,6 +125,8 @@ export const safetyEvent = sqliteTable(
       .notNull()
       .references(() => safetyEventType.id),
     family: text("family", { enum: SAFETY_EVENT_FAMILIES }).notNull(),
+    /** T-140: the type's kind when it was reported or last reclassified. */
+    environmentKind: text("environment_kind", { enum: ENVIRONMENT_KINDS }),
     title: text("title").notNull(),
     description: text("description").notNull(),
     occurredAt: timestamp("occurred_at").notNull(),
@@ -192,6 +201,11 @@ export const safetyEvent = sqliteTable(
       table.status,
     ),
     index("safety_event_type_idx").on(table.projectId, table.typeId),
+    index("safety_event_environment_idx").on(
+      table.projectId,
+      table.environmentKind,
+      table.status,
+    ),
     index("safety_event_area_idx").on(table.areaId),
     index("safety_event_location_idx").on(table.locationId),
     index("safety_event_work_zone_idx").on(table.workZoneId),
@@ -391,6 +405,30 @@ export const safetyEventFile = sqliteTable(
 
 export type SafetyEventTypeRow = typeof safetyEventType.$inferSelect;
 export type SafetyListItemRow = typeof safetyListItem.$inferSelect;
+/** T-141 (US-102): the spill section, 1:1. Missing on reports from an old copy of the app. */
+export const safetyEventSpill = sqliteTable(
+  "safety_event_spill",
+  {
+    ...primaryKey(),
+    companyId: text("company_id").notNull(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => safetyEvent.id),
+    substance: text("substance", { enum: SPILL_SUBSTANCES }).notNull(),
+    productName: text("product_name"),
+    quantity: real("quantity"),
+    unit: text("unit", { enum: SPILL_UNITS }),
+    quantityUnknown: integer("quantity_unknown", { mode: "boolean" }).notNull(),
+    reached: text("reached", { mode: "json" }).$type<SpillPlace[]>().notNull(),
+    contained: text("contained", { enum: SPILL_CONTAINED }).notNull(),
+    cleanUp: text("clean_up"),
+    recovered: real("recovered"),
+    ...audit(),
+  },
+  (table) => [uniqueIndex("safety_event_spill_event_unique").on(table.eventId)],
+);
+export type SafetyEventSpillRow = typeof safetyEventSpill.$inferSelect;
+
 export type SafetyEventRow = typeof safetyEvent.$inferSelect;
 export type SafetyEventPersonRow = typeof safetyEventPerson.$inferSelect;
 export type SafetyEventWitnessRow = typeof safetyEventWitness.$inferSelect;

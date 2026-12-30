@@ -135,6 +135,11 @@ export function ProjectShell({ id, children }: { id: string; children: ReactNode
   );
 }
 
+/** The current tab is in view even when the bar is wider than the screen. */
+function showTab(link: HTMLAnchorElement | null): void {
+  link?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
 function ProjectTabs({ project }: { project: ProjectDto }) {
   const t = useTranslations('projectTabs');
   const pathname = usePathname();
@@ -178,6 +183,25 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
       show: project.myPermissions.includes('projects.equipment.view'),
       prefix: true,
     },
+    // Sprint 16 (US-105): shown to whoever may see one of its parts.
+    {
+      href: `${base}/environment`,
+      label: t('environment'),
+      show: [
+        'projects.safety_events.view',
+        'projects.actions.view',
+        'projects.inspections.view',
+        'projects.waste.view',
+      ].some((permission) => project.myPermissions.includes(permission)),
+      prefix: true,
+    },
+    // Sprint 16 (PLT-42)
+    {
+      href: `${base}/emergency`,
+      label: t('emergency'),
+      show: project.myPermissions.includes('projects.emergency.view'),
+      prefix: true,
+    },
     {
       href: `${base}/timeline`,
       label: t('timeline'),
@@ -185,7 +209,7 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
     },
   ].filter((tab) => tab.show);
   return (
-    <nav aria-label={t('label')} className="-mx-4 overflow-x-auto px-4">
+    <nav aria-label={t('label')} className="-mx-4 overflow-x-auto px-4 print:hidden">
       <ul className="flex min-w-max border-b border-border">
         {tabs.map((tab) => {
           const active =
@@ -194,6 +218,7 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                ref={active ? showTab : undefined}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'inline-flex min-h-12 items-center border-b-2 px-4 font-medium',

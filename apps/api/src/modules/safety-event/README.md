@@ -24,6 +24,10 @@ workflow (mandatory investigation, minimum severity, risk rating).
   the closure summary.
 - **Investigation required** comes from one shared function (`investigationRequired`): the type
   says `required`, or the confirmed severity is High or Critical for `by_severity` types.
+- **Environmental events** (Sprint 16): the type's `environment_kind` is copied to the event. A
+  **spill** has details in `safety_event_spill`; one that reached a drain, a water body or the outside
+  of the site is significant (`isSignificantSpill`) and always needs an investigation. A report without
+  details is accepted and marked; its review can't be finished until they are filled in.
 - Every status change goes through `SAFETY_EVENT_WORKFLOW` with a guard on version **and** the
   writer's own time and user (two writers that read the same version can't both win).
 - Starting a review does not bump the version (the reviewer's page holds it); reporter edits are

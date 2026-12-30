@@ -195,6 +195,17 @@ export class RiskRatingRequiredError extends AppError {
   }
 }
 
+/** US-102: the review can't be finished without the spill section. */
+export class SpillDetailsRequiredError extends AppError {
+  constructor() {
+    super(
+      ErrorCode.SPILL_DETAILS_REQUIRED,
+      422,
+      "Fill in the spill details first.",
+    );
+  }
+}
+
 export class RecommendationLockedError extends AppError {
   constructor() {
     super(

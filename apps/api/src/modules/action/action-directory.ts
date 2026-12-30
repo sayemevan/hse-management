@@ -19,6 +19,7 @@ export interface SourceAction {
   voided: boolean;
   ownerId: string;
   dueOn: string;
+  title: string;
 }
 
 /**
@@ -81,6 +82,7 @@ export class ActionDirectory {
         voidedAt: action.voidedAt,
         ownerId: action.ownerId,
         dueOn: action.dueOn,
+        title: action.title,
       })
       .from(action)
       .where(
@@ -101,6 +103,7 @@ export class ActionDirectory {
       voided: row.voidedAt !== null,
       ownerId: row.ownerId,
       dueOn: row.dueOn,
+      title: row.title,
     }));
   }
 

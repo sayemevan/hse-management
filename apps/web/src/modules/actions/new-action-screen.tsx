@@ -17,6 +17,7 @@ import { type SyntheticEvent, useEffect, useState } from 'react';
 import { FormField } from '@/components/form/form-field';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
@@ -50,6 +51,7 @@ export function NewActionScreen() {
   const [owner, setOwner] = useState<{ id: string; name: string }>({ id: '', name: '' });
   const [dueOn, setDueOn] = useState(addIsoDays(today, 7));
   const [description, setDescription] = useState('');
+  const [environmental, setEnvironmental] = useState(params.get('topic') === 'environment');
   const [place, setPlace] = useState<PlaceSelection>({});
   const [collaborators, setCollaborators] = useState<{ id: string; name: string }[]>([]);
   const [source, setSource] = useState<ActionDto | null>(null);
@@ -65,6 +67,7 @@ export function NewActionScreen() {
         setSource(closed);
         setTitle(t('followUpTitle', { title: closed.title }).slice(0, ACTION_LIMITS.titleMax));
         setType(closed.type);
+        setEnvironmental(closed.topic === 'environment');
         setDescription(closed.description ?? '');
         if (closed.place?.active) {
           setPlace({
@@ -97,6 +100,7 @@ export function NewActionScreen() {
         ownerId: owner.id,
         dueOn,
         description: description.trim() || null,
+        ...(environmental ? { topic: 'environment' as const } : {}),
         place: place.areaId ? place : null,
         collaboratorIds: collaborators.map((c) => c.id),
         ...(followUpOf ? { followUpOf } : {}),
@@ -176,6 +180,15 @@ export function NewActionScreen() {
           </Select>
         </FormField>
       </div>
+
+      <Checkbox
+        id="action-environmental"
+        label={t('topic.environment')}
+        checked={environmental}
+        onChange={(event) => {
+          setEnvironmental(event.target.checked);
+        }}
+      />
 
       <FormField id="action-owner" label={t('fields.owner')} required error={errors.ownerId}>
         <div className="flex flex-col gap-2">

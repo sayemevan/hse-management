@@ -162,6 +162,19 @@ function visibleActions(group: ActivityGroup | undefined, permissions: Set<strin
     .filter(
       ([, actionGroup]) => actionGroup !== 'equipment' || permissions.has('projects.equipment.view'),
     )
+    // Sprint 16 (T-151): waste, emergency and response log entries need their own .view.
+    .filter(
+      ([, actionGroup]) => actionGroup !== 'environment' || permissions.has('projects.waste.view'),
+    )
+    .filter(
+      ([action, actionGroup]) =>
+        actionGroup !== 'emergency' ||
+        permissions.has(
+          action.startsWith('emergency_response.')
+            ? 'projects.emergency.responses.view'
+            : 'projects.emergency.view',
+        ),
+    )
     .map(([action]) => action);
 }
 

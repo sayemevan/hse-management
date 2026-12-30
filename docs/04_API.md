@@ -408,6 +408,37 @@ Jobs: `ppe.expiry` on the daily runner, after `workforce.expiry`.
 
 Jobs: `equipment.due` on the daily runner, after `inspections.due`.
 
+## Endpoints (Sprint 16)
+
+⚡ = works offline (idempotent). `W` stands for `/projects/{id}/waste-records/{recordId}`, `EM` for `/projects/{id}/emergency`, `R` for `EM/drills/{recordId}` or `EM/responses/{recordId}`. Permissions are `projects.waste.*` and `projects.emergency.*`.
+
+| Method and path                                                                                          | Who                                                        | Notes                                                                                                        |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| ⚡ `POST`, `PATCH /projects/{id}/safety-events…` with `spill`; `GET …?environment=`                       | as before                                                  | `SPILL_DETAILS_REQUIRED` when closing, assigning or acting on a review without details.                      |
+| `GET /projects/{id}/actions?topic=`, `GET …/inspections?category=`                                       | as before                                                  | New filters.                                                                                                 |
+| `GET /projects/{id}/environment/overview`                                                                | any part the reader may view                               | Each part is left out without its permission.                                                                |
+| `GET`, `POST /environment-settings/waste-types`, `PATCH …/{id}`, `POST …/{id}/retire`, `…/reactivate`    | `environment.settings.manage`                              | `WASTE_TYPE_LIMIT`, `WASTE_TYPE_IN_USE` (hazardous mark of a used type).                                     |
+| `GET`, `POST /projects/{id}/waste-records`, `GET …/options`                                              | `.view` / `.record`                                        | Filters `type`, `hazardous`, `treatment`, `proof=missing`, `voided`, dates, `search`. `WASTE_TYPE_INACTIVE`. |
+| `GET`, `PATCH W`; `POST W/void`; `POST W/actions`                                                        | `.view` / `.record` / `.manage`; `projects.actions.create` | `WASTE_RECORD_LOCKED` after 7 days, `WASTE_RECORD_VOIDED`.                                                   |
+| `POST W/files` (`kind`), `GET`, `DELETE W/files/{fileId}`                                                | `.record` / `.view`                                        | `WASTE_FILE_LIMIT`.                                                                                          |
+| `GET EM`, `GET EM/offline-pack` (ETag)                                                                   | `.view`                                                    | The tab, and contacts with the approved plan.                                                                |
+| `GET EM/equipment?category=&attention=`                                                                  | `.view` and `projects.equipment.view`                      | Items of the marked categories by place.                                                                     |
+| `GET`, `POST EM/contacts`, `PATCH`, `DELETE …/{contactId}`, `PUT …/order`, `POST …/copy`, `GET …/people` | `.view` / `.manage`                                        | `EMERGENCY_CONTACT_LIMIT`. User phone numbers are offered only to `users.view` holders.                      |
+| `GET`, `POST EM/plan`, `GET`, `PUT …/{revisionId}`                                                       | `.view` / `.manage`                                        | Readers get approved and superseded revisions. `EMERGENCY_PLAN_OPEN`, `EMERGENCY_PLAN_LOCKED`.               |
+| `POST EM/plan/{revisionId}/transitions`                                                                  | `.manage` / `.approve`                                     | `EMERGENCY_PLAN_INCOMPLETE`, `EMERGENCY_SELF_APPROVAL`.                                                      |
+| `POST EM/plan/{revisionId}/confirm`                                                                      | `.approve`                                                 | "Still correct": a new review date without a new revision.                                                   |
+| `GET`, `POST EM/drills`, `GET …/options`; `GET`, `PATCH …/{recordId}`; `POST …/transitions`              | `.view` / `.manage` / `.record`                            | `DRILL_TRANSITION_NOT_ALLOWED`, `DRILL_INCOMPLETE`, `DRILL_LOCKED`.                                          |
+| `GET EM/drills/{recordId}/crew?search=`                                                                  | the people who run the drill                               | Workforce on the project on that day. Everyone else gets 403.                                                |
+| `POST`, `PATCH EM/drills/{recordId}/participants`, `PATCH`, `DELETE …/{participantId}`                   | the people who run the drill                               | `PATCH` on the list marks everyone left. `DRILL_PARTICIPANT_LIMIT`.                                          |
+| `GET`, `POST EM/responses`; `GET`, `PATCH …/{recordId}`; `POST …/transitions`                            | `.responses.view` / `.record` / `.manage`                  | 404 without `.responses.view`. `RESPONSE_INCOMPLETE`, `RESPONSE_CLOSED`.                                     |
+| `GET`, `POST EM/responses/{recordId}/entries`                                                            | `.responses.view` / `.record`                              | Append-only; a repeated id is not added twice. `RESPONSE_ENTRY_LIMIT`.                                       |
+| `POST R/improvements`, `PATCH`, `DELETE …/{improvementId}`, `POST …/{improvementId}/actions`             | as the record; `projects.actions.create`                   | Source `emergency`. One with an action can't be removed (409). `EMERGENCY_IMPROVEMENT_LIMIT`.                |
+| `POST R/files`, `EM/plan/{revisionId}/files`; `GET`, `DELETE …/files/{fileId}`                           | as the record                                              | `EMERGENCY_FILE_LIMIT`.                                                                                      |
+
+Improvements, participants and files raise the record's `version` without asking for it; log entries don't raise it.
+
+Jobs: `emergency.due` on the daily runner, after `equipment.due`.
+
 ## TODO
 
 - [ ] OpenAPI generation strategy (from Zod schemas)

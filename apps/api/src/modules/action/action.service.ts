@@ -3,6 +3,8 @@ import {
   ACTIVITY_ACTIONS,
   type ActionCandidateDto,
   type ActionDto,
+  type ActionListItemDto,
+  type ActionTopic,
   actionListQuerySchema,
   type ActionPageDto,
   actionReference,
@@ -256,6 +258,7 @@ export class ActionService {
       ownerId: query.owner,
       placeId: query.place,
       source: query.source,
+      topic: query.topic,
       voided: query.voided,
       search: query.search,
     };
@@ -275,6 +278,33 @@ export class ActionService {
       query.cursor,
     );
     return { items: await this.items(tenant, rows, today), nextCursor: next };
+  }
+
+  /** US-105: open and overdue actions of one topic, with the rules of the list they open. */
+  async topicOverview(
+    tenant: TenantCompany,
+    project: ProjectRow,
+    principal: Principal,
+    topic: ActionTopic,
+  ): Promise<{ open: number; overdue: number; items: ActionListItemDto[] }> {
+    const viewer = await this.viewer(tenant, project, principal);
+    const scope: ListScope = viewAll(viewer) ? { all: true } : { all: false, userId: viewer.userId };
+    const today = this.ctx.today(tenant);
+    const open: ActionFilters = {
+      statuses: ['open', 'in_progress'],
+      due: [],
+      priorities: [],
+      types: [],
+      topic,
+      voided: false,
+    };
+    const at = [tenant.id, project.id, scope] as const;
+    const [page, openCount, overdue] = await Promise.all([
+      this.ctx.repo.listForProject(...at, open, today, 0),
+      this.ctx.repo.countForProject(...at, open, today),
+      this.ctx.repo.countForProject(...at, { ...open, due: ['overdue'] }, today),
+    ]);
+    return { open: openCount, overdue, items: await this.items(tenant, page.rows.slice(0, 5), today) };
   }
 
   /** List items of rows from one or more projects. */
@@ -497,6 +527,7 @@ export class ActionService {
       dueOn: input.dueOn,
       place: input.place ?? null,
       collaboratorIds: input.collaboratorIds ?? [],
+      topic: input.topic ?? null,
       createdBy: principal.userId,
     });
     return this.detail(tenant, project, principal, prepared.row.id);

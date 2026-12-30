@@ -86,6 +86,8 @@ describe('PLT-16 permission catalogue', () => {
     expect(me.body.data.companyRole).toBe('hse_director');
     expect(me.body.data.permissions).toEqual([
       'company.view',
+      // Sprint 16 (D-78: O-304)
+      'environment.settings.manage',
       // Sprint 15 (D-75: O-283)
       'equipment.manage',
       'equipment.settings.manage',

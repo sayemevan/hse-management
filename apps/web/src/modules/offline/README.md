@@ -65,3 +65,8 @@ See `dev/sync-probe.ts` for a complete example.
   ETag computed over the data only.
 - Chromium runs Background Sync in the service worker, so a page-level fetch override does not
   keep items offline: real offline tests need the network switched off.
+
+## A read-only pack: emergency information (Sprint 16)
+
+`modules/emergency/emergency-offline.ts` keeps `project-emergency` (contacts and the approved plan) for
+every project of the device. It has no outbox: `/emergency` only reads it, and the offline page links there.

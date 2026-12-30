@@ -1,5 +1,6 @@
 import {
   ACTION_FILE_RULES,
+  EMERGENCY_FILE_RULES,
   EQUIPMENT_FILE_RULES,
   INSPECTION_FILE_RULES,
   LOGO_RULES,
@@ -13,6 +14,7 @@ import {
   TOOLBOX_TALK_TOPIC_FILE_RULES,
   WORKFORCE_FILE_RULES,
   WORKFORCE_PHOTO_RULES,
+  WASTE_FILE_RULES,
 } from '@hse/shared';
 
 /** Rules per file category (PLT-07 FR-2). Modules add their categories here. */
@@ -119,6 +121,17 @@ export const FILE_CATEGORIES = {
     contentTypes: EQUIPMENT_FILE_RULES.contentTypes,
     cacheControl: 'private, no-store',
   },
+  // Sprint 16 (O-303): waste documents; plan, drill and response files.
+  waste_file: {
+    maxBytes: WASTE_FILE_RULES.maxBytes,
+    contentTypes: WASTE_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
+  emergency_file: {
+    maxBytes: EMERGENCY_FILE_RULES.maxBytes,
+    contentTypes: EMERGENCY_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -150,4 +163,6 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'ppe_file',
   'ppe_signature',
   'equipment_file',
+  'waste_file',
+  'emergency_file',
 ];

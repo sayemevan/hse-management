@@ -1,6 +1,7 @@
 import {
   ACTION_PRIORITIES,
   ACTION_STATUSES,
+  ACTION_TOPICS,
   ACTION_TYPES,
   ACTION_UPDATE_KINDS,
   VERIFICATION_METHODS,
@@ -36,6 +37,8 @@ export const action = sqliteTable(
     sourceModule: text('source_module').notNull(),
     sourceRecordId: text('source_record_id'),
     sourceLabel: text('source_label').notNull(),
+    /** T-143: set once when the action is raised. */
+    topic: text('topic', { enum: ACTION_TOPICS }),
     type: text('type', { enum: ACTION_TYPES }).notNull(),
     priority: text('priority', { enum: ACTION_PRIORITIES }).notNull(),
     status: text('status', { enum: ACTION_STATUSES }).notNull(),
@@ -72,6 +75,7 @@ export const action = sqliteTable(
     index('action_owner_idx').on(table.companyId, table.ownerId, table.status, table.dueOn),
     index('action_source_idx').on(table.projectId, table.sourceModule, table.sourceRecordId),
     index('action_due_idx').on(table.status, table.dueOn),
+    index('action_topic_idx').on(table.projectId, table.topic, table.status),
     index('action_area_idx').on(table.areaId),
     index('action_location_idx').on(table.locationId),
     index('action_work_zone_idx').on(table.workZoneId),

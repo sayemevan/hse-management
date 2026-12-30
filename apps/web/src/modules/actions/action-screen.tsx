@@ -19,7 +19,7 @@ import { useActivitySentence } from '@/modules/projects/timeline-screen';
 import { cn } from '@/utils/cn';
 
 import { StepDialog, type StepKind } from './action-dialogs';
-import { ActionStatusChip, DueBadge, PriorityChip } from './action-ui';
+import { ActionStatusChip, DueBadge, PriorityChip, TopicChip } from './action-ui';
 import { actionsService } from './actions.service';
 import { CommentThread } from './comment-thread';
 import { EvidenceRow } from './evidence';
@@ -107,6 +107,7 @@ export function ActionScreen({ actionId }: { actionId: string }) {
           <ActionStatusChip status={action.status} voided={action.voided} />
           <PriorityChip priority={action.priority} />
           <DueBadge state={action.dueState} dueOn={action.dueOn} daysOverdue={action.daysOverdue} />
+          <TopicChip topic={action.topic} />
         </div>
         <h2 className={cn('text-xl font-semibold', action.voided ? 'line-through' : '')}>
           <bdi>{action.title}</bdi>
