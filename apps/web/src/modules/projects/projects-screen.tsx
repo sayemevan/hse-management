@@ -1,31 +1,30 @@
 'use client';
 
 import { PROJECT_STATUSES, type ProjectStatus } from '@hse/shared';
-import { ChevronRight, FolderPlus, Search } from 'lucide-react';
+import { ChevronRight, FolderPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useLoad } from '@/modules/app/use-load';
 import { useAuth } from '@/modules/auth/auth-provider';
 import { hasPermission } from '@/modules/auth/require-permission';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
 import { companyService } from '@/modules/company-admin/company.service';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import type { FilterDef } from '@/modules/filters/filter-defs';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 
 import { ProjectFormDialog } from './project-form-dialog';
 import { ProjectStatusBadge } from './project-status-badge';
 import { projectsService } from './projects.service';
-
-type Filter = 'current' | ProjectStatus;
 
 /** Project usage and limit from the account summary (PLT-12, O-52), administrators only. */
 const loadUsage = async () => {
@@ -44,10 +43,25 @@ export function ProjectsScreen() {
   const { calendarDate } = useDateFormat();
   const readOnly = useReadOnly();
   const canCreate = hasPermission(user, 'projects.create');
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('current');
-  const [page, setPage] = useState(1);
+  const filters = useListFilters('projects');
+  const { query, key, ready } = filters;
+  const filtered = Object.keys(query).length > 0;
+  const [paging, setPaging] = useState({ key: '', page: 1 });
+  const page = paging.key === key ? paging.page : 1;
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: 'multi',
+        name: 'status',
+        label: t('statusFilter'),
+        options: PROJECT_STATUSES.map((value) => ({ value, label: ts(value) })),
+      },
+      { kind: 'text', name: 'client', label: t('clientName') },
+      { kind: 'dates', label: t('startDate'), from: 'startFrom', to: 'startTo' },
+      { kind: 'dates', label: t('expectedEndDate'), from: 'endFrom', to: 'endTo' },
+    ],
+    [t, ts],
+  );
   const [formOpen, setFormOpen] = useState(false);
 
   const usage = useLoad(
@@ -58,21 +72,13 @@ export function ProjectsScreen() {
   const atLimit =
     usageInfo !== null && usageInfo.limit !== null && usageInfo.used >= usageInfo.limit;
 
-  const fetchPage = useCallback(
-    () => projectsService.list(query, filter === 'current' ? [] : [filter], page),
-    [query, filter, page],
-  );
-  const list = useLoad(fetchPage, `${query}:${filter}:${String(page)}`);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setPage(1);
-      setQuery(search);
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [search]);
+  const fetchPage = useCallback(() => {
+    if (!ready) return new Promise<never>(() => undefined);
+    const { search = '', status, ...more } = query;
+    // Without a status: every project that isn't archived.
+    return projectsService.list(search, (status?.split(',') ?? []) as ProjectStatus[], page, more);
+  }, [ready, query, page]);
+  const list = useLoad(fetchPage, `${String(ready)}${key}:${String(page)}`);
 
   const blockedReason = readOnly
     ? t('readOnlyHint')
@@ -121,47 +127,7 @@ export function ProjectsScreen() {
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <label htmlFor="project-search" className="sr-only">
-            {t('search')}
-          </label>
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-5 text-muted-foreground"
-          />
-          <Input
-            id="project-search"
-            type="search"
-            className="ps-11"
-            placeholder={t('search')}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-            }}
-          />
-        </div>
-        <div className="sm:w-56">
-          <label htmlFor="project-filter" className="sr-only">
-            {t('statusFilter')}
-          </label>
-          <Select
-            id="project-filter"
-            value={filter}
-            onChange={(event) => {
-              setPage(1);
-              setFilter(event.target.value as Filter);
-            }}
-          >
-            <option value="current">{t('filterCurrent')}</option>
-            {PROJECT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {ts(status)}
-              </option>
-            ))}
-          </Select>
-        </div>
-      </div>
+      <FilterBar filters={filters} defs={defs} searchLabel={t('search')} />
 
       {list.status === 'loading' ? (
         <div className="flex items-center gap-3" role="status">
@@ -182,7 +148,7 @@ export function ProjectsScreen() {
       {list.status === 'ready' && list.value.items.length === 0 ? (
         <Card>
           <p className="text-muted-foreground">
-            {query || filter !== 'current'
+            {filtered
               ? t('noResults')
               : canCreate
                 ? t('emptyCreator')
@@ -238,7 +204,7 @@ export function ProjectsScreen() {
                 size="sm"
                 disabled={page <= 1}
                 onClick={() => {
-                  setPage((current) => current - 1);
+                  setPaging({ key, page: page - 1 });
                 }}
               >
                 {t('previous')}
@@ -251,7 +217,7 @@ export function ProjectsScreen() {
                 size="sm"
                 disabled={page >= (list.value.meta?.totalPages ?? 1)}
                 onClick={() => {
-                  setPage((current) => current + 1);
+                  setPaging({ key, page: page + 1 });
                 }}
               >
                 {t('next')}

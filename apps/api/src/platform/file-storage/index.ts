@@ -14,4 +14,4 @@ export {
   type StoredFile,
   type StoreFileInput,
 } from './file-storage.service';
-export { cleanFileName, detectFileType } from './file-type';
+export { cleanFileName, detectFileType, detectOfficeType } from './file-type';

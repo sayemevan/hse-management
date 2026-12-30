@@ -21,6 +21,11 @@ import { registerRiskAssessmentUsage } from "../risk-assessment";
 import { permit, permitTemplate } from "./permit.schema";
 import { mayViewPermit, permitAccess } from "./permit.service";
 import { riskAssessmentChanged } from "./permit-usage";
+import { registerSearchSource } from "../../platform/search";
+import { permitSearchSource } from "./permit-search";
+
+// PLT-44: one source of global search.
+registerSearchSource(permitSearchSource);
 
 // T-39: a place used by any permit (cancelled included) can't be deleted.
 registerPlaceUsage({

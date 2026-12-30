@@ -46,6 +46,12 @@ import {
   riskAssessmentSettingsRoutes,
 } from '../modules/risk-assessment';
 import { permitMeRoutes, permitSettingsRoutes, projectPermitRoutes } from '../modules/permit';
+import {
+  documentRoutes,
+  documentSettingsRoutes,
+  projectDocumentRoutes,
+} from '../modules/document';
+import { savedFilterRoutes, searchRoutes } from '../modules/search';
 import { projectEmergencyRoutes } from '../modules/emergency';
 import { environmentSettingsRoutes, projectEnvironmentRoutes } from '../modules/environment';
 import { equipmentRoutes, equipmentSettingsRoutes, projectEquipmentRoutes } from '../modules/equipment';
@@ -78,6 +84,8 @@ export { API_V1_BASE_PATH } from './paths';
  * Sprint 14: toolbox talk settings (topics), a project's toolbox talks, `/me/toolbox-talks`;
  * PPE settings (catalogue), a project's PPE, `/me/ppe`.
  * Sprint 15: equipment settings (categories), the company register, a project's equipment.
+ * Sprint 17: the company's and a project's documents, document settings (categories), global
+ * search, `/me/saved-filters`.
  * Sprint 9: the offline profile and pack, the user's sync conflicts, and the sync probe
  * (development and test only, O-116).
  */
@@ -140,6 +148,12 @@ export const v1Routes = new Hono<AppEnv>()
   // Sprint 16
   .use('/environment-settings', resolveTenant(), requireCompanyContext())
   .use('/environment-settings/*', resolveTenant(), requireCompanyContext())
+  // Sprint 17
+  .use('/documents', resolveTenant(), requireCompanyContext())
+  .use('/documents/*', resolveTenant(), requireCompanyContext())
+  .use('/document-settings/*', resolveTenant(), requireCompanyContext())
+  .use('/search', resolveTenant(), requireCompanyContext())
+  .use('/search/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -180,6 +194,10 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/projects', projectEnvironmentRoutes)
   .route('/environment-settings', environmentSettingsRoutes)
   .route('/projects', projectEmergencyRoutes)
+  .route('/projects', projectDocumentRoutes)
+  .route('/documents', documentRoutes)
+  .route('/document-settings', documentSettingsRoutes)
+  .route('/search', searchRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)
@@ -193,6 +211,7 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/me', permitMeRoutes)
   .route('/me', toolboxTalkMeRoutes)
   .route('/me', ppeMeRoutes)
+  .route('/me', savedFilterRoutes)
   .route('/dev/sync-probes', syncProbeRoutes)
   .route('/roles', roleRoutes)
   .route('/platform/payments', platformPaymentRoutes)

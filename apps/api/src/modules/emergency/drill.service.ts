@@ -28,6 +28,7 @@ import {
   type updateParticipantRequestSchema,
   zonedDayStart,
   zonedIsoDate,
+  normalizeSearchText,
 } from '@hse/shared';
 import { and, asc, desc, eq, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -42,6 +43,7 @@ import { type Statement, UnitOfWork } from '../../database/unit-of-work';
 import type { OpenedFile } from '../../platform/file-storage';
 import { userSummaries } from '../identity';
 import { withRecordNumber } from '../project';
+import { drillVisibility } from './emergency-context';
 import { WorkforceDirectory, type WorkforcePersonFacts } from '../workforce';
 import {
   type EmergencyContext,
@@ -126,9 +128,7 @@ export class DrillService {
 
   /** T-151: planned and cancelled drills only for the people who run them. */
   private visible({ access }: EmergencyScope): SQL | undefined {
-    return access.record || access.manage
-      ? undefined
-      : sql`${emergencyDrill.status} in ('held', 'closed')`;
+    return drillVisibility(access);
   }
 
   private base(scope: EmergencyScope): SQL[] {
@@ -472,6 +472,7 @@ export class DrillService {
         .update(emergencyDrill)
         .set({
           ...values,
+          searchKey: normalizeSearchText(values.title ?? row.title),
           version: row.version + 1,
           updatedAt: this.ctx.now(),
           updatedBy: scope.principal.userId,
@@ -613,6 +614,7 @@ export class DrillService {
             companyId: tenant.id,
             projectId: project.id,
             ...row,
+            searchKey: normalizeSearchText(input.title),
             status: held ? 'held' : 'planned',
             scenarioKey: copies.scenarioKey ?? null,
             scenarioTitle: copies.scenarioTitle ?? null,

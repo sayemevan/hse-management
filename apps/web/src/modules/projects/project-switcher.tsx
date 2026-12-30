@@ -90,11 +90,11 @@ export function ProjectSwitcher() {
           setItems(null);
           setOpen(!open);
         }}
-        className="inline-flex min-h-12 items-center gap-2 rounded-lg px-3 font-medium hover:bg-muted"
+        className="inline-flex min-h-12 items-center gap-2 rounded-lg px-2 font-medium hover:bg-muted lg:px-3"
       >
         <FolderKanban aria-hidden className="size-5" />
         {currentCode ? (
-          <bdi dir="ltr" className="font-mono">
+          <bdi dir="ltr" className="whitespace-nowrap font-mono">
             {currentCode}
           </bdi>
         ) : (

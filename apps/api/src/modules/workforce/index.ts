@@ -11,6 +11,12 @@
  * work on this project today) and never read the workforce tables. The tables are exported for
  * foreign-key references only.
  */
+import { registerSearchSource } from '../../platform/search';
+import { workforceSearchSource } from './workforce-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(workforceSearchSource);
+
 export { workforceExpiryJob } from './expiry.job';
 export {
   type ResolvedWorkforceMember,

@@ -146,6 +146,12 @@ const statusList = z
 export const projectListQuerySchema = z.object({
   search: z.string().trim().max(PROJECT_LIMITS.searchMax).optional(),
   status: statusList,
+  /** US-080. */
+  client: z.string().trim().max(PROJECT_LIMITS.searchMax).optional(),
+  startFrom: z.iso.date().optional(),
+  startTo: z.iso.date().optional(),
+  endFrom: z.iso.date().optional(),
+  endTo: z.iso.date().optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });

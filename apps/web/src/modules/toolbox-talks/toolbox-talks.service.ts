@@ -102,7 +102,10 @@ export const toolboxTalksService = {
       )
     ).data;
   },
-  async list(projectId: string, filters: ToolboxTalkFilters): Promise<ToolboxTalkPageDto> {
+  async list(
+    projectId: string,
+    filters: ToolboxTalkFilters | Record<string, unknown>,
+  ): Promise<ToolboxTalkPageDto> {
     return (await authorizedRequest<ToolboxTalkPageDto>(`${base(projectId)}${queryString({ ...filters })}`)).data;
   },
   async mine(tab: MyToolboxTalkTab): Promise<MyToolboxTalksPageDto> {

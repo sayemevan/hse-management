@@ -1,3 +1,4 @@
+import { searchCondition } from '../../platform/search';
 import {
   generateId,
   type LocalizedText,
@@ -123,10 +124,8 @@ export class ToolboxTalkTopicService {
     if (query.activeOnly) conditions.push(eq(toolboxTalkTopic.status, 'active'));
     else if (query.status) conditions.push(eq(toolboxTalkTopic.status, query.status));
     if (query.category) conditions.push(eq(toolboxTalkTopic.category, query.category));
-    if (query.search) {
-      const pattern = `%${normalizeSearchText(query.search).replace(/[%_]/g, '')}%`;
-      conditions.push(sql`${toolboxTalkTopic.searchKey} LIKE ${pattern}`);
-    }
+    const text = searchCondition(toolboxTalkTopic.searchKey, query.search);
+    if (text) conditions.push(text);
     const rows = await this.ctx.db
       .select()
       .from(toolboxTalkTopic)

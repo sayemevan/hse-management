@@ -439,6 +439,29 @@ Improvements, participants and files raise the record's `version` without asking
 
 Jobs: `emergency.due` on the daily runner, after `equipment.due`.
 
+## Endpoints (Sprint 17)
+
+`L` stands for `/documents` (company library) or `/projects/{id}/documents`. Permissions are `documents.*` or `projects.documents.*`; `.manage` includes `.view` and `.upload`. A document the reader may not see answers 404.
+
+| Method and path                                                                              | Who                                         | Notes                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET L`, `GET L/options`                                                                     | `.view`                                     | Filters `category`, `type`, `tag`, `uploader`, `from`, `to`, `access`, `search`; `folder` only without filters. Uploader and dates are those of the current version. |
+| `POST L` (multipart)                                                                         | `.upload`; company library `.manage`        | PDF, DOCX, XLSX, JPEG, PNG, WebP by content, 20 MB. `DOCUMENT_LIMIT`, `DOCUMENT_NUMBER_TAKEN`, `DOCUMENT_CATEGORY_INACTIVE`.                                         |
+| `GET`, `PATCH`, `DELETE L/{id}`                                                              | `.view` / uploader or `.manage`             | Delete needs a reason. `DOCUMENT_LOCKED`.                                                                                                                            |
+| `POST L/{id}/versions`; `GET …/versions/{versionId}/content`                                    | uploader or `.manage` / `.view`             | A new file or an old version again. `DOCUMENT_SAME_FILE`, `DOCUMENT_VERSION_LIMIT`. Downloads are audited, and views of restricted documents (O-319).                               |
+| `PUT`, `DELETE L/{id}/follow`                                                                | `.view`                                     | Own row.                                                                                                                                                             |
+| `PUT L/{id}/access`, `GET …/access/options`                                                  | `.manage`                                   | Open or restricted to roles and people.                                                                                                                              |
+| `POST L/move`; `GET L/{id}/downloads`                                                        | `.manage`                                   | Up to the move limit per call; the last 12 months.                                                                                                                   |
+| `POST L/folders`, `PATCH`, `DELETE …/{folderId}`                                             | `.manage`                                   | `DOCUMENT_FOLDER_LIMIT`, `DOCUMENT_FOLDER_NOT_EMPTY`.                                                                                                                |
+| `GET /documents/deleted`, `POST /documents/{id}/restore`                                     | `documents.restore`                         | Company library and every project. `DOCUMENT_RECOVERY_ENDED` after 90 days.                                                                                          |
+| `GET`, `POST /document-settings/categories`, `PATCH …/{id}`, `POST …/retire`, `…/reactivate` | `documents.settings.manage`                 | `DOCUMENT_CATEGORY_LIMIT`.                                                                                                                                           |
+| `GET /search`, `GET /search/options`                                                         | signed in; each source applies its own rule | `q` (2 to 100 characters), `type`, `project`, `state`, `status`, dates, `person`. A source that fails is named in `unavailable`.                                     |
+| `GET`, `POST /me/saved-filters`, `PATCH`, `DELETE …/{id}`                                    | signed in, own rows                         | Also in a read-only company. `SAVED_FILTER_LIMIT`, `SAVED_FILTER_NAME_TAKEN`.                                                                                        |
+
+The main lists take the filters named in US-080 as query parameters.
+
+Jobs: `documents.purge` on the daily runner hands the files of documents deleted 90 days ago to `files.purge`.
+
 ## TODO
 
 - [ ] OpenAPI generation strategy (from Zod schemas)

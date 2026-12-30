@@ -122,6 +122,8 @@ export const emergencyDrill = sqliteTable(
     number: integer('number').notNull(),
     type: text('type', { enum: DRILL_TYPES }).notNull(),
     title: text('title').notNull(),
+    /** T-159: normalised text for search. */
+    searchKey: text('search_key').notNull().default(''),
     status: text('status', { enum: DRILL_STATUSES }).notNull(),
     scenarioKey: text('scenario_key'),
     /** Copies from the plan, as they were. */

@@ -21,6 +21,8 @@ export {
   requireCompanyPermission,
 } from './company-permission';
 export {
+  type AccessOverview,
+  accessOverview,
   matrixPermissionChecker,
   type ProjectAccess,
   PermissionResolver,

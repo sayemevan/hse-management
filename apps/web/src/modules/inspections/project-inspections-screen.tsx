@@ -4,6 +4,7 @@ import {
   addIsoDays,
   EQUIPMENT_SUBJECT,
   type EquipmentPackItemDto,
+  INSPECTION_STATUSES,
   type InspectionCountsDto,
   type InspectionPageDto,
   type TemplateSummaryDto,
@@ -13,12 +14,11 @@ import { CalendarPlus, Play } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 
 import { FormField } from '@/components/form/form-field';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
@@ -28,6 +28,9 @@ import { useLoad } from '@/modules/app/use-load';
 import { useAuth } from '@/modules/auth/auth-provider';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
 import { readEquipmentPack } from '@/modules/equipment/equipment-offline';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, useOptions, usePeopleOptions, usePlaceDef } from '@/modules/filters/filter-defs';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { refreshModulePacks } from '@/modules/offline/offline-profile';
 import { useCurrentProject } from '@/modules/projects/project-context';
@@ -56,40 +59,71 @@ export function ProjectInspectionsScreen() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [pages, setPages] = useState<InspectionPageDto[]>([]);
   const [planning, setPlanning] = useState(false);
   const [version, setVersion] = useState(0);
-  const filter = params.get('filter') ?? '';
-  const cancelled = params.get('cancelled') === 'true';
-  // Opened from the Environment tab (US-104): one category, until it is cleared.
-  const category = params.get('category') ?? '';
-  const key = `${params.toString()}#${String(version)}`;
-
-  const setParams = useCallback(
-    (changes: Record<string, string | null>) => {
-      const next = new URLSearchParams(params.toString());
-      for (const [name, value] of Object.entries(changes)) {
-        if (value) next.set(name, value);
-        else next.delete(name);
-      }
-      setPages([]);
-      router.replace(`${pathname}${next.size > 0 ? `?${next.toString()}` : ''}`);
-    },
-    [params, pathname, router],
+  const filters = useListFilters('inspections', { projectId: project.id });
+  const { query, ready, values, set } = filters;
+  const filter = values.filter ?? '';
+  const key = `${filters.key}#${String(version)}`;
+  const [extra, setExtra] = useState<{ key: string; pages: InspectionPageDto[] }>({ key: '', pages: [] });
+  const pages = extra.key === key ? extra.pages : [];
+  const pick = useLocalized();
+  const people = usePeopleOptions();
+  const place = usePlaceDef(project.id);
+  const templates = useOptions(
+    useCallback(
+      () =>
+        templatesService
+          .list()
+          .then(({ items }) =>
+            items.map((item) => ({ value: item.id, label: pick({ en: item.nameEn, ar: item.nameAr }) })),
+          ),
+      [pick],
+    ),
+  );
+  const categories = useOptions(
+    useCallback(
+      () =>
+        templatesService
+          .categories()
+          .then((all) => all.map((c) => ({ value: c.id, label: pick({ en: c.nameEn, ar: c.nameAr }) }))),
+      [pick],
+    ),
+  );
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: 'select',
+        name: 'filter',
+        label: t('show'),
+        options: CHIPS.map((value) => ({ value, label: t(`chips.${value}`) })),
+        partial: true,
+        chipOnly: true,
+      },
+      {
+        kind: 'multi',
+        name: 'status',
+        label: t('filterStatus'),
+        options: INSPECTION_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
+      },
+      { kind: 'dates', label: t('filterDate'), from: 'from', to: 'to', period: true },
+      { kind: 'select', name: 'category', label: t('filterCategory'), options: categories, partial: true },
+      { kind: 'select', name: 'template', label: t('plan.template'), options: templates, partial: true },
+      { kind: 'select', name: 'inspector', label: t('plan.inspector'), options: people, partial: true },
+      place,
+      { kind: 'select', name: 'subject', label: t('startScreen.equipment'), options: null, chipOnly: true },
+      { kind: 'check', name: 'cancelled', label: t('showCancelled') },
+    ],
+    [t, categories, templates, people, place],
   );
 
   const loaded = useLoad(
     useCallback(
       () =>
-        inspectionsService.list(project.id, {
-          filter: filter || undefined,
-          category: category || undefined,
-          cancelled,
-        }),
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the filters
-      [project.id, key],
+        ready ? inspectionsService.list(project.id, query) : new Promise<never>(() => undefined),
+      [project.id, query, ready],
     ),
-    `${project.id}?${key}`,
+    `${project.id}?${String(ready)}${key}`,
   );
   const first = loaded.status === 'ready' ? loaded.value : null;
   const items = first ? [first, ...pages].flatMap((page) => page.items) : [];
@@ -97,9 +131,9 @@ export function ProjectInspectionsScreen() {
 
   const loadMore = () => {
     inspectionsService
-      .list(project.id, { filter: filter || undefined, category: category || undefined, cancelled, offset: items.length })
+      .list(project.id, { ...query, offset: items.length })
       .then((page) => {
-        setPages((current) => [...current, page]);
+        setExtra({ key, pages: [...pages, page] });
       }, () => undefined);
   };
 
@@ -107,7 +141,10 @@ export function ProjectInspectionsScreen() {
   const planFor = params.get('plan');
   const closePlan = () => {
     setPlanning(false);
-    if (planFor) setParams({ plan: null });
+    if (!planFor) return;
+    const next = new URLSearchParams(params.toString());
+    next.delete('plan');
+    router.replace(next.size > 0 ? `${pathname}?${next.toString()}` : pathname);
   };
   const canPlan = Boolean(first?.canPlan) && !readOnly && project.acceptsRecords;
   const canStart = Boolean(first?.canStart) && !readOnly && project.acceptsRecords;
@@ -134,6 +171,7 @@ export function ProjectInspectionsScreen() {
 
       {!project.acceptsRecords && (first?.canStart ?? false) ? <Alert tone="info">{t('notAccepting')}</Alert> : null}
 
+      <FilterBar filters={filters} defs={defs} searchLabel={t('searchLabel')}>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {CHIPS.map((chip) => {
           const pressed = filter === chip;
@@ -142,7 +180,7 @@ export function ProjectInspectionsScreen() {
               key={chip}
               type="button"
               aria-pressed={pressed}
-              onClick={() => { setParams({ filter: pressed ? null : chip }); }}
+              onClick={() => { set({ filter: pressed ? null : chip }); }}
               className={cn(
                 'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium',
                 pressed ? 'border-primary bg-primary text-white' : 'border-border hover:bg-muted',
@@ -161,17 +199,7 @@ export function ProjectInspectionsScreen() {
           {first ? <span className="tabular-nums">{first.counts.openFindings}</span> : null}
         </Link>
       </div>
-      {category ? (
-        <Button variant="secondary" className="self-start" onClick={() => { setParams({ category: null }); }}>
-          {t('allCategories')}
-        </Button>
-      ) : null}
-      <Checkbox
-        id="show-cancelled"
-        label={t('showCancelled')}
-        checked={cancelled}
-        onChange={(event) => { setParams({ cancelled: event.target.checked ? 'true' : null }); }}
-      />
+      </FilterBar>
 
       {loaded.status === 'error' ? (
         <Alert tone="danger">{errorMessage(loaded.error)}</Alert>
@@ -204,7 +232,6 @@ export function ProjectInspectionsScreen() {
           onClose={closePlan}
           onPlanned={() => {
             closePlan();
-            setPages([]);
             setVersion((v) => v + 1);
           }}
         />

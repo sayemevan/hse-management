@@ -2,6 +2,7 @@ import type { Language } from '@hse/shared';
 import { and, count, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import type { TenantContext } from '../../core/context/tenant';
+import { normalizedColumn, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
 import {
@@ -44,10 +45,6 @@ export const NO_PASSWORD = '!';
 
 /** Users that take a seat in the plan (O-26). */
 const SEAT_STATUSES: UserStatus[] = ['active', 'pending_invitation', 'locked', 'suspended'];
-
-function likePattern(search: string): string {
-  return `%${search.toLowerCase().replace(/[%_\\]/g, (char) => `\\${char}`)}%`;
-}
 
 export interface LoginSuccessUpdate {
   now: number;
@@ -169,16 +166,10 @@ export class UserRepository {
     search: string | undefined,
     page: { limit: number; offset: number },
   ): Promise<{ rows: CompanyUserRow[]; total: number }> {
-    const pattern = search ? likePattern(search) : null;
     const filter = and(
       eq(user.companyId, companyId),
       isNull(user.deletedAt),
-      pattern
-        ? or(
-            sql`lower(${user.fullName}) like ${pattern} escape '\\'`,
-            sql`${user.email} like ${pattern} escape '\\'`,
-          )
-        : undefined,
+      searchCondition(normalizedColumn(sql`${user.fullName} || ' ' || ${user.email}`), search),
     );
     const [totalRow, rows] = await Promise.all([
       this.db.select({ value: count() }).from(user).where(filter).get(),

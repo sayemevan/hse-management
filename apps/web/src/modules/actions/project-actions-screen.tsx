@@ -2,24 +2,24 @@
 
 import {
   ACTION_PRIORITIES,
+  ACTION_STATUSES,
   ACTION_TYPES,
   type ActionPageDto,
   type ActionSummaryDto,
 } from '@hse/shared';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useLoad } from '@/modules/app/use-load';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, usePeopleOptions, usePlaceDef } from '@/modules/filters/filter-defs';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useCurrentProject } from '@/modules/projects/project-context';
 import { cn } from '@/utils/cn';
@@ -37,9 +37,7 @@ const CHIPS = {
 } as const satisfies Record<keyof ActionSummaryDto, ActionListFilters>;
 type Chip = keyof typeof CHIPS;
 
-function csv(value: string | null): string[] {
-  return value ? value.split(',').filter(Boolean) : [];
-}
+const DUE = ['overdue', 'due_today', 'due_soon', 'on_track'] as const;
 
 /** PLT-24: the project's Actions tab. Filters live in the URL, so a link keeps them. */
 export function ProjectActionsScreen() {
@@ -48,58 +46,43 @@ export function ProjectActionsScreen() {
   const errorMessage = useErrorMessage();
   const readOnly = useReadOnly();
   const { project } = useCurrentProject();
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [search, setSearch] = useState(params.get('search') ?? '');
-  const [pages, setPages] = useState<ActionPageDto[]>([]);
+  const filters = useListFilters('actions', { projectId: project.id });
+  const { query, key, ready, values, set } = filters;
+  const people = usePeopleOptions();
+  const place = usePlaceDef(project.id);
+  const [extra, setExtra] = useState<{ key: string; pages: ActionPageDto[] }>({ key: '', pages: [] });
+  const pages = extra.key === key ? extra.pages : [];
   const [loadingMore, setLoadingMore] = useState(false);
 
-  const filters: ActionListFilters = {
-    status: csv(params.get('status')),
-    due: csv(params.get('due')),
-    priority: csv(params.get('priority')),
-    type: csv(params.get('type')),
-    ...(params.get('topic') === 'environment' ? { topic: 'environment' as const } : {}),
-    noAccess: params.get('noAccess') === 'true',
-    voided: params.get('voided') === 'true',
-    search: params.get('search') ?? '',
-  };
-  const key = params.toString();
-
-  const setParams = useCallback(
-    (changes: Record<string, string | null>) => {
-      const next = new URLSearchParams(params.toString());
-      for (const [name, value] of Object.entries(changes)) {
-        if (value) next.set(name, value);
-        else next.delete(name);
-      }
-      setPages([]);
-      router.replace(`${pathname}${next.size > 0 ? `?${next.toString()}` : ''}`);
-    },
-    [params, pathname, router],
-  );
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if ((params.get('search') ?? '') !== search.trim()) setParams({ search: search.trim() || null });
-    }, 300);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [search, params, setParams]);
+  const defs = useMemo((): FilterDef[] => {
+    const named = <T extends string>(all: readonly T[], label: (value: T) => string) =>
+      all.map((value) => ({ value, label: label(value) }));
+    return [
+      { kind: 'multi', name: 'status', label: t('status.label'), options: named(ACTION_STATUSES, (v) => t(`status.${v}`)) },
+      { kind: 'multi', name: 'due', label: t('fields.dueOn'), options: named(DUE, (v) => t(`dueFilter.${v}`)) },
+      { kind: 'multi', name: 'priority', label: t('fields.priority'), options: named(ACTION_PRIORITIES, (v) => t(`priority.${v}`)) },
+      { kind: 'multi', name: 'type', label: t('fields.type'), options: named(ACTION_TYPES, (v) => t(`type.${v}`)) },
+      { kind: 'select', name: 'owner', label: t('fields.owner'), options: people, partial: true },
+      place,
+      { kind: 'text', name: 'source', label: t('fields.source'), chipOnly: true },
+      { kind: 'select', name: 'topic', label: t('topic.label'), options: [{ value: 'environment', label: t('topic.environment') }] },
+      { kind: 'check', name: 'noAccess', label: t('filterNoAccess') },
+      { kind: 'check', name: 'voided', label: t('filterVoided') },
+    ];
+  }, [t, people, place]);
 
   const loaded = useLoad(
     useCallback(
       () =>
-        Promise.all([
-          actionsService.list(project.id, filters),
-          actionsService.summary(project.id),
-        ]),
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the filters
-      [project.id, key],
+        ready
+          ? Promise.all([
+              actionsService.list(project.id, query),
+              actionsService.summary(project.id),
+            ])
+          : new Promise<never>(() => undefined),
+      [project.id, query, ready],
     ),
-    `${project.id}?${key}`,
+    `${project.id}?${String(ready)}${key}`,
   );
   const first = loaded.status === 'ready' ? loaded.value[0] : null;
   const summary = loaded.status === 'ready' ? loaded.value[1] : null;
@@ -110,9 +93,9 @@ export function ProjectActionsScreen() {
     if (nextCursor === null) return;
     setLoadingMore(true);
     actionsService
-      .list(project.id, { ...filters, cursor: nextCursor })
+      .list(project.id, { ...query, cursor: nextCursor })
       .then((page) => {
-        setPages((current) => [...current, page]);
+        setExtra({ key, pages: [...pages, page] });
       }, () => undefined)
       .finally(() => {
         setLoadingMore(false);
@@ -122,8 +105,8 @@ export function ProjectActionsScreen() {
   const activeChip = (Object.keys(CHIPS) as Chip[]).find((chip) => {
     const chipFilter: ActionListFilters = CHIPS[chip];
     return (
-      (chipFilter.status ?? []).join(',') === (filters.status ?? []).join(',') &&
-      (chipFilter.due ?? []).join(',') === (filters.due ?? []).join(',')
+      (chipFilter.status ?? []).join(',') === (values.status ?? '') &&
+      (chipFilter.due ?? []).join(',') === (values.due ?? '')
     );
   });
   const canCreate =
@@ -133,20 +116,7 @@ export function ProjectActionsScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-1 flex-col gap-2 sm:max-w-sm">
-          <label htmlFor="action-search" className="text-sm font-medium">
-            {t('search')}
-          </label>
-          <Input
-            id="action-search"
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-            }}
-          />
-        </div>
+      <div className="flex justify-end">
         {canCreate ? (
           <Link
             href={`/projects/${project.id}/actions/new`}
@@ -158,6 +128,7 @@ export function ProjectActionsScreen() {
         ) : null}
       </div>
 
+      <FilterBar filters={filters} defs={defs} searchLabel={t('search')}>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {(Object.keys(CHIPS) as Chip[]).map((chip) => {
           const pressed = activeChip === chip;
@@ -168,7 +139,7 @@ export function ProjectActionsScreen() {
               aria-pressed={pressed}
               onClick={() => {
                 const chipFilter: ActionListFilters = CHIPS[chip];
-                setParams(
+                set(
                   pressed
                     ? { status: null, due: null }
                     : {
@@ -193,73 +164,7 @@ export function ProjectActionsScreen() {
         })}
       </div>
 
-      <details className="rounded-xl border border-border p-4">
-        <summary className="cursor-pointer font-medium">{t('filters')}</summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="action-priority" className="text-sm font-medium">
-              {t('fields.priority')}
-            </label>
-            <Select
-              id="action-priority"
-              value={filters.priority?.[0] ?? ''}
-              onChange={(event) => {
-                setParams({ priority: event.target.value || null });
-              }}
-            >
-              <option value="">{t('any')}</option>
-              {ACTION_PRIORITIES.map((value) => (
-                <option key={value} value={value}>
-                  {t(`priority.${value}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="action-type" className="text-sm font-medium">
-              {t('fields.type')}
-            </label>
-            <Select
-              id="action-type"
-              value={filters.type?.[0] ?? ''}
-              onChange={(event) => {
-                setParams({ type: event.target.value || null });
-              }}
-            >
-              <option value="">{t('any')}</option>
-              {ACTION_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {t(`type.${value}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Checkbox
-            id="action-topic"
-            label={t('topic.environment')}
-            checked={filters.topic === 'environment'}
-            onChange={(event) => {
-              setParams({ topic: event.target.checked ? 'environment' : null });
-            }}
-          />
-          <Checkbox
-            id="action-no-access"
-            label={t('filterNoAccess')}
-            checked={filters.noAccess ?? false}
-            onChange={(event) => {
-              setParams({ noAccess: event.target.checked ? 'true' : null });
-            }}
-          />
-          <Checkbox
-            id="action-voided"
-            label={t('filterVoided')}
-            checked={filters.voided ?? false}
-            onChange={(event) => {
-              setParams({ voided: event.target.checked ? 'true' : null });
-            }}
-          />
-        </div>
-      </details>
+      </FilterBar>
 
       {!project.acceptsRecords && project.myPermissions.includes('projects.actions.create') ? (
         <Alert tone="info">{t('notAccepting')}</Alert>

@@ -118,6 +118,8 @@ export const permit = sqliteTable(
     category: text("category", { enum: PERMIT_CATEGORIES }).notNull(),
     status: text("status", { enum: PERMIT_STATUSES }).notNull(),
     description: text("description").notNull(),
+    /** T-159: normalised text for search. */
+    searchKey: text("search_key").notNull().default(""),
     areaId: text("area_id").references(() => place.id),
     locationId: text("location_id").references(() => place.id),
     workZoneId: text("work_zone_id").references(() => place.id),

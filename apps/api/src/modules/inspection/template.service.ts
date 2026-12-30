@@ -28,6 +28,7 @@ import type { RequestMeta } from '../../core/http/request-meta';
 import type { Database } from '../../database/client';
 import { type Statement, UnitOfWork } from '../../database/unit-of-work';
 import { type AuditAction, AuditLogService } from '../../platform/audit-log';
+import { normalizedColumn } from '../../platform/search';
 import { isSeedRace, SeedMarks } from '../../platform/seed-marks';
 import { type PermissionResolver, userSummaries } from '../identity';
 import {
@@ -48,6 +49,7 @@ import {
   inspectionTemplateVersion,
   type InspectionTemplateVersionRow,
 } from './inspection.schema';
+import { inspectionSearchKey } from './inspection-search-key';
 import { SEED_CATEGORIES, STARTER_TEMPLATE, starterContent } from './inspection-seed';
 import { checklistContent } from './starter-content';
 
@@ -856,6 +858,17 @@ export class TemplateService {
           updatedBy: principal.userId,
         })
         .where(eq(inspectionTemplate.id, row.id)),
+      ...(names.en === row.nameEn && names.ar === row.nameAr
+        ? []
+        : [
+            // T-159: inspections show the template's name of today, so search must find it.
+            this.db
+              .update(inspection)
+              .set({
+                searchKey: sql`trim(${inspectionSearchKey({ nameEn: names.en, nameAr: names.ar }, null)} || ' ' || ${normalizedColumn(inspection.subjectLabel)})`,
+              })
+              .where(eq(inspection.templateId, row.id)),
+          ]),
     ];
     if (now.getTime() - lastSave > 10 * 60 * 1000) {
       statements.push(

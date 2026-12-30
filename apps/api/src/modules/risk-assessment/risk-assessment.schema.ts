@@ -70,6 +70,8 @@ export const riskAssessment = sqliteTable(
     revision: integer("revision").notNull(),
     kind: text("kind", { enum: RISK_ASSESSMENT_KINDS }).notNull(),
     title: text("title").notNull(),
+    /** T-159: normalised text for search. */
+    searchKey: text("search_key").notNull().default(""),
     scope: text("scope").notNull(),
     referencesText: text("references_text"),
     areaId: text("area_id").references(() => place.id),

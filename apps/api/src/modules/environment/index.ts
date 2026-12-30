@@ -14,6 +14,11 @@ import { registerActionSource } from '../action';
 import { ProjectDirectory, registerPlaceUsage } from '../project';
 import { wasteRecord } from './environment.schema';
 import { wasteLabel } from './waste.service';
+import { registerSearchSource } from '../../platform/search';
+import { wasteSearchSource } from './waste-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(wasteSearchSource);
 
 // T-39: a place used by any waste record (voided included) can't be deleted.
 registerPlaceUsage({

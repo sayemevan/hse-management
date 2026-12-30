@@ -107,7 +107,9 @@
     "myPpe": "My PPE",
     "equipment": "Equipment register",
     "equipmentCategories": "Equipment categories",
-    "wasteTypes": "Waste types"
+    "wasteTypes": "Waste types",
+    "documents": "Company documents",
+    "documentCategories": "Document categories"
   },
   "changePassword": {
     "title": "Change password",
@@ -373,7 +375,20 @@
     "DRILL_PARTICIPANT_LIMIT": "The most participants allowed is {max}.",
     "RESPONSE_INCOMPLETE": "The summary of this log is not complete yet.",
     "RESPONSE_CLOSED": "This log is closed and can’t be changed.",
-    "RESPONSE_ENTRY_LIMIT": "The most entries allowed in a log is {max}."
+    "RESPONSE_ENTRY_LIMIT": "The most entries allowed in a log is {max}.",
+    "DOCUMENT_LIMIT": "This library is full ({limit} documents).",
+    "DOCUMENT_LOCKED": "This document is deleted and can’t be changed.",
+    "DOCUMENT_NUMBER_TAKEN": "Another document in this library has this number.",
+    "DOCUMENT_CATEGORY_INACTIVE": "This category is retired. Choose another one.",
+    "DOCUMENT_CATEGORY_LIMIT": "The most categories allowed is {limit}.",
+    "DOCUMENT_FOLDER_LIMIT": "A library can have {limit} folders on {levels} levels.",
+    "DOCUMENT_FOLDER_NOT_EMPTY": "This folder isn’t empty. Move its documents and folders first.",
+    "DOCUMENT_VERSION_LIMIT": "A document can have {limit} versions at most.",
+    "DOCUMENT_SAME_FILE": "This is the same file as the current version.",
+    "DOCUMENT_RECOVERY_ENDED": "The files were removed {days} days after the document was deleted, so it can’t be restored.",
+    "SAVED_FILTER_LIMIT": "You can save {limit} filters for one list.",
+    "SAVED_FILTER_NAME_TAKEN": "You already have a saved filter with this name.",
+    "nameTaken": "This name is already in use."
   },
   "legal": {
     "termsTitle": "Terms of Service",
@@ -1172,7 +1187,8 @@
       "toolbox_talks": "Toolbox talks",
       "ppe": "PPE",
       "environment": "Environment",
-      "emergency": "Emergency"
+      "emergency": "Emergency",
+      "documents": "Documents"
     },
     "company": {
       "view": {
@@ -1480,6 +1496,20 @@
           "label": "Approve the emergency plan",
           "meaning": "Approve, return or confirm the emergency response plan."
         }
+      },
+      "documents": {
+        "view": {
+          "label": "View project documents",
+          "meaning": "See and download the project’s documents."
+        },
+        "upload": {
+          "label": "Upload project documents",
+          "meaning": "Upload documents and change the ones they uploaded."
+        },
+        "manage": {
+          "label": "Manage project documents",
+          "meaning": "Change, restrict, move and delete any project document, restricted ones included."
+        }
       }
     },
     "workforce": {
@@ -1585,6 +1615,26 @@
           "meaning": "Add, edit and retire the company’s waste types."
         }
       }
+    },
+    "documents": {
+      "view": {
+        "label": "View company documents",
+        "meaning": "See and download documents in the company library."
+      },
+      "manage": {
+        "label": "Manage company documents",
+        "meaning": "Upload, change, restrict and delete company documents and folders, restricted ones included."
+      },
+      "settings": {
+        "manage": {
+          "label": "Manage document categories",
+          "meaning": "Add, edit and retire document categories."
+        }
+      },
+      "restore": {
+        "label": "Restore deleted documents",
+        "meaning": "See and restore deleted documents of the company and every project."
+      }
     }
   },
   "projectTabs": {
@@ -1603,7 +1653,8 @@
     "ppe": "PPE",
     "equipment": "Equipment",
     "environment": "Environment",
-    "emergency": "Emergency"
+    "emergency": "Emergency",
+    "documents": "Documents"
   },
   "switcher": {
     "choose": "Projects",
@@ -1733,7 +1784,8 @@
       "emergency_drill_overdue": "A drill is overdue on {project}: {drills}.",
       "emergency_drill_not_recorded": "The planned drill {drill} on {project} has no record yet.",
       "emergency_response_started": "Emergency on {project}: {response}.",
-      "emergency_response_closed": "The response log {response} on {project} is closed."
+      "emergency_response_closed": "The response log {response} on {project} is closed.",
+      "document_version_added": "Version {version} of {document} is available."
     }
   },
   "placePicker": {
@@ -1880,7 +1932,8 @@
       "ppe": "PPE",
       "equipment": "Equipment",
       "environment": "Environment",
-      "emergency": "Emergency"
+      "emergency": "Emergency",
+      "documents": "Documents"
     },
     "empty": "Nothing has happened in this project yet.",
     "loadMore": "Load more",
@@ -2172,7 +2225,11 @@
       "emergency_response_action_raised": "{actor} raised the action {ref} from {response}.",
       "emergency_response_file_added": "{actor} added the file {file} to {response}.",
       "emergency_response_file_removed": "{actor} removed the file {file} from {response}.",
-      "emergency_response_closed": "{actor} closed the response log {response}."
+      "emergency_response_closed": "{actor} closed the response log {response}.",
+      "document_created": "{actor} uploaded the document {document}.",
+      "document_version_added": "{actor} added version {documentVersion} of {document}.",
+      "document_deleted": "{actor} deleted the document {document}.",
+      "document_restored": "{actor} restored the document {document}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -2554,7 +2611,8 @@
       "nameRequired": "Enter a name (at least 2 characters).",
       "name": "Name",
       "save": "Save"
-    }
+    },
+    "filterProject": "Project"
   },
   "actions": {
     "status": {
@@ -2563,7 +2621,8 @@
       "completed": "Waiting for verification",
       "verified": "Verified",
       "closed": "Closed",
-      "voided": "Voided"
+      "voided": "Voided",
+      "label": "Status"
     },
     "priority": {
       "low": "Low",
@@ -2784,7 +2843,14 @@
       "priority": "Priority"
     },
     "topic": {
-      "environment": "Environmental"
+      "environment": "Environmental",
+      "label": "Topic"
+    },
+    "dueFilter": {
+      "overdue": "Overdue",
+      "due_today": "Due today",
+      "due_soon": "Due soon",
+      "on_track": "On time"
     }
   },
   "comments": {
@@ -3346,7 +3412,11 @@
       "itemType": "Inspection item"
     },
     "outboxFallback": "Inspection",
-    "allCategories": "All categories"
+    "allCategories": "All categories",
+    "filterStatus": "Status",
+    "filterDate": "Date",
+    "filterCategory": "Category",
+    "searchLabel": "Search by number or template"
   },
   "safetyEvents": {
     "underReview": "Under review",
@@ -3552,7 +3622,13 @@
         "general": "Environmental, not a spill",
         "spill": "Spills",
         "significant": "Significant spills"
-      }
+      },
+      "show": "Show",
+      "status": "Status",
+      "date": "Date of the event",
+      "reporter": "Reported by",
+      "type": "Type",
+      "more": "Load more"
     },
     "page": {
       "title": "Safety event",
@@ -3890,7 +3966,10 @@
       "band": "Highest residual risk",
       "anyBand": "Any residual risk",
       "showAll": "Show cancelled, retired and superseded",
-      "empty": "No risk assessments match."
+      "empty": "No risk assessments match.",
+      "show": "Show",
+      "approvedOn": "Approval date",
+      "more": "Load more"
     },
     "new": {
       "title": "New risk assessment",
@@ -4211,7 +4290,11 @@
       "anyCategory": "Any category",
       "mine": "Only mine",
       "showAll": "Show older, cancelled and rejected permits",
-      "empty": "No permits match."
+      "empty": "No permits match.",
+      "show": "Show",
+      "date": "Start date",
+      "template": "Permit type",
+      "more": "Load more"
     },
     "new": {
       "title": "New permit",
@@ -4628,7 +4711,14 @@
         "awaiting_signatures": "Awaiting signatures",
         "completed_week": "Completed this week",
         "draft": "Drafts"
-      }
+      },
+      "show": "Show",
+      "date": "Date",
+      "category": "Category",
+      "topic": "Topic",
+      "conductor": "Conducted by",
+      "attendee": "Attendee",
+      "more": "Load more"
     },
     "new": {
       "title": "New toolbox talk",
@@ -5064,7 +5154,8 @@
       "category": "Category",
       "anyCategory": "All categories",
       "unassigned": "On no project",
-      "retired": "Retired"
+      "retired": "Retired",
+      "project": "Project"
     },
     "add": {
       "title": "Add equipment",
@@ -5463,7 +5554,9 @@
           "hazardous": "Hazardous waste needs the collector, the destination and the document number."
         }
       },
-      "locked": "This record can no longer be edited: more than {days} days have passed. Void it and record it again if it is wrong."
+      "locked": "This record can no longer be edited: more than {days} days have passed. Void it and record it again if it is wrong.",
+      "date": "Collection date",
+      "hazardousFilter": "Hazard"
     },
     "settings": {
       "title": "Waste types",
@@ -6008,6 +6101,356 @@
       "errorReason": "What happened?",
       "linkedLog": "Response log",
       "count": "{count, plural, one {# log} other {# logs}}"
+    }
+  },
+  "filters": {
+    "button": "Filters",
+    "active": "{count, plural, one {# active filter} other {# active filters}}",
+    "inForce": "Filters in use",
+    "chip": "{name}: {value}",
+    "remove": "Remove the filter {name}",
+    "clearAll": "Clear all",
+    "showResults": "Show results",
+    "any": "Any",
+    "several": "Chosen",
+    "unknown": "no longer available",
+    "separator": ", ",
+    "dropped": "Left out, because the value isn’t valid any more: {names}",
+    "between": "{from} to {to}",
+    "since": "from {date}",
+    "until": "until {date}",
+    "from": "From",
+    "to": "To",
+    "periodLabel": "Period for {name}",
+    "ownDates": "Choose dates",
+    "period": {
+      "today": "Today",
+      "last_7_days": "Last 7 days",
+      "last_30_days": "Last 30 days",
+      "this_month": "This month"
+    },
+    "place": "Place",
+    "close": "Close",
+    "saved": {
+      "title": "Saved filters",
+      "saveCurrent": "Save current filters",
+      "saveAsNew": "Save as new",
+      "update": "Update",
+      "modified": "You changed “{name}”.",
+      "nothing": "Choose a filter first, then save it here.",
+      "full": "You have {max} saved filters for this list. Delete one to save another.",
+      "empty": "You have no saved filters for this list yet.",
+      "default": "Default",
+      "current": "In use",
+      "rename": "Rename",
+      "renameNamed": "Rename {name}",
+      "setDefault": "Use as default",
+      "setDefaultNamed": "Use {name} as default",
+      "removeDefault": "Don’t use as default",
+      "removeDefaultNamed": "Don’t use {name} as default",
+      "delete": "Delete",
+      "deleteNamed": "Delete {name}",
+      "deleteTitle": "Delete this saved filter?",
+      "deleteBody": "“{name}” is removed from all your devices.",
+      "deleted": "“{name}” was deleted.",
+      "done": "“{name}” is saved.",
+      "name": "Name",
+      "nameMissing": "Enter a name of at least 2 characters.",
+      "useAsDefault": "Use as my default for this list"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "open": "Search",
+    "close": "Close search",
+    "label": "Search all records",
+    "placeholder": "Number, name or word",
+    "onlyProject": "Only in this project",
+    "recent": "Recent searches",
+    "clearRecent": "Clear recent searches",
+    "exact": "Exact number",
+    "showAll": "Show all: {type}",
+    "allResults": "See all results",
+    "results": "Results",
+    "hint": "Type at least 2 characters.",
+    "start": "Type something to find, or choose a type under Filters.",
+    "searching": "Searching…",
+    "retry": "Try again",
+    "offline": "Search needs a connection.",
+    "unavailable": "Couldn’t be searched just now: {types}.",
+    "separator": ", ",
+    "count": "{count, plural, one {# result} other {# results}}",
+    "shown": "{count, plural, one {# result shown} other {# results shown}}",
+    "nothing": "Nothing found for “<text></text>”.",
+    "nothingFiltered": "Nothing matches these filters.",
+    "hints": {
+      "number": "Check the number.",
+      "word": "Try one word.",
+      "project": "Look in another project."
+    },
+    "more": "Show more",
+    "archived": "Archived",
+    "leftOut": "{type}: not shown, because it has no {filter}.",
+    "missing": {
+      "project": "project",
+      "state": "status",
+      "status": "such status",
+      "date": "date",
+      "person": "such person"
+    },
+    "ended": {
+      "voided": "Voided",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected",
+      "retired": "Retired"
+    },
+    "state": {
+      "open": "Open",
+      "finished": "Finished"
+    },
+    "filter": {
+      "type": "Type",
+      "project": "Project",
+      "state": "Status",
+      "status": "Status: {type}",
+      "date": "Date",
+      "person": "Person"
+    },
+    "type": {
+      "project": "Project",
+      "document": "Document",
+      "inspection": "Inspection",
+      "safety_event": "Safety event",
+      "permit": "Permit",
+      "risk_assessment": "Risk assessment",
+      "action": "Action",
+      "toolbox_talk": "Toolbox talk",
+      "equipment": "Equipment",
+      "waste": "Waste record",
+      "drill": "Drill",
+      "workforce": "Person"
+    },
+    "types": {
+      "project": "Projects",
+      "document": "Documents",
+      "inspection": "Inspections",
+      "safety_event": "Safety events",
+      "permit": "Permits",
+      "risk_assessment": "Risk assessments",
+      "action": "Actions",
+      "toolbox_talk": "Toolbox talks",
+      "equipment": "Equipment",
+      "waste": "Waste records",
+      "drill": "Drills",
+      "workforce": "Workforce"
+    }
+  },
+  "documents": {
+    "title": "Documents",
+    "companyTitle": "Company documents",
+    "recordTitle": "Document",
+    "back": "Back to documents",
+    "close": "Close",
+    "offline": "Documents need a connection.",
+    "noAccess": "You don’t have access to documents on this project.",
+    "notAvailable": "Not available. The document doesn’t exist, or you can’t open it.",
+    "search": "Search by title, number, tag or file name",
+    "empty": "No documents yet. Upload the safety plan or the site layout first.",
+    "emptyFolder": "No documents at this level.",
+    "noMatch": "No documents match.",
+    "more": "Load more",
+    "saved": "Saved.",
+    "count": "{count, plural, one {# document} other {# documents}}",
+    "path": "Folder path",
+    "topLevel": "Top level",
+    "inFolder": "Folder:",
+    "sortLabel": "Sort by",
+    "sort": {
+      "newest": "Newest first",
+      "title": "Title",
+      "number": "Number"
+    },
+    "select": "Select {title}",
+    "selected": "{count} selected",
+    "move": "Move",
+    "moveSeveral": "Move documents",
+    "moveTitle": "{count, plural, one {Move # document} other {Move # documents}}",
+    "moved": "{count, plural, one {# document was moved.} other {# documents were moved.}}",
+    "menu": "Options for {title}",
+    "download": "Download",
+    "downloadFile": "Download {type}, {size}",
+    "edit": "Edit details",
+    "follow": "Follow",
+    "unfollow": "Stop following",
+    "followed": "You are told about new versions.",
+    "unfollowed": "You are no longer told about new versions.",
+    "locked": "This project is archived. Its documents can be read and downloaded, not changed.",
+    "formerUser": "(former user)",
+    "restricted": "Restricted",
+    "sizeMb": "{value} MB",
+    "sizeKb": "{value} KB",
+    "versionNumber": "Version {number}",
+    "byOn": "<name></name>, <date></date>",
+    "chooseCategory": "Choose a category",
+    "tagsHint": "Up to {max} tags. Press Enter after each one.",
+    "removeTag": "Remove the tag {tag}",
+    "types": {
+      "pdf": "PDF",
+      "word": "Word",
+      "excel": "Excel",
+      "image": "Image"
+    },
+    "accessShort": {
+      "open": "Everyone in the library",
+      "restricted": "Restricted"
+    },
+    "fields": {
+      "title": "Title",
+      "category": "Category",
+      "folder": "Folder",
+      "ownNumber": "Your own number",
+      "description": "Description",
+      "tags": "Tags",
+      "tag": "Tag",
+      "type": "File type",
+      "uploader": "Uploaded by",
+      "date": "Date of the version",
+      "access": "Access",
+      "version": "Current version",
+      "uploaded": "First uploaded"
+    },
+    "upload": {
+      "button": "Upload",
+      "title": "Upload documents",
+      "choose": "Choose files or drop them here",
+      "addMore": "Add more files",
+      "rules": "PDF, Word, Excel, JPEG, PNG or WebP. Up to {size} MB each, {count} files at a time.",
+      "submit": "{count, plural, =0 {Upload} one {Upload # file} other {Upload # files}}",
+      "progress": "Uploading file {current} of {total}…",
+      "done": "{count, plural, one {# document was uploaded.} other {# documents were uploaded.}}",
+      "tooMany": "Up to {max} files at a time.",
+      "tooLarge": "This file is larger than {max} MB.",
+      "noFile": "Choose a file.",
+      "titleMissing": "Enter a title of at least 2 characters.",
+      "categoryMissing": "Choose a category.",
+      "removeFile": "Remove {name}",
+      "same": "The same file is already here: <document></document>. You can still upload it.",
+      "leaveTitle": "Stop uploading?",
+      "leaveBody": "Files that aren’t uploaded yet are left out.",
+      "leave": "Stop",
+      "stay": "Keep uploading"
+    },
+    "folders": {
+      "title": "Folders",
+      "new": "New folder",
+      "rename": "Rename folder",
+      "move": "Move folder",
+      "delete": "Delete folder",
+      "menu": "Options for the folder {name}",
+      "moveTo": "Move to",
+      "name": "Name",
+      "nameMissing": "Enter a name.",
+      "deleteTitle": "Delete this folder?",
+      "deleteBody": "“{name}” can only be deleted when it is empty."
+    },
+    "elsewhere": {
+      "title": "Kept elsewhere",
+      "plan": "Emergency plan, revision {revision}",
+      "riskAssessments": "{count, plural, one {# approved risk assessment} other {# approved risk assessments}}"
+    },
+    "versions": {
+      "title": "Versions",
+      "new": "New version",
+      "add": "Add version",
+      "chooseFile": "Choose a file",
+      "changeFile": "Choose another file",
+      "fileMissing": "Choose a file.",
+      "note": "What changed?",
+      "noteOptional": "Note (optional)",
+      "noteMissing": "Write at least {min} characters.",
+      "current": "Current version",
+      "old": "Old version",
+      "preview": "Preview",
+      "previewNumber": "Preview version {number}",
+      "downloadNumber": "Download version {number}",
+      "reuse": "Use this version again",
+      "reuseTitle": "Use version {number} again",
+      "reuseBody": "The file of version {number} becomes version {next}. Nothing is removed.",
+      "reusedFrom": "Version {number} used again",
+      "oldBanner": "Old version {number}. The current version is {current}.",
+      "showCurrent": "Show the current version",
+      "oldTitle": "Old version",
+      "oldQuestion": "This is version {number}. The current version is {current}.",
+      "downloadCurrent": "Download the current version",
+      "downloadOld": "Download version {number}"
+    },
+    "preview": {
+      "show": "Show preview, {size}",
+      "loading": "Loading the preview…",
+      "noWord": "Word files can’t be shown here. Download the file to read it.",
+      "noExcel": "Excel files can’t be shown here. Download the file to read it.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Fit to page",
+      "frame": "Preview of {title}",
+      "openPdf": "Open PDF in a new tab"
+    },
+    "access": {
+      "title": "Who can see this",
+      "open": "Everyone with access to this library",
+      "restricted": "Restricted",
+      "roles": "Roles",
+      "people": "People",
+      "addPerson": "Add a person",
+      "removePerson": "Remove {name}",
+      "managersOnly": "Only document managers and me",
+      "always": "Also visible to the person who uploaded it and to document managers:",
+      "separator": ", ",
+      "gone": "No longer on this project",
+      "goneCompany": "No longer has access",
+      "empty": "Choose a role or a person, or confirm that only document managers and you can see it.",
+      "allVersions": "This applies to every version, from now on."
+    },
+    "delete": {
+      "button": "Delete",
+      "title": "Delete {ref}",
+      "body": "It disappears from every list and search. A company administrator can restore it until {date}. After that its files are removed.",
+      "reason": "Reason",
+      "reasonMissing": "Enter a reason of at least {min} characters.",
+      "submit": "Delete document"
+    },
+    "downloads": {
+      "title": "Downloads",
+      "hint": "The last 12 months.",
+      "empty": "Nobody has downloaded this document."
+    },
+    "deleted": {
+      "title": "Deleted documents",
+      "intro": "From the company library and every project. Files are kept for 90 days.",
+      "empty": "No deleted documents.",
+      "by": "Deleted by <name></name> on <date></date>: <reason></reason>",
+      "daysLeft": "{count, plural, one {# day left to restore it} other {# days left to restore it}}",
+      "filesRemoved": "Files removed",
+      "restore": "Restore",
+      "restoreNamed": "Restore {title}",
+      "restoreTitle": "Restore this document?",
+      "restoreBody": "“{title}” comes back with all versions, tags and access.",
+      "restored": "“{title}” is restored. Open it.",
+      "droppedNumber": "Its own number {number} is in use by another document now, so it came back without it.",
+      "movedToTop": "Its folder no longer exists, so it is on the top level."
+    },
+    "settings": {
+      "title": "Document categories",
+      "intro": "Used in the company library and in every project. A retired category stays on its documents.",
+      "new": "New category",
+      "edit": "Edit category",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "missing": "Enter a name in at least one language, 2 characters or more.",
+      "retire": "Retire",
+      "reactivate": "Use again",
+      "retired": "Retired",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down"
     }
   }
 }

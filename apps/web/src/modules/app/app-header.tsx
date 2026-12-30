@@ -16,6 +16,7 @@ import { ConnectionIndicator } from '@/modules/offline/connection-indicator';
 import { UpdateBanner } from '@/modules/offline/update-banner';
 import { useSync } from '@/modules/offline/sync-provider';
 import { ProjectSwitcher } from '@/modules/projects/project-switcher';
+import { SearchButton } from '@/modules/search/search-button';
 import { useCompany } from '@/modules/tenant/tenant-provider';
 
 /**
@@ -23,7 +24,7 @@ import { useCompany } from '@/modules/tenant/tenant-provider';
  * Sprint 5 adds Projects on company subdomains; Sprint 6 the project switcher and the
  * notification bell (PLT-17, PLT-19); Sprint 7 the Workforce link (US-024); Sprint 8 My actions
  * with the overdue count (PLT-24); Sprint 9 the connection indicator and the update banner
- * (PLT-25, PLT-31).
+ * (PLT-25, PLT-31); Sprint 17 the search (US-079), which says so when it is offline.
  */
 export function AppHeader() {
   const company = useCompany();
@@ -34,13 +35,15 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background print:hidden">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
-        <Link href="/" className="rounded-lg">
+        <Link href="/" className="min-w-9 rounded-lg">
           <Brand compact />
         </Link>
         <div className="flex items-center sm:gap-1">
           {company ? (
             <>
               <ConnectionIndicator />
+              {/* On phones it stands in the second row: the first one is full. */}
+              <SearchButton className="hidden sm:inline-flex" shortcut />
               {online ? <ProjectSwitcher /> : null}
               {online && hasPermission(user, 'workforce.view') ? (
                 <Link
@@ -64,6 +67,7 @@ export function AppHeader() {
         </div>
       </div>
       <div className="flex justify-center border-t border-border py-1 sm:hidden">
+        {company ? <SearchButton /> : null}
         <LanguageSwitcher />
       </div>
       <SubscriptionBanner />

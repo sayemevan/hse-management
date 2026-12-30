@@ -58,7 +58,8 @@ export type PermissionModule =
   | 'ppe'
   | 'equipment'
   | 'environment'
-  | 'emergency';
+  | 'emergency'
+  | 'documents';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -486,6 +487,49 @@ export const PERMISSIONS = [
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM],
+  },
+  // Sprint 17 (O-326)
+  {
+    code: 'documents.view',
+    module: 'documents',
+    scope: 'company',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK, AU],
+  },
+  {
+    code: 'documents.manage',
+    module: 'documents',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'documents.settings.manage',
+    module: 'documents',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'documents.restore',
+    module: 'documents',
+    scope: 'company',
+    defaults: [CA],
+  },
+  {
+    code: 'projects.documents.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: ALL_COMPANY_ROLES,
+  },
+  {
+    code: 'projects.documents.upload',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, CO],
+  },
+  {
+    code: 'projects.documents.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
   },
   // Platform scope (not editable by companies)
   {

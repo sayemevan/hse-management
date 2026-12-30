@@ -393,6 +393,7 @@ describe('PLT-10 / PLT-15 daily lifecycle job', () => {
     expect(rows.map((row) => row.jobName)).toEqual([
       'sessions.purge',
       'files.purge',
+      'documents.purge',
       'registrations.maintenance',
       'subscriptions.lifecycle',
       'projects.access_ending',

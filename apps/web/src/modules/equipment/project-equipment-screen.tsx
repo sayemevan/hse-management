@@ -5,20 +5,20 @@ import {
   type EquipmentCountsDto,
   type EquipmentFilter,
   type EquipmentPageDto,
-  type EquipmentSettingsDto,
 } from '@hse/shared';
 import { Plus } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, useOptions } from '@/modules/filters/filter-defs';
+import { searchOptions } from '@/modules/filters/filters.service';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLocalized } from '@/modules/inspections/inspection-ui';
 import { useCurrentProject } from '@/modules/projects/project-context';
@@ -38,61 +38,87 @@ const COUNT_OF: Record<EquipmentFilter, keyof EquipmentCountsDto> = {
 /** Counts as filters, search, and cards: the same list for a project and for the company. */
 function EquipmentList({
   projectId,
-  extra,
   hrefOf,
-  children,
 }: {
   projectId: string | null;
-  extra: Record<string, unknown>;
   hrefOf: (id: string) => string;
-  children?: React.ReactNode;
 }) {
   const t = useTranslations('equipment.list');
   const errorMessage = useErrorMessage();
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const asked = params.get('filter');
-  const filter = EQUIPMENT_FILTERS.find((f) => f === asked) ?? null;
-  const [search, setSearch] = useState('');
+  const tr = useTranslations('equipment.register');
+  const pick = useLocalized();
+  const filters = useListFilters('equipment', { projectId });
+  const { query, ready, values, set } = filters;
+  const filter = EQUIPMENT_FILTERS.find((f) => f === values.filter) ?? null;
+  const categories = useOptions(
+    useCallback(
+      () =>
+        equipmentService
+          .options(projectId)
+          .then((options) =>
+            options.categories.map((c) => ({ value: c.id, label: pick({ en: c.nameEn, ar: c.nameAr }) })),
+          ),
+      [projectId, pick],
+    ),
+  );
+  const projects = useOptions(
+    useCallback(
+      () =>
+        projectId
+          ? Promise.resolve([])
+          : searchOptions().then((options) =>
+              options.projects.map((p) => ({ value: p.id, label: `${p.code} ${p.name}` })),
+            ),
+      [projectId],
+    ),
+  );
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: 'select',
+        name: 'filter',
+        label: t('show'),
+        options: EQUIPMENT_FILTERS.map((value) => ({ value, label: t(`filters.${value}`) })),
+        chipOnly: true,
+      },
+      { kind: 'select', name: 'category', label: tr('category'), options: categories, partial: true },
+      ...(projectId
+        ? []
+        : ([
+            { kind: 'select', name: 'project', label: tr('project'), options: projects, partial: true },
+            { kind: 'check', name: 'unassigned', label: tr('unassigned') },
+            { kind: 'check', name: 'retired', label: tr('retired') },
+          ] satisfies FilterDef[])),
+    ],
+    [t, tr, categories, projects, projectId],
+  );
   const [page, setPage] = useState<EquipmentPageDto | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const extraKey = JSON.stringify(extra);
 
   useEffect(() => {
+    if (!ready) return;
     const state = { gone: false };
-    const timer = window.setTimeout(
-      () => {
-        equipmentService
-          .list(projectId, { filter, search: search.trim(), ...(JSON.parse(extraKey) as object) })
-          .then(
-            (next) => {
-              if (state.gone) return;
-              setPage(next);
-              setError(null);
-            },
-            (failure: unknown) => {
-              if (!state.gone) setError(errorMessage(failure));
-            },
-          );
+    equipmentService.list(projectId, query).then(
+      (next) => {
+        if (state.gone) return;
+        setPage(next);
+        setError(null);
       },
-      search ? 250 : 0,
+      (failure: unknown) => {
+        if (!state.gone) setError(errorMessage(failure));
+      },
     );
     return () => {
       state.gone = true;
-      window.clearTimeout(timer);
     };
-  }, [projectId, filter, search, extraKey, errorMessage]);
+  }, [projectId, ready, query, errorMessage]);
 
-  const show = (next: EquipmentFilter | null) => {
-    router.replace(next ? `${pathname}?filter=${next}` : pathname);
-  };
   const chip = (value: EquipmentFilter | null, label: string, count: number | undefined) => (
     <button
       key={label}
       type="button"
       aria-pressed={filter === value}
-      onClick={() => show(value)}
+      onClick={() => set({ filter: value })}
       className={cn(
         'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium',
         filter === value ? 'border-primary bg-primary text-white' : 'border-border hover:bg-muted',
@@ -105,25 +131,19 @@ function EquipmentList({
 
   return (
     <>
+      <FilterBar filters={filters} defs={defs} searchLabel={t('search')}>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {chip(null, t('filters.all'), page?.counts.all)}
         {EQUIPMENT_FILTERS.map((f) => chip(f, t(`filters.${f}`), page?.counts[COUNT_OF[f]]))}
       </div>
-      <Input
-        type="search"
-        aria-label={t('search')}
-        placeholder={t('search')}
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      {children}
+      </FilterBar>
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {!page ? (
         error ? null : (
           <Spinner />
         )
       ) : page.items.length === 0 ? (
-        <p className="text-muted-foreground">{filter || search ? t('noMatch') : t('empty')}</p>
+        <p className="text-muted-foreground">{Object.keys(query).length > 0 ? t('noMatch') : t('empty')}</p>
       ) : (
         <>
           <ul className="grid gap-3 lg:grid-cols-2">
@@ -142,9 +162,7 @@ function EquipmentList({
               onClick={() => {
                 equipmentService
                   .list(projectId, {
-                    filter,
-                    search: search.trim(),
-                    ...extra,
+                    ...query,
                     offset: page.items.length,
                   })
                   .then(
@@ -188,7 +206,6 @@ export function ProjectEquipmentScreen() {
       </div>
       <EquipmentList
         projectId={project.id}
-        extra={{}}
         hrefOf={(id) => `/projects/${project.id}/equipment/${id}`}
       />
       {adding ? (
@@ -205,50 +222,14 @@ export function ProjectEquipmentScreen() {
 /** O-283: every item of the company, for `equipment.manage`. */
 export function EquipmentRegisterScreen() {
   const t = useTranslations('equipment.register');
-  const pick = useLocalized();
-  const [options, setOptions] = useState<EquipmentSettingsDto | null>(null);
-  const [category, setCategory] = useState('');
-  const [unassigned, setUnassigned] = useState(false);
-  const [retired, setRetired] = useState(false);
-  useEffect(() => {
-    equipmentService.options(null).then(setOptions, () => undefined);
-  }, []);
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <p className="text-muted-foreground">{t('intro')}</p>
       <EquipmentList
         projectId={null}
-        extra={{ category, unassigned, retired }}
         hrefOf={(id) => `/equipment/${id}`}
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Select
-            aria-label={t('category')}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">{t('anyCategory')}</option>
-            {(options?.categories ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {pick({ en: c.nameEn, ar: c.nameAr })}
-              </option>
-            ))}
-          </Select>
-          <Checkbox
-            id="unassigned"
-            label={t('unassigned')}
-            checked={unassigned}
-            onChange={(e) => setUnassigned(e.target.checked)}
-          />
-          <Checkbox
-            id="retired"
-            label={t('retired')}
-            checked={retired}
-            onChange={(e) => setRetired(e.target.checked)}
-          />
-        </div>
-      </EquipmentList>
+      />
     </div>
   );
 }

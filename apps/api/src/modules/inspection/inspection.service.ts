@@ -1,3 +1,4 @@
+import { searchCondition } from '../../platform/search';
 import {
   acceptsRecords,
   ACTIVITY_ACTIONS,
@@ -36,7 +37,7 @@ import {
   localized,
   type MyInspectionsPageDto,
   type MyInspectionsQuery,
-  parseInspectionNumber,
+  recordNumberFor,
   type PersonRefDto,
   type PlaceSelection,
   type ReadinessDto,
@@ -93,6 +94,7 @@ import {
   TemplateRetiredError,
   TemplateVersionNotAllowedError,
 } from './inspection.errors';
+import { inspectionSearchKey } from './inspection-search-key';
 import {
   inspection,
   inspectionFile,
@@ -140,6 +142,15 @@ type TransitionInput = z.output<typeof inspectionTransitionRequestSchema>;
 export interface CreateResult {
   dto: InspectionDto;
   replayed: boolean;
+}
+
+/** The inspections a reader sees, for the lists and global search; undefined = all. */
+export function inspectionVisibility(
+  userId: string,
+  granted: ReadonlySet<string>,
+): SQL | undefined {
+  if (granted.has('projects.inspections.view')) return undefined;
+  return or(eq(inspection.inspectorId, userId), eq(inspection.plannedBy, userId));
 }
 
 function placeOf(row: Pick<InspectionRow, 'areaId' | 'locationId' | 'workZoneId'>): string | null {
@@ -528,8 +539,7 @@ export class InspectionService {
   // ---- Lists (US-033) --------------------------------------------------------------------
 
   private visibilityCondition(viewer: Viewer): SQL | undefined {
-    if (viewer.granted.has('projects.inspections.view')) return undefined;
-    return or(eq(inspection.inspectorId, viewer.userId), eq(inspection.plannedBy, viewer.userId));
+    return inspectionVisibility(viewer.userId, viewer.granted);
   }
 
   async counts(tenant: TenantCompany, project: ProjectArg, viewer: Viewer): Promise<InspectionCountsDto> {
@@ -631,8 +641,9 @@ export class InspectionService {
     if (query.from) conditions.push(sql`${dateOf} >= ${query.from}`);
     if (query.to) conditions.push(sql`${dateOf} <= ${query.to}`);
     if (query.search) {
-      const number = parseInspectionNumber(query.search);
-      if (number !== null) conditions.push(eq(inspection.number, number));
+      const number = recordNumberFor('inspection', query.search);
+      const text = searchCondition(inspection.searchKey, query.search);
+      conditions.push(number !== null ? or(eq(inspection.number, number), text) : text);
     }
     const where = and(...conditions);
     const [rows, total] = await Promise.all([
@@ -928,6 +939,7 @@ export class InspectionService {
           number,
           templateId: template.id,
           templateVersionId: version.id,
+          searchKey: '',
           status: 'draft',
           cancelledAt: null,
           cancelledBy: null,
@@ -974,7 +986,9 @@ export class InspectionService {
         };
         const statements: Statement[] = [
           this.ctx.numbers.claim(project.id, 'inspection', number),
-          this.ctx.db.insert(inspection).values(row),
+          this.ctx.db
+            .insert(inspection)
+            .values({ ...row, searchKey: inspectionSearchKey(template, row.subjectLabel) }),
           ...this.ctx.record(principal.userId, row, project, template, {
             audit,
             activity: audit,
@@ -1060,11 +1074,13 @@ export class InspectionService {
     const { row, project } = loaded;
     const today = this.ctx.today(tenant);
     const next: Partial<InspectionRow> = {};
+    let searchKey = row.searchKey;
     if (input.templateId && input.templateId !== row.templateId) {
       const template = await this.activeTemplate(tenant.id, input.templateId);
       if (template.status === 'retired') throw new TemplateRetiredError();
       next.templateId = template.id;
       next.templateVersionId = template.currentVersionId ?? row.templateVersionId;
+      searchKey = inspectionSearchKey(template, row.subjectLabel);
     }
     if (input.plannedOn !== undefined) {
       if (input.plannedOn < today || input.plannedOn > addIsoDays(today, INSPECTION_LIMITS.planDaysMax)) {
@@ -1089,7 +1105,13 @@ export class InspectionService {
     await this.commitGuarded(row, [
       this.ctx.db
         .update(inspection)
-        .set({ ...next, version: row.version + 1, updatedAt: now, updatedBy: principal.userId })
+        .set({
+          ...next,
+          searchKey,
+          version: row.version + 1,
+          updatedAt: now,
+          updatedBy: principal.userId,
+        })
         .where(and(eq(inspection.id, row.id), eq(inspection.version, row.version), eq(inspection.status, 'draft'))),
       this.guard(row.id, row.version + 1),
       ...this.ctx.record(principal.userId, after, project, loaded.template, {

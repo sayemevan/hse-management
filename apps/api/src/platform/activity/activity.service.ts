@@ -6,7 +6,7 @@ import {
   type ActivitySnapshot,
   generateId,
 } from '@hse/shared';
-import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
@@ -37,6 +37,16 @@ function shorten(values: Record<string, unknown>): Record<string, unknown> {
       typeof value === 'string' && value.length > ACTIVITY_VALUE_MAX ? ACTIVITY_LONG_VALUE : value,
     ]),
   );
+}
+
+const hiddenRules = new Map<string, SQL>();
+
+/**
+ * PLT-43: a module's rule for project timeline entries that must not be shown now, whoever reads
+ * (a document restricted after the entry was written). True = hidden.
+ */
+export function registerHiddenActivity(module: string, rule: SQL): void {
+  hiddenRules.set(module, rule);
 }
 
 export interface ActivityCursor {
@@ -93,6 +103,7 @@ export class ActivityService {
       // Action names are code constants: inlined, so the list never hits D1's 100-variable limit.
       sql`${activityEntry.action} in (${sql.raw(query.actions.filter((name) => ACTION_NAME.test(name)).map((name) => `'${name}'`).join(', ') || "''")})`,
     ];
+    for (const rule of hiddenRules.values()) conditions.push(sql`not (${rule})`);
     if (query.before) {
       const at = new Date(query.before.occurredAt);
       const older = or(

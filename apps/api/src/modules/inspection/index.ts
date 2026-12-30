@@ -24,6 +24,11 @@ import {
 } from './inspection.schema';
 import { inspectionItemSyncEntity, inspectionSyncEntity } from './inspection-sync';
 import { onFindingActionChanged } from './inspection-workflow';
+import { registerSearchSource } from '../../platform/search';
+import { inspectionSearchSource } from './inspection-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(inspectionSearchSource);
 
 // T-39: a place used by any inspection (cancelled included) can't be deleted.
 registerPlaceUsage({

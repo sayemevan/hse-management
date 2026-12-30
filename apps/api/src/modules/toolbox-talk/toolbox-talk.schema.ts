@@ -91,6 +91,8 @@ export const toolboxTalk = sqliteTable(
     conductorId: text('conductor_id').notNull(),
     shift: text('shift', { enum: TOOLBOX_TALK_SHIFTS }),
     crewText: text('crew_text'),
+    /** T-159: normalised text for search. */
+    searchKey: text('search_key').notNull().default(''),
     additionalTopics: text('additional_topics', { mode: 'json' }).$type<string[]>().notNull(),
     discussionNotes: text('discussion_notes'),
     questions: text('questions', { mode: 'json' }).$type<StoredQuestion[]>().notNull(),

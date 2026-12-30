@@ -4,8 +4,9 @@ import {
   normalizeSearchText,
   type WorkforceStatus,
 } from '@hse/shared';
-import { and, asc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 
+import { searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import { complianceOf, medicalStatus } from './compliance';
 import { WorkforceRepository } from './workforce.repository';
@@ -157,7 +158,6 @@ export class WorkforceDirectory {
 
   /** Sprint 14: company workforce by name, employee ID or employer (pickers). */
   async search(companyId: string, query: string, limit = 20): Promise<string[]> {
-    const pattern = `%${normalizeSearchText(query).replace(/[%_]/g, '')}%`;
     const rows = await this.db
       .select({ id: workforceMember.id })
       .from(workforceMember)
@@ -165,7 +165,7 @@ export class WorkforceDirectory {
         and(
           eq(workforceMember.companyId, companyId),
           isNull(workforceMember.archivedAt),
-          sql`${workforceMember.searchKey} LIKE ${pattern}`,
+          searchCondition(workforceMember.searchKey, query),
         ),
       )
       .orderBy(asc(workforceMember.fullName))

@@ -3,20 +3,21 @@
 import {
   ENVIRONMENT_FILTERS,
   SAFETY_EVENT_FAMILIES,
+  SAFETY_EVENT_STATUSES,
   SAFETY_SEVERITIES,
   type SafetyEventPageDto,
 } from "@hse/shared";
 import { Megaphone } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { FilterBar } from "@/modules/filters/filter-bar";
+import { type FilterDef, usePeopleOptions, usePlaceDef } from "@/modules/filters/filter-defs";
+import { useListFilters } from "@/modules/filters/use-list-filters";
 import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { useCurrentProject } from "@/modules/projects/project-context";
 import { cn } from "@/utils/cn";
@@ -42,53 +43,78 @@ export function ProjectSafetyEventsScreen() {
   const tc = useTranslations("common");
   const errorMessage = useErrorMessage();
   const { project } = useCurrentProject();
-  const params = useSearchParams();
-  const [filter, setFilter] = useState<Filter | null>("open");
-  const [environment, setEnvironment] = useState(
-    params.get("environment") ?? "",
+  // The tab opens with the open events; "all" shows every one (US-080).
+  const filters = useListFilters("safety_events", {
+    projectId: project.id,
+    implicit: { filter: "open" },
+  });
+  const { query, ready, values, set } = filters;
+  const filter = values.filter;
+  const tStatus = useTranslations("safetyEvents.status");
+  const people = usePeopleOptions();
+  const place = usePlaceDef(project.id);
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: "select",
+        name: "filter",
+        label: t("show"),
+        options: FILTERS.map((value) => ({ value, label: t(`filters.${value}`) })),
+        partial: true,
+        chipOnly: true,
+      },
+      {
+        kind: "select",
+        name: "status",
+        label: t("status"),
+        options: SAFETY_EVENT_STATUSES.map((value) => ({ value, label: tStatus(value) })),
+      },
+      { kind: "dates", label: t("date"), from: "from", to: "to", period: true },
+      {
+        kind: "select",
+        name: "severity",
+        label: t("severity"),
+        options: SAFETY_SEVERITIES.map((value) => ({ value, label: ts(value) })),
+      },
+      {
+        kind: "select",
+        name: "family",
+        label: t("family"),
+        options: SAFETY_EVENT_FAMILIES.map((value) => ({ value, label: tf(value) })),
+      },
+      {
+        kind: "select",
+        name: "environment",
+        label: t("environment"),
+        options: ENVIRONMENT_FILTERS.map((value) => ({ value, label: t(`environments.${value}`) })),
+      },
+      { kind: "select", name: "reporter", label: t("reporter"), options: people, partial: true },
+      place,
+      { kind: "select", name: "type", label: t("type"), options: null, chipOnly: true },
+      { kind: "check", name: "voided", label: t("showVoided") },
+    ],
+    [t, tStatus, ts, tf, people, place],
   );
-  const [severity, setSeverity] = useState("");
-  const [family, setFamily] = useState("");
-  const [search, setSearch] = useState("");
-  const [voided, setVoided] = useState(false);
   const [page, setPage] = useState<SafetyEventPageDto | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      safetyEventsService
-        .list(project.id, {
-          filter,
-          severity,
-          family,
-          environment,
-          search: search.trim(),
-          voided,
-          limit: 50,
-        })
-        .then(
-          (result) => {
-            setPage(result);
-            setError(null);
-          },
-          (failure: unknown) => {
-            setError(errorMessage(failure));
-          },
-        );
-    }, 200);
+    if (!ready) return;
+    const state = { gone: false };
+    safetyEventsService.list(project.id, { ...query, limit: 50 }).then(
+      (result) => {
+        if (state.gone) return;
+        setPage(result);
+        setError(null);
+      },
+      (failure: unknown) => {
+        if (!state.gone) setError(errorMessage(failure));
+      },
+    );
     return () => {
-      window.clearTimeout(timer);
+      state.gone = true;
     };
-  }, [
-    project.id,
-    filter,
-    severity,
-    family,
-    environment,
-    search,
-    voided,
-    errorMessage,
-  ]);
+  }, [project.id, ready, query, errorMessage]);
 
   const counts = page?.counts;
   const countOf = (name: Filter) =>
@@ -121,14 +147,15 @@ export function ProjectSafetyEventsScreen() {
       {page && !page.canViewAll ? (
         <Alert tone="info">{t("ownOnly")}</Alert>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <FilterBar filters={filters} defs={defs} searchLabel={t("search")}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("show")}>
         {FILTERS.map((name) => (
           <button
             key={name}
             type="button"
             aria-pressed={filter === name}
             onClick={() => {
-              setFilter(filter === name ? null : name);
+              set({ filter: filter === name ? "all" : name });
             }}
             className={cn(
               "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium",
@@ -144,66 +171,7 @@ export function ProjectSafetyEventsScreen() {
           </button>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Input
-          aria-label={t("search")}
-          placeholder={t("search")}
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-          }}
-        />
-        <Select
-          aria-label={t("severity")}
-          value={severity}
-          onChange={(e) => {
-            setSeverity(e.target.value);
-          }}
-        >
-          <option value="">{t("anySeverity")}</option>
-          {SAFETY_SEVERITIES.map((s) => (
-            <option key={s} value={s}>
-              {ts(s)}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t("family")}
-          value={family}
-          onChange={(e) => {
-            setFamily(e.target.value);
-          }}
-        >
-          <option value="">{t("anyFamily")}</option>
-          {SAFETY_EVENT_FAMILIES.map((f) => (
-            <option key={f} value={f}>
-              {tf(f)}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t("environment")}
-          value={environment}
-          onChange={(e) => {
-            setEnvironment(e.target.value);
-          }}
-        >
-          <option value="">{t("anyEnvironment")}</option>
-          {ENVIRONMENT_FILTERS.map((f) => (
-            <option key={f} value={f}>
-              {t(`environments.${f}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <Checkbox
-        id="show-voided"
-        label={t("showVoided")}
-        checked={voided}
-        onChange={(e) => {
-          setVoided(e.target.checked);
-        }}
-      />
+      </FilterBar>
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {!page ? (
         <div className="flex items-center gap-3" role="status">
@@ -223,6 +191,25 @@ export function ProjectSafetyEventsScreen() {
           ))}
         </ul>
       )}
+      {page && page.items.length < page.total ? (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            safetyEventsService
+              .list(project.id, { ...query, limit: 50, offset: page.items.length })
+              .then(
+                (next) => {
+                  setPage({ ...next, items: [...page.items, ...next.items] });
+                },
+                (failure: unknown) => {
+                  setError(errorMessage(failure));
+                },
+              );
+          }}
+        >
+          {t("more")}
+        </Button>
+      ) : null}
     </div>
   );
 }

@@ -906,6 +906,10 @@ export const safetyEventListQuerySchema = z.object({
   type: z.uuid().optional(),
   family: z.enum(SAFETY_EVENT_FAMILIES).optional(),
   severity: z.enum(SAFETY_SEVERITIES).optional(),
+  /** US-080: event time, days in the company time zone. */
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  reporter: z.uuid().optional(),
   place: z.uuid().optional(),
   voided: bool,
   search: z.string().trim().max(100).optional(),

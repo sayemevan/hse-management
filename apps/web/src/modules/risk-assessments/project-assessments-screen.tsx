@@ -13,17 +13,18 @@ import {
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { FormField } from "@/components/form/form-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useReadOnly } from "@/modules/billing/use-subscription-state";
+import { FilterBar } from "@/modules/filters/filter-bar";
+import { type FilterDef, usePlaceDef } from "@/modules/filters/filter-defs";
+import { useListFilters } from "@/modules/filters/use-list-filters";
 import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { useCurrentProject } from "@/modules/projects/project-context";
 import { FormDialog } from "@/modules/workforce/workforce-ui";
@@ -43,40 +44,58 @@ export function ProjectRiskAssessmentsScreen() {
   const errorMessage = useErrorMessage();
   const readOnly = useReadOnly();
   const { project } = useCurrentProject();
-  const [filter, setFilter] = useState<RiskAssessmentFilter | null>(null);
-  const [kind, setKind] = useState("");
-  const [band, setBand] = useState("");
-  const [search, setSearch] = useState("");
-  const [all, setAll] = useState(false);
+  const filters = useListFilters("risk_assessments", { projectId: project.id });
+  const { query, ready, values, set } = filters;
+  const filter = values.filter;
+  const place = usePlaceDef(project.id);
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: "select",
+        name: "filter",
+        label: t("show"),
+        options: RISK_ASSESSMENT_FILTERS.map((value) => ({ value, label: t(`filters.${value}`) })),
+        chipOnly: true,
+      },
+      {
+        kind: "select",
+        name: "kind",
+        label: t("kind"),
+        options: RISK_ASSESSMENT_KINDS.map((value) => ({ value, label: tr(`kind.${value}`) })),
+      },
+      {
+        kind: "select",
+        name: "band",
+        label: t("band"),
+        options: RISK_BAND_KEYS.map((value) => ({ value, label: tr(`band.${value}`) })),
+      },
+      { kind: "dates", label: t("approvedOn"), from: "from", to: "to", period: true },
+      place,
+      { kind: "check", name: "all", label: t("showAll") },
+    ],
+    [t, tr, place],
+  );
   const [page, setPage] = useState<RiskAssessmentPageDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      riskAssessmentsService
-        .list(project.id, {
-          filter,
-          kind,
-          band,
-          search: search.trim(),
-          all,
-          limit: 50,
-        })
-        .then(
-          (result) => {
-            setPage(result);
-            setError(null);
-          },
-          (failure: unknown) => {
-            setError(errorMessage(failure));
-          },
-        );
-    }, 200);
+    if (!ready) return;
+    const state = { gone: false };
+    riskAssessmentsService.list(project.id, { ...query, limit: 50 }).then(
+      (result) => {
+        if (state.gone) return;
+        setPage(result);
+        setError(null);
+      },
+      (failure: unknown) => {
+        if (!state.gone) setError(errorMessage(failure));
+      },
+    );
     return () => {
-      window.clearTimeout(timer);
+      state.gone = true;
     };
-  }, [project.id, filter, kind, band, search, all, errorMessage]);
+  }, [project.id, ready, query, errorMessage]);
 
   const counts = page?.counts;
   const countOf = (name: RiskAssessmentFilter): number | null => {
@@ -110,14 +129,15 @@ export function ProjectRiskAssessmentsScreen() {
           </Button>
         ) : null}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <FilterBar filters={filters} defs={defs} searchLabel={t("search")}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("show")}>
         {RISK_ASSESSMENT_FILTERS.map((name) => (
           <button
             key={name}
             type="button"
             aria-pressed={filter === name}
             onClick={() => {
-              setFilter(filter === name ? null : name);
+              set({ filter: filter === name ? null : name });
             }}
             className={cn(
               "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium",
@@ -133,52 +153,7 @@ export function ProjectRiskAssessmentsScreen() {
           </button>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Input
-          aria-label={t("search")}
-          placeholder={t("search")}
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-          }}
-        />
-        <Select
-          aria-label={t("kind")}
-          value={kind}
-          onChange={(e) => {
-            setKind(e.target.value);
-          }}
-        >
-          <option value="">{t("anyKind")}</option>
-          {RISK_ASSESSMENT_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {tr(`kind.${k}`)}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t("band")}
-          value={band}
-          onChange={(e) => {
-            setBand(e.target.value);
-          }}
-        >
-          <option value="">{t("anyBand")}</option>
-          {RISK_BAND_KEYS.map((b) => (
-            <option key={b} value={b}>
-              {tr(`band.${b}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <Checkbox
-        id="show-all-revisions"
-        label={t("showAll")}
-        checked={all}
-        onChange={(e) => {
-          setAll(e.target.checked);
-        }}
-      />
+      </FilterBar>
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {!page ? (
         <div className="flex items-center gap-3" role="status">
@@ -194,6 +169,25 @@ export function ProjectRiskAssessmentsScreen() {
           ))}
         </ul>
       )}
+      {page && page.items.length < page.total ? (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            riskAssessmentsService
+              .list(project.id, { ...query, limit: 50, offset: page.items.length })
+              .then(
+                (next) => {
+                  setPage({ ...next, items: [...page.items, ...next.items] });
+                },
+                (failure: unknown) => {
+                  setError(errorMessage(failure));
+                },
+              );
+          }}
+        >
+          {t("more")}
+        </Button>
+      ) : null}
       <NewAssessmentDialog
         open={creating}
         projectId={project.id}

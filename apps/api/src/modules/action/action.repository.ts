@@ -7,8 +7,7 @@ import {
   type ActionType,
   addIsoDays,
   ACTION_DUE_SOON_DAYS,
-  normalizeSearchText,
-  parseActionNumber,
+  recordNumberFor,
 } from '@hse/shared';
 import {
   and,
@@ -28,6 +27,7 @@ import {
   sql,
 } from 'drizzle-orm';
 
+import { searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
 import { file } from '../../platform/file-storage';
@@ -50,6 +50,14 @@ export interface ActionFileView {
   sizeBytes: number;
   addedBy: string;
   addedAt: Date;
+}
+
+/** T-65: the actions a person owns, created or works on, for the lists and global search. */
+export function ownActions(userId: string): SQL {
+  return sql`(${action.ownerId} = ${userId} or ${action.createdBy} = ${userId} or exists (
+    select 1 from action_collaborator c
+    where c.action_id = ${action}.id and c.user_id = ${userId} and c.removed_at is null
+  ))`;
 }
 
 /** Who the list is for (T-65): everything, or only the caller's own actions. */
@@ -77,10 +85,6 @@ const ORDER = [
   sql`case ${action.priority} when 'critical' then 0 when 'high' then 1 when 'medium' then 2 else 3 end`,
   desc(action.number),
 ];
-
-function escapeLike(value: string): string {
-  return value.replace(/[%_\\]/g, (c) => `\\${c}`);
-}
 
 /** T-59: a due state as a date condition on active actions. */
 function dueCondition(state: Exclude<ActionDueState, 'done'>, today: string): SQL | undefined {
@@ -356,23 +360,16 @@ export class ActionRepository {
       if (place) conditions.push(place);
     }
     if (filters.search) {
-      const number = parseActionNumber(filters.search);
-      const pattern = `%${escapeLike(normalizeSearchText(filters.search))}%`;
-      const text = sql`${action.searchKey} like ${pattern} escape '\\'`;
+      const number = recordNumberFor('action', filters.search);
+      const text = searchCondition(action.searchKey, filters.search);
       const search = number === null ? text : or(text, eq(action.number, number));
       if (search) conditions.push(search);
     }
     return conditions;
   }
 
-  private async scopeCondition(scope: ListScope): Promise<SQL | undefined> {
-    if (scope.all) return undefined;
-    const collaborating = await this.collaboratingIds(scope.userId);
-    return or(
-      eq(action.ownerId, scope.userId),
-      eq(action.createdBy, scope.userId),
-      collaborating.length > 0 ? inArray(action.id, collaborating) : undefined,
-    );
+  private scopeCondition(scope: ListScope): SQL | undefined {
+    return scope.all ? undefined : ownActions(scope.userId);
   }
 
   async listForProject(
@@ -383,7 +380,7 @@ export class ActionRepository {
     today: string,
     offset: number,
   ): Promise<{ rows: ActionRow[]; next: number | null }> {
-    const scoped = await this.scopeCondition(scope);
+    const scoped = this.scopeCondition(scope);
     const rows = await this.db
       .select()
       .from(action)
@@ -420,7 +417,7 @@ export class ActionRepository {
         and(
           eq(action.companyId, companyId),
           eq(action.projectId, projectId),
-          await this.scopeCondition(scope),
+          this.scopeCondition(scope),
           ...this.filterConditions(filters, today),
         ),
       )
@@ -445,7 +442,7 @@ export class ActionRepository {
     today: string,
     verifyExcluding: string | null,
   ): Promise<{ open: number; overdue: number; dueToday: number; toVerify: number; closed: number }> {
-    const scoped = await this.scopeCondition(scope);
+    const scoped = this.scopeCondition(scope);
     const collaborating = verifyExcluding ? await this.collaboratingIds(verifyExcluding) : [];
     const notMine = verifyExcluding
       ? and(

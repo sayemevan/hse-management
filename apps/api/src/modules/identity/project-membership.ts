@@ -1,6 +1,7 @@
 import { COMPANY_WIDE_ROLES, type ProjectRoleState, zonedIsoDate } from '@hse/shared';
-import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
+import { normalizedColumn, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import { user, type UserRoleRow } from './identity.schema';
 import { RoleRepository } from './role.repository';
@@ -79,7 +80,6 @@ export class ProjectMembership {
   /** O-68: the company's active and invited users, flagged when they can't be added. */
   async candidates(companyId: string, projectId: string, search?: string): Promise<CandidateRow[]> {
     const now = this.clock();
-    const pattern = search ? `%${search.toLowerCase().replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null;
     const rows = await this.db
       .select({ id: user.id, fullName: user.fullName, email: user.email, status: user.status })
       .from(user)
@@ -88,12 +88,7 @@ export class ProjectMembership {
           eq(user.companyId, companyId),
           isNull(user.deletedAt),
           inArray(user.status, [...LISTED_STATUSES]),
-          pattern
-            ? or(
-                sql`lower(${user.fullName}) like ${pattern} escape '\\'`,
-                sql`lower(${user.email}) like ${pattern} escape '\\'`,
-              )
-            : undefined,
+          searchCondition(normalizedColumn(sql`${user.fullName} || ' ' || ${user.email}`), search),
         ),
       )
       .orderBy(asc(user.fullName))

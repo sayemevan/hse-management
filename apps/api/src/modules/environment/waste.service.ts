@@ -1,3 +1,4 @@
+import { searchCondition } from '../../platform/search';
 import {
   type ActivityAction,
   type ActivityChanges,
@@ -5,7 +6,7 @@ import {
   generateId,
   missingHazardousFields,
   normalizeSearchText,
-  parseWasteNumber,
+  recordNumberFor,
   type recordActionRequestSchema,
   type updateWasteRecordRequestSchema,
   WASTE_LIMITS,
@@ -203,9 +204,8 @@ export class WasteService {
     if (query.treatment) filters.push(eq(wasteRecord.treatment, query.treatment));
     if (query.proof) filters.push(PROOF_MISSING);
     if (query.search) {
-      const number = parseWasteNumber(query.search);
-      const like = `%${normalizeSearchText(query.search).replace(/[%_\\]/g, '')}%`;
-      const text = sql`${wasteRecord.searchKey} like ${like}`;
+      const number = recordNumberFor('waste', query.search);
+      const text = searchCondition(wasteRecord.searchKey, query.search);
       filters.push(number === null ? text : or(eq(wasteRecord.number, number), text));
     }
     const conditions = [...base, ...filters.filter((f): f is SQL => f !== undefined)];

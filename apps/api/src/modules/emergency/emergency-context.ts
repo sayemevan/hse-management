@@ -10,6 +10,8 @@ import {
   zonedIsoDate,
 } from '@hse/shared';
 
+import { type SQL, sql } from 'drizzle-orm';
+
 import type { Principal } from '../../core/auth/principal';
 import type { TenantCompany } from '../../core/context/tenant';
 import { ConflictError, ForbiddenError, ValidationError } from '../../core/errors/app-error';
@@ -23,6 +25,7 @@ import { NotificationService } from '../../platform/notification';
 import { type PermissionResolver, ProjectAudience, userSummaries } from '../identity';
 import { PlaceDirectory, ProjectArchivedError, RecordNumbers } from '../project';
 import { PlanLimitService, SubscriptionService } from '../subscription';
+import { emergencyDrill } from './emergency.schema';
 import {
   DrillLockedError,
   EmergencyPlanLockedError,
@@ -92,6 +95,13 @@ export function emergencyAccess(granted: ReadonlySet<string>): EmergencyAccessDt
     manage: may('manage'),
     approve: may('approve'),
   };
+}
+
+/** T-151: planned and cancelled drills only for the people who run them; undefined = all. */
+export function drillVisibility(access: EmergencyAccessDto): SQL | undefined {
+  return access.record || access.manage
+    ? undefined
+    : sql`${emergencyDrill.status} in ('held', 'closed')`;
 }
 
 export function isOpenProject(status: string): boolean {

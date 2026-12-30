@@ -92,7 +92,7 @@ export class PermissionResolver {
     return found;
   }
 
-  private async member(userId: string, companyId: string): Promise<boolean> {
+  async isMember(userId: string, companyId: string): Promise<boolean> {
     const account = await this.account(userId);
     return account?.status === 'active' && account.companyId === companyId;
   }
@@ -112,7 +112,7 @@ export class PermissionResolver {
 
   /** FR-5: company-scope permissions from the user's company role. */
   async companyPermissions(userId: string, companyId: string): Promise<Set<string>> {
-    if (!(await this.member(userId, companyId))) return new Set();
+    if (!(await this.isMember(userId, companyId))) return new Set();
     const result = new Set<string>();
     for (const row of await this.activeRoles(userId)) {
       if (row.scopeLevel !== 'company' || row.companyId !== companyId) continue;
@@ -132,7 +132,7 @@ export class PermissionResolver {
     companyId: string,
     projectId: string,
   ): Promise<Set<string>> {
-    if (!(await this.member(userId, companyId))) return new Set();
+    if (!(await this.isMember(userId, companyId))) return new Set();
     const result = new Set<string>();
     for (const row of await this.activeRoles(userId)) {
       if (row.companyId !== companyId) continue;
@@ -153,7 +153,7 @@ export class PermissionResolver {
     companyId: string,
     permission: string,
   ): Promise<ProjectAccess> {
-    if (!(await this.member(userId, companyId))) return { allProjects: false, projectIds: [] };
+    if (!(await this.isMember(userId, companyId))) return { allProjects: false, projectIds: [] };
     const projectIds = new Set<string>();
     for (const row of await this.activeRoles(userId)) {
       if (row.companyId !== companyId) continue;
@@ -166,6 +166,61 @@ export class PermissionResolver {
     }
     return { allProjects: false, projectIds: [...projectIds] };
   }
+}
+
+/** Everything a person may do in one company, projects with the same roles together (PLT-44). */
+export interface AccessOverview {
+  userId: string;
+  companyId: string;
+  company: ReadonlySet<string>;
+  companyRoles: readonly RoleCode[];
+  /** Projects with `projects.view`; `projectIds` null = every project (O-45). */
+  groups: {
+    projectIds: readonly string[] | null;
+    roles: readonly RoleCode[];
+    granted: ReadonlySet<string>;
+  }[];
+}
+
+/**
+ * The same rules as `companyPermissions` and `projectPermissions`, once for all projects: one
+ * group per combination of roles, so a statement across 150 projects needs few parameters.
+ */
+export async function accessOverview(
+  resolver: PermissionResolver,
+  userId: string,
+  companyId: string,
+): Promise<AccessOverview> {
+  const company = await resolver.companyPermissions(userId, companyId);
+  const overview = { userId, companyId, company };
+  if (!(await resolver.isMember(userId, companyId)))
+    return { ...overview, companyRoles: [], groups: [] };
+  const rows = (await resolver.activeRoles(userId)).filter((row) => row.companyId === companyId);
+  const companyRoles = rows.filter((r) => r.scopeLevel === 'company').map((r) => r.roleCode);
+  const wide = companyRoles.filter((role) => isCompanyWideRole(role));
+  const rolesOf = new Map<string, RoleCode[]>();
+  for (const row of rows)
+    if (row.scopeLevel === 'project' && row.projectId)
+      rolesOf.set(row.projectId, [...(rolesOf.get(row.projectId) ?? []), row.roleCode]);
+  const byRoles = new Map<string, { roles: RoleCode[]; projectIds: string[] }>();
+  for (const [projectId, own] of rolesOf) {
+    const roles = [...new Set([...wide, ...own])].sort();
+    const entry = byRoles.get(roles.join()) ?? { roles, projectIds: [] };
+    entry.projectIds.push(projectId);
+    byRoles.set(roles.join(), entry);
+  }
+  const groups: AccessOverview['groups'] = [];
+  for (const { roles, projectIds } of [
+    ...(wide.length > 0 ? [{ roles: wide, projectIds: null }] : []),
+    ...byRoles.values(),
+  ]) {
+    const granted = new Set<string>();
+    for (const role of roles)
+      for (const code of inScope(await resolver.roleGrants(companyId, role), 'project'))
+        granted.add(code);
+    if (granted.has('projects.view')) groups.push({ projectIds, roles, granted });
+  }
+  return { ...overview, companyRoles, groups };
 }
 
 /** One checker for every scope (T-31). Replaces the temporary checkers of T-14 and T-20. */

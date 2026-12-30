@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment', 'environment', 'emergency'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment', 'environment', 'emergency', 'documents'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
 
 export const ACTIVITY_ACTIONS = {
@@ -246,6 +246,11 @@ export const ACTIVITY_ACTIONS = {
   'emergency_response.file_added': 'emergency',
   'emergency_response.file_removed': 'emergency',
   'emergency_response.closed': 'emergency',
+  // Sprint 17 (PLT-43); entries of restricted documents aren't shown
+  'document.created': 'documents',
+  'document.version_added': 'documents',
+  'document.deleted': 'documents',
+  'document.restored': 'documents',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
@@ -353,6 +358,10 @@ export interface ActivitySnapshot {
   responseTitle?: string;
   responseType?: string;
   entryKind?: string;
+  // Sprint 17
+  documentReference?: string;
+  documentTitle?: string;
+  documentVersion?: number;
 }
 
 export const timelineQuerySchema = z.object({

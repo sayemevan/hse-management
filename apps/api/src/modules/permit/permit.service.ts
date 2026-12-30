@@ -1,3 +1,4 @@
+import { searchCondition } from "../../platform/search";
 import {
   ACTIVITY_ACTIONS,
   type ActivityEntryDto,
@@ -13,7 +14,7 @@ import {
   type MyPermitsPageDto,
   type MyPermitsQuery,
   type MyPermitTab,
-  parsePermitNumber,
+  recordNumberFor,
   PERMIT_LIMITS,
   PERMIT_OTHER_SLOT,
   type PermitAccessDto,
@@ -47,6 +48,8 @@ import {
   type UpdatePermitRequest,
   zonedDayStart,
   zonedIsoDate,
+  normalizeSearchText,
+  addIsoDays,
 } from "@hse/shared";
 import {
   and,
@@ -251,6 +254,37 @@ export function answersOf(
     }));
 }
 
+/** T-111: the permits a reader sees, for the lists and global search; undefined = all. */
+export function permitVisibility(
+  userId: string,
+  granted: ReadonlySet<string>,
+): SQL | undefined {
+  if (
+    granted.has("projects.permits.control") ||
+    granted.has("projects.permits.manage")
+  )
+    return undefined;
+  const own = or(
+    eq(permit.requesterId, userId),
+    eq(permit.personInChargeId, userId),
+  );
+  const conditions: (SQL | undefined)[] = [own];
+  if (
+    granted.has("projects.permits.view") ||
+    granted.has("projects.permits.approve") ||
+    granted.has("projects.permits.request")
+  )
+    conditions.push(
+      and(
+        isNull(permit.cancelledAt),
+        inArray(permit.status, ["approved", "active", "closed", "expired"]),
+      ),
+    );
+  if (granted.has("projects.permits.approve"))
+    conditions.push(ne(permit.status, "draft"));
+  return or(...conditions);
+}
+
 /** PLT-36, US-047, US-048: permits, access, lists, request editing, files, history, comments. */
 export class PermitService {
   readonly templates: PermitTemplateService;
@@ -427,6 +461,7 @@ export class PermitService {
           .update(permit)
           .set({
             ...next,
+            searchKey: normalizeSearchText(updated.description),
             version: updated.version,
             updatedAt: now,
             updatedBy: by,
@@ -1160,30 +1195,7 @@ export class PermitService {
     userId: string,
     granted: ReadonlySet<string>,
   ): SQL | undefined {
-    if (
-      granted.has("projects.permits.control") ||
-      granted.has("projects.permits.manage")
-    )
-      return undefined;
-    const own = or(
-      eq(permit.requesterId, userId),
-      eq(permit.personInChargeId, userId),
-    );
-    const conditions: (SQL | undefined)[] = [own];
-    if (
-      granted.has("projects.permits.view") ||
-      granted.has("projects.permits.approve") ||
-      granted.has("projects.permits.request")
-    )
-      conditions.push(
-        and(
-          isNull(permit.cancelledAt),
-          inArray(permit.status, ["approved", "active", "closed", "expired"]),
-        ),
-      );
-    if (granted.has("projects.permits.approve"))
-      conditions.push(ne(permit.status, "draft"));
-    return or(...conditions);
+    return permitVisibility(userId, granted);
   }
 
   private notFinal(): SQL {
@@ -1350,6 +1362,15 @@ export class PermitService {
         sql`${permit.endsAt} > ${from}`,
       );
     }
+    // US-080: the working window touches the days, as `date` does for one day.
+    if (query.from)
+      conditions.push(
+        sql`${permit.endsAt} > ${zonedDayStart(query.from, tenant.timeZone)}`,
+      );
+    if (query.to)
+      conditions.push(
+        sql`${permit.startsAt} < ${zonedDayStart(addIsoDays(query.to, 1), tenant.timeZone)}`,
+      );
     if (query.mine)
       conditions.push(
         or(
@@ -1358,15 +1379,10 @@ export class PermitService {
         ),
       );
     if (query.search) {
-      const number = parsePermitNumber(query.search);
-      const like = `%${query.search.replace(/[%_]/g, "")}%`;
+      const number = recordNumberFor("permit", query.search);
+      const text = searchCondition(permit.searchKey, query.search);
       conditions.push(
-        number !== null
-          ? or(
-              eq(permit.number, number),
-              sql`${permit.description} like ${like}`,
-            )
-          : sql`${permit.description} like ${like}`,
+        number !== null ? or(eq(permit.number, number), text) : text,
       );
     }
     const where = and(...conditions);
@@ -1844,6 +1860,7 @@ export class PermitService {
       const number = await this.ctx.numbers.peek(project.id, "permit");
       const row: PermitRow = {
         id,
+        searchKey: "",
         companyId: tenant.id,
         projectId: project.id,
         number,
@@ -1894,7 +1911,9 @@ export class PermitService {
       await new UnitOfWork(this.ctx.db)
         .add(
           this.ctx.numbers.claim(project.id, "permit", number),
-          this.ctx.db.insert(permit).values(row),
+          this.ctx.db
+            .insert(permit)
+            .values({ ...row, searchKey: normalizeSearchText(row.description) }),
           ...children,
           ...this.ctx.record(
             principal.userId,

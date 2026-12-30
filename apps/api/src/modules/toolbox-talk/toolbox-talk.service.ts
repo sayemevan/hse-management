@@ -1,3 +1,4 @@
+import { searchCondition } from '../../platform/search';
 import {
   ACTIVITY_ACTIONS,
   type ActivityEntryDto,
@@ -13,7 +14,7 @@ import {
   type MyToolboxTalksPageDto,
   type MyToolboxTalkTab,
   normalizeSearchText,
-  parseToolboxTalkNumber,
+  recordNumberFor,
   type ProjectStatus,
   type TimelinePageDto,
   TOOLBOX_TALK_LIMITS,
@@ -154,6 +155,25 @@ export class StaleTalkError extends ConflictError {
   constructor() {
     super('Someone else changed this toolbox talk. Reload to see the latest version.');
   }
+}
+
+/** T-120: the talks a reader sees, for the lists and global search. */
+export function toolboxTalkVisibility(userId: string, granted: ReadonlySet<string>): SQL {
+  if (granted.has('projects.toolbox_talks.manage')) return sql`1`;
+  const publicTalks = granted.has('projects.toolbox_talks.view')
+    ? and(ne(toolboxTalk.status, 'draft'), isNull(toolboxTalk.cancelledAt))
+    : sql`0`;
+  return (
+    or(publicTalks, eq(toolboxTalk.conductorId, userId), eq(toolboxTalk.createdBy, userId)) ??
+    sql`0`
+  );
+}
+
+/** T-159: what a search for the talk looks through. */
+function talkSearchKey(row: Pick<ToolboxTalkRow, 'topicTitle' | 'crewText'>): string {
+  return normalizeSearchText(
+    [row.topicTitle.en, row.topicTitle.ar, row.crewText].filter(Boolean).join(' '),
+  );
 }
 
 function firstText(text: LocalizedText): string {
@@ -306,7 +326,7 @@ export class ToolboxTalkService {
         this.guard(row),
         this.ctx.db
           .update(toolboxTalk)
-          .set({ ...next, version: updated.version, updatedAt: now, updatedBy: by })
+          .set({ ...next, searchKey: talkSearchKey(updated), version: updated.version, updatedAt: now, updatedBy: by })
           .where(and(eq(toolboxTalk.id, row.id), eq(toolboxTalk.version, row.version))),
       ],
     };
@@ -655,12 +675,7 @@ export class ToolboxTalkService {
   // ---- Register (PLT-37) -----------------------------------------------------------------
 
   private visibility(principal: Principal, granted: ReadonlySet<string>): SQL {
-    if (granted.has('projects.toolbox_talks.manage')) return sql`1`;
-    const me = principal.userId;
-    const publicTalks = granted.has('projects.toolbox_talks.view')
-      ? and(ne(toolboxTalk.status, 'draft'), isNull(toolboxTalk.cancelledAt))
-      : sql`0`;
-    return or(publicTalks, eq(toolboxTalk.conductorId, me), eq(toolboxTalk.createdBy, me)) ?? sql`0`;
+    return toolboxTalkVisibility(principal.userId, granted);
   }
 
   private awaitingSignatures(): SQL {
@@ -720,13 +735,11 @@ export class ToolboxTalkService {
         sql`exists (select 1 from toolbox_talk_attendee a where a.talk_id = ${toolboxTalk.id} and a.workforce_member_id = ${query.attendee} and a.attendance = 'present')`,
       );
     if (query.search) {
-      const number = parseToolboxTalkNumber(query.search);
-      const pattern = `%${normalizeSearchText(query.search).replace(/[%_]/g, '')}%`;
+      const number = recordNumberFor('toolbox_talk', query.search);
       conditions.push(
         or(
           number !== null ? eq(toolboxTalk.number, number) : sql`0`,
-          sql`lower(${toolboxTalk.topicTitle}) like ${pattern}`,
-          sql`lower(coalesce(${toolboxTalk.crewText}, '')) like ${pattern}`,
+          searchCondition(toolboxTalk.searchKey, query.search),
         ) ?? sql`0`,
       );
     }
@@ -991,6 +1004,7 @@ export class ToolboxTalkService {
         status: 'draft',
         topicId,
         topicTitle,
+        searchKey: '',
         topicPoints,
         category,
         coveredPoints: [],
@@ -1022,7 +1036,7 @@ export class ToolboxTalkService {
       await new UnitOfWork(this.ctx.db)
         .add(
           this.ctx.numbers.claim(project.id, 'toolbox_talk', number),
-          this.ctx.db.insert(toolboxTalk).values(row),
+          this.ctx.db.insert(toolboxTalk).values({ ...row, searchKey: talkSearchKey(row) }),
           ...this.linkStatements(tenant, id, links, principal.userId),
           ...this.ctx.record(principal.userId, row, project, {
             audit: source ? 'toolbox_talk.copied' : 'toolbox_talk.created',

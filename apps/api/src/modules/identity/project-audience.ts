@@ -45,6 +45,23 @@ export class ProjectAudience {
       .all();
   }
 
+  /** Company roles in force of active users, one row per user and role. */
+  async companyRoles(companyId: string): Promise<{ userId: string; roleCode: RoleCode }[]> {
+    return this.db
+      .select({ userId: userRole.userId, roleCode: userRole.roleCode })
+      .from(userRole)
+      .innerJoin(user, eq(user.id, userRole.userId))
+      .where(
+        and(
+          eq(userRole.companyId, companyId),
+          eq(userRole.scopeLevel, 'company'),
+          eq(user.status, 'active'),
+          this.inForce(),
+        ),
+      )
+      .all();
+  }
+
   /** Active users whose company role in force is one of `roles`. */
   async companyRoleHolders(companyId: string, roles: readonly RoleCode[]): Promise<string[]> {
     const rows = await this.db

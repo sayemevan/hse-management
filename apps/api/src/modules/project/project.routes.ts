@@ -43,10 +43,16 @@ export const projectRoutes = new Hono<AppEnv>()
   .route('/', timelineRoutes)
   // US-016 FR-4: filtered to the projects the caller may view.
   .get('/', signedIn, validate('query', projectListQuerySchema), async (c) => {
-    const { search, status, page, pageSize } = c.req.valid('query');
+    const { search, status, page, pageSize, client, startFrom, startTo, endFrom, endTo } =
+      c.req.valid('query');
     const result = await serviceFor(c).list(tenantCompany(c), c.get('principal'), {
       search,
       statuses: status,
+      client,
+      startFrom,
+      startTo,
+      endFrom,
+      endTo,
       page,
       pageSize,
     });

@@ -59,7 +59,7 @@ describe('US-007 my profile', () => {
       phone: '+966501234567',
       effectiveLanguage: 'ar',
       effectiveTimeZone: 'Asia/Dubai',
-      permissions: ['company.view'],
+      permissions: ['company.view', 'documents.view'],
     });
 
     const reset = await client.call<CurrentUserDto>('PATCH', '/auth/me', {

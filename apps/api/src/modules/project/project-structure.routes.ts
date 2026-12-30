@@ -175,6 +175,10 @@ function visibleActions(group: ActivityGroup | undefined, permissions: Set<strin
             : 'projects.emergency.view',
         ),
     )
+    // Sprint 17 (PLT-43): document entries need .view.
+    .filter(
+      ([, actionGroup]) => actionGroup !== 'documents' || permissions.has('projects.documents.view'),
+    )
     .map(([action]) => action);
 }
 

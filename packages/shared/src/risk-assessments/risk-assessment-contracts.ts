@@ -693,6 +693,9 @@ export const riskAssessmentListQuerySchema = z.object({
   filter: z.enum(RISK_ASSESSMENT_FILTERS).optional(),
   kind: z.enum(RISK_ASSESSMENT_KINDS).optional(),
   band: z.enum(RISK_BAND_KEYS).optional(),
+  /** US-080: approval date, days in the company time zone. */
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
   place: z.uuid().optional(),
   /** Cancelled, retired and superseded revisions too. */
   all: bool,

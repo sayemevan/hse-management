@@ -1,12 +1,13 @@
-import type { ProjectStatus } from '@hse/shared';
-import { and, asc, count, eq, inArray, ne, sql } from 'drizzle-orm';
+import { normalizeSearchText, type ProjectStatus } from '@hse/shared';
+import { and, asc, count, eq, gte, inArray, lte, ne, sql } from 'drizzle-orm';
 
+import { normalizedColumn, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import { project, type ProjectRow } from './project.schema';
 
 export type NewProject = Omit<
   typeof project.$inferInsert,
-  'id' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'statusBeforeHold' | 'statusBeforeArchive'
+  'id' | 'searchKey' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'statusBeforeHold' | 'statusBeforeArchive'
 > & { id: string; now: number };
 
 export type ProjectChanges = Partial<
@@ -27,20 +28,30 @@ export type ProjectChanges = Partial<
     | 'statusChangedAt'
     | 'archivedAt'
     | 'archivedBy'
+    | 'searchKey'
   >
 >;
+
+/** T-159: what a search for the project looks through. */
+export function projectSearchKey(
+  row: Pick<ProjectRow, 'code' | 'name' | 'clientName'>,
+): string {
+  return normalizeSearchText(`${row.code} ${row.name} ${row.clientName}`);
+}
 
 export interface ProjectListFilter {
   /** null = every project of the company; otherwise only these ids. */
   projectIds: string[] | null;
   search?: string;
   statuses: ProjectStatus[];
+  /** US-080. */
+  client?: string;
+  startFrom?: string;
+  startTo?: string;
+  endFrom?: string;
+  endTo?: string;
   limit: number;
   offset: number;
-}
-
-function likePattern(search: string): string {
-  return `%${search.toLowerCase().replace(/[%_\\]/g, (char) => `\\${char}`)}%`;
 }
 
 /** The only code that reads or writes the `project` table. Always scoped to one company. */
@@ -94,18 +105,20 @@ export class ProjectRepository {
     filter: ProjectListFilter,
   ): Promise<{ rows: ProjectRow[]; total: number }> {
     if (filter.projectIds?.length === 0) return { rows: [], total: 0 };
-    const pattern = filter.search ? likePattern(filter.search) : null;
     const where = and(
       eq(project.companyId, companyId),
       filter.projectIds ? inArray(project.id, filter.projectIds) : undefined,
       filter.statuses.length > 0
         ? inArray(project.status, filter.statuses)
         : ne(project.status, 'archived'),
-      pattern
-        ? sql`(lower(${project.name}) like ${pattern} escape '\\'
-            or lower(${project.code}) like ${pattern} escape '\\'
-            or lower(${project.clientName}) like ${pattern} escape '\\')`
+      searchCondition(project.searchKey, filter.search),
+      filter.client
+        ? searchCondition(normalizedColumn(project.clientName), filter.client)
         : undefined,
+      filter.startFrom ? gte(project.startDate, filter.startFrom) : undefined,
+      filter.startTo ? lte(project.startDate, filter.startTo) : undefined,
+      filter.endFrom ? gte(project.expectedEndDate, filter.endFrom) : undefined,
+      filter.endTo ? lte(project.expectedEndDate, filter.endTo) : undefined,
     );
     const [totalRow, rows] = await Promise.all([
       this.db.select({ value: count() }).from(project).where(where).get(),
@@ -127,7 +140,6 @@ export class ProjectRepository {
     filter: { projectIds: string[] | null; search?: string; limit: number },
   ): Promise<ProjectRow[]> {
     if (filter.projectIds?.length === 0) return [];
-    const pattern = filter.search ? likePattern(filter.search) : null;
     return this.db
       .select()
       .from(project)
@@ -136,10 +148,7 @@ export class ProjectRepository {
           eq(project.companyId, companyId),
           ne(project.status, 'archived'),
           filter.projectIds ? inArray(project.id, filter.projectIds) : undefined,
-          pattern
-            ? sql`(lower(${project.name}) like ${pattern} escape '\\'
-                or lower(${project.code}) like ${pattern} escape '\\')`
-            : undefined,
+          searchCondition(project.searchKey, filter.search),
         ),
       )
       .orderBy(asc(project.code))
@@ -151,6 +160,7 @@ export class ProjectRepository {
     const { now, ...values } = input;
     return this.db.insert(project).values({
       ...values,
+      searchKey: projectSearchKey(values),
       createdAt: new Date(now),
       updatedAt: new Date(now),
       updatedBy: values.createdBy,

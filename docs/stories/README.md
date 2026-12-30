@@ -22,5 +22,6 @@ Status flow: **Draft** → **Approved** (by the Product Owner) → **In progress
 | 14     | [Toolbox talk & PPE](sprint-14/00_SPRINT_14_OVERVIEW.md)                        | Done (accepted 2026-12-30) |
 | 15     | [Equipment inspection](sprint-15/00_SPRINT_15_OVERVIEW.md)                      | Done (accepted 2026-12-30) |
 | 16     | [Environmental & emergency](sprint-16/00_SPRINT_16_OVERVIEW.md)                 | Done (accepted 2026-12-30) |
+| 17     | [Documents & search](sprint-17/00_SPRINT_17_OVERVIEW.md)                        | Done (accepted 2026-12-31) |
 
 Story IDs: `US-xxx` from the Product Book backlog (Doc 14); `PLT-xx` for platform enablers that the backlog doesn't list but the stories depend on.

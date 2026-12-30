@@ -21,6 +21,11 @@ import {
   emergencyResponse,
 } from './emergency.schema';
 import { improvementLabel } from './record.service';
+import { registerSearchSource } from '../../platform/search';
+import { drillSearchSource } from './drill-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(drillSearchSource);
 
 // T-39: a place used by a drill, a response log or an assembly point can't be deleted.
 registerPlaceUsage({

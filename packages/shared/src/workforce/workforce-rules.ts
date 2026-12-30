@@ -55,7 +55,8 @@ const ARABIC_DIACRITICS = /[ً-ْٰـ]/g;
 
 /**
  * T-52: the text stored in `search_key` and the text searched for. Lower case, Arabic alef and
- * hamza forms folded to ا, ى to ي, ة to ه, diacritics and tatweel removed, spaces collapsed.
+ * hamza forms folded to ا, ى to ي, ة to ه, diacritics and tatweel removed, Arabic-Indic and
+ * Persian digits to 0–9 (T-160), spaces collapsed.
  */
 export function normalizeSearchText(value: string): string {
   return value
@@ -66,6 +67,8 @@ export function normalizeSearchText(value: string): string {
     .replace(/ة/g, 'ه')
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/\s+/g, ' ')
     .trim();
 }

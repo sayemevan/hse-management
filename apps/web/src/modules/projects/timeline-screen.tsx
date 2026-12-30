@@ -7,7 +7,7 @@ import {
   type ActivityGroup,
   localized,
 } from '@hse/shared';
-import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, Leaf, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Siren, Truck, Users } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Files, Flame, FolderKanban, HardHat, Leaf, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Siren, Truck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -40,6 +40,7 @@ const GROUP_ICONS = {
   equipment: Truck,
   environment: Leaf,
   emergency: Siren,
+  documents: Files,
 } as const;
 
 /** The sentence of a timeline entry in the reader's language (PLT-18 FR-6; Sprint 8 History). */
@@ -131,6 +132,9 @@ export function useActivitySentence() {
         planRevision: s.planRevision ?? 0,
         drill: s.drillReference ? `${ltr(s.drillReference)} · ${s.drillTitle ?? ''}` : '',
         response: s.responseReference ? `${ltr(s.responseReference)} · ${s.responseTitle ?? ''}` : '',
+        // Sprint 17
+        document: s.documentReference ? `${ltr(s.documentReference)} · ${s.documentTitle ?? ''}` : '',
+        documentVersion: s.documentVersion ?? 0,
         entry: s.entryKind ? emergency(`responses.entry.${s.entryKind as 'note'}`) : '',
       };
       if (entry.action === 'action.owner_changed') {
@@ -223,7 +227,8 @@ export function TimelineScreen() {
             (value !== 'workforce' || project.myPermissions.includes('projects.workforce.view')) &&
             (value !== 'equipment' || project.myPermissions.includes('projects.equipment.view')) &&
             (value !== 'environment' || project.myPermissions.includes('projects.waste.view')) &&
-            (value !== 'emergency' || project.myPermissions.includes('projects.emergency.view')),
+            (value !== 'emergency' || project.myPermissions.includes('projects.emergency.view')) &&
+            (value !== 'documents' || project.myPermissions.includes('projects.documents.view')),
         ).map((value) => chip(value, t(`group.${value}`)))}
       </div>
       {error ? <Alert tone="danger">{error}</Alert> : null}

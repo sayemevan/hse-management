@@ -63,8 +63,11 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message = 'The request conflicts with the current state of the resource.') {
-    super(ErrorCode.CONFLICT, 409, message);
+  constructor(
+    message = 'The request conflicts with the current state of the resource.',
+    options?: AppErrorOptions,
+  ) {
+    super(ErrorCode.CONFLICT, 409, message, options);
   }
 }
 

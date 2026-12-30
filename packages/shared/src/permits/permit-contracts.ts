@@ -1155,6 +1155,9 @@ export const permitListQuerySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  /** US-080: permits whose window touches these days. */
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
   mine: bool,
   /** Older closed and expired permits, cancelled and rejected ones too. */
   all: bool,

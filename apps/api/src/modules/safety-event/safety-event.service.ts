@@ -1,3 +1,4 @@
+import { searchCondition } from "../../platform/search";
 import {
   ACTIVITY_ACTIONS,
   type ActivityEntryDto,
@@ -12,7 +13,7 @@ import {
   type MySafetyEventsQuery,
   type MySafetyEventTab,
   occurredAtIssue,
-  parseSafetyEventNumber,
+  recordNumberFor,
   type PlaceSelection,
   reportedLate,
   type reportSafetyEventRequestSchema,
@@ -38,6 +39,9 @@ import {
   type updateSafetyEventRequestSchema,
   type updateWitnessRequestSchema,
   type reportWitnessSchema,
+  normalizeSearchText,
+  zonedDayStart,
+  addIsoDays,
 } from "@hse/shared";
 import {
   and,
@@ -50,6 +54,7 @@ import {
   or,
   type SQL,
   sql,
+  gte,
 } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -240,6 +245,25 @@ function mayReadStatements(access: SafetyEventAccess): boolean {
 /** Investigation, causes, recommendations: viewers and the team; not a reporter alone (O-167). */
 function mayReadInvestigation(access: SafetyEventAccess): boolean {
   return access.viewer || access.team || access.manage;
+}
+
+export function teamEventIds(userId: string): SQL {
+  return sql`${safetyEvent.id} in (
+    select ${safetyEventInvestigation.eventId} from ${safetyEventInvestigation}
+    where ${safetyEventInvestigation.leadId} = ${userId}
+    union
+    select i.event_id from safety_event_investigation i
+    join safety_event_investigation_member m on m.investigation_id = i.id
+    where m.user_id = ${userId} and m.removed_at is null
+  )`;
+}
+
+export function safetyEventVisibility(
+  userId: string,
+  granted: ReadonlySet<string>,
+): SQL | undefined {
+  if (granted.has("projects.safety_events.view")) return undefined;
+  return or(eq(safetyEvent.reportedBy, userId), teamEventIds(userId));
 }
 
 /** PLT-33, US-040 – US-046: reports, access, people, witnesses, files, lists, history. */
@@ -1016,25 +1040,6 @@ export class SafetyEventService {
 
   // ---- Lists (PLT-33 tab, My reports) ----------------------------------------------------
 
-  private teamEventIds(userId: string): SQL {
-    return sql`${safetyEvent.id} in (
-      select ${safetyEventInvestigation.eventId} from ${safetyEventInvestigation}
-      where ${safetyEventInvestigation.leadId} = ${userId}
-      union
-      select i.event_id from safety_event_investigation i
-      join safety_event_investigation_member m on m.investigation_id = i.id
-      where m.user_id = ${userId} and m.removed_at is null
-    )`;
-  }
-
-  private visibilityCondition(
-    userId: string,
-    granted: ReadonlySet<string>,
-  ): SQL | undefined {
-    if (granted.has("projects.safety_events.view")) return undefined;
-    return or(eq(safetyEvent.reportedBy, userId), this.teamEventIds(userId));
-  }
-
   async counts(
     tenant: TenantCompany,
     project: ProjectArg,
@@ -1092,7 +1097,7 @@ export class SafetyEventService {
       tenant.id,
       project.id,
     );
-    const visibility = this.visibilityCondition(principal.userId, granted);
+    const visibility = safetyEventVisibility(principal.userId, granted);
     const today = this.ctx.today(tenant);
     const conditions: (SQL | undefined)[] = [
       eq(safetyEvent.companyId, tenant.id),
@@ -1148,6 +1153,22 @@ export class SafetyEventService {
         sql`exists (select 1 from safety_event_spill s, json_each(s.reached) r where s.event_id = ${safetyEvent.id} and r.value in (${places}))`,
       );
     }
+    if (query.from)
+      conditions.push(
+        gte(
+          safetyEvent.occurredAt,
+          new Date(zonedDayStart(query.from, tenant.timeZone)),
+        ),
+      );
+    if (query.to)
+      conditions.push(
+        lt(
+          safetyEvent.occurredAt,
+          new Date(zonedDayStart(addIsoDays(query.to, 1), tenant.timeZone)),
+        ),
+      );
+    if (query.reporter)
+      conditions.push(eq(safetyEvent.reportedBy, query.reporter));
     if (query.family) conditions.push(eq(safetyEvent.family, query.family));
     if (query.severity)
       conditions.push(
@@ -1163,15 +1184,10 @@ export class SafetyEventService {
       );
     }
     if (query.search) {
-      const number = parseSafetyEventNumber(query.search);
-      const like = `%${query.search.replace(/[%_]/g, "")}%`;
+      const number = recordNumberFor("safety_event", query.search);
+      const text = searchCondition(safetyEvent.searchKey, query.search);
       conditions.push(
-        number !== null
-          ? or(
-              eq(safetyEvent.number, number),
-              sql`${safetyEvent.title} like ${like}`,
-            )
-          : sql`${safetyEvent.title} like ${like}`,
+        number !== null ? or(eq(safetyEvent.number, number), text) : text,
       );
     }
     const where = and(...conditions);
@@ -1243,7 +1259,7 @@ export class SafetyEventService {
             ...common,
             isNull(safetyEvent.voidedAt),
             eq(safetyEvent.status, "under_investigation"),
-            this.teamEventIds(principal.userId),
+            teamEventIds(principal.userId),
           );
         case "to_review":
           return and(
@@ -1624,6 +1640,7 @@ export class SafetyEventService {
           family: type.family,
           environmentKind: type.environmentKind,
           title: input.title,
+          searchKey: normalizeSearchText(input.title),
           description: input.description,
           occurredAt: new Date(input.occurredAt),
           reportedLate: reportedLate(input.occurredAt, capturedAt),
@@ -2092,7 +2109,13 @@ export class SafetyEventService {
     statements.unshift(
       this.ctx.db
         .update(safetyEvent)
-        .set({ ...next, version, updatedAt: now, updatedBy: principal.userId })
+        .set({
+          ...next,
+          searchKey: normalizeSearchText(after.title),
+          version,
+          updatedAt: now,
+          updatedBy: principal.userId,
+        })
         .where(
           and(
             eq(safetyEvent.id, row.id),

@@ -1,19 +1,19 @@
 'use client';
 
-import { WASTE_TREATMENTS, type WastePageDto, type WasteTypeDto } from '@hse/shared';
+import { WASTE_TREATMENTS, type WastePageDto } from '@hse/shared';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, useOptions } from '@/modules/filters/filter-defs';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLocalized } from '@/modules/inspections/inspection-ui';
 import { useCurrentProject } from '@/modules/projects/project-context';
@@ -22,8 +22,6 @@ import { cn } from '@/utils/cn';
 import { wasteService } from './environment.service';
 import { WasteFormDialog } from './waste-form';
 import { Totals, WasteCard } from './waste-ui';
-
-const FILTERS = ['from', 'to', 'type', 'hazardous', 'treatment', 'proof', 'voided'] as const;
 
 /** US-103: the register with its filters (in the URL) and the totals per unit. */
 export function WasteListScreen() {
@@ -35,57 +33,78 @@ export function WasteListScreen() {
   const pathname = usePathname();
   const params = useSearchParams();
   const { project } = useCurrentProject();
-  const [search, setSearch] = useState('');
-  const [types, setTypes] = useState<WasteTypeDto[]>([]);
+  const filters = useListFilters('waste', { projectId: project.id });
+  const { query, ready, set } = filters;
+  const types = useOptions(
+    useCallback(
+      () =>
+        wasteService
+          .options(project.id)
+          .then((options) =>
+            options.types.map((x) => ({ value: x.id, label: pick({ en: x.nameEn, ar: x.nameAr }) })),
+          ),
+      [project.id, pick],
+    ),
+  );
+  const defs = useMemo(
+    (): FilterDef[] => [
+      { kind: 'dates', label: t('date'), from: 'from', to: 'to', period: true },
+      { kind: 'select', name: 'type', label: t('form.type'), options: types, partial: true },
+      {
+        kind: 'select',
+        name: 'treatment',
+        label: t('form.treatment'),
+        options: WASTE_TREATMENTS.map((value) => ({ value, label: t(`treatments.${value}`) })),
+      },
+      {
+        kind: 'select',
+        name: 'hazardous',
+        label: t('hazardousFilter'),
+        options: [
+          { value: 'true', label: t('hazardous') },
+          { value: 'false', label: t('notHazardous') },
+        ],
+      },
+      {
+        kind: 'select',
+        name: 'proof',
+        label: t('show'),
+        options: [{ value: 'missing', label: t('proofMissing') }],
+        chipOnly: true,
+      },
+      { kind: 'check', name: 'voided', label: t('showVoided') },
+    ],
+    [t, types],
+  );
   const [page, setPage] = useState<WastePageDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const adding = params.get('new') === 'true';
-  const key = JSON.stringify(Object.fromEntries(FILTERS.map((name) => [name, params.get(name)])));
-
-  const set = useCallback(
-    (changes: Record<string, string | null>) => {
-      const next = new URLSearchParams(params.toString());
-      for (const [name, value] of Object.entries(changes)) {
-        if (value) next.set(name, value);
-        else next.delete(name);
-      }
-      router.replace(next.size > 0 ? `${pathname}?${next.toString()}` : pathname);
-    },
-    [params, pathname, router],
-  );
+  const setAdding = (on: boolean) => {
+    const next = new URLSearchParams(params.toString());
+    if (on) next.set('new', 'true');
+    else next.delete('new');
+    router.replace(next.size > 0 ? `${pathname}?${next.toString()}` : pathname);
+  };
 
   useEffect(() => {
-    wasteService.options(project.id).then(
-      (options) => setTypes(options.types),
-      () => undefined,
-    );
-  }, [project.id]);
-  useEffect(() => {
+    if (!ready) return;
     const state = { gone: false };
-    const timer = window.setTimeout(
-      () => {
-        wasteService
-          .list(project.id, { ...(JSON.parse(key) as object), search: search.trim() })
-          .then(
-            (next) => {
-              if (state.gone) return;
-              setPage(next);
-              setError(null);
-            },
-            (failure: unknown) => {
-              if (!state.gone) setError(errorMessage(failure));
-            },
-          );
+    wasteService.list(project.id, query).then(
+      (next) => {
+        if (state.gone) return;
+        setPage(next);
+        setError(null);
       },
-      search ? 250 : 0,
+      (failure: unknown) => {
+        if (!state.gone) setError(errorMessage(failure));
+      },
     );
     return () => {
       state.gone = true;
-      window.clearTimeout(timer);
     };
-  }, [project.id, key, search, errorMessage]);
+  }, [project.id, ready, query, errorMessage]);
 
-  const proof = params.get('proof') === 'missing';
+  const proof = query.proof === 'missing';
   const chip = (label: string, count: number | undefined, on: boolean, value: string | null) => (
     <button
       type="button"
@@ -110,85 +129,18 @@ export function WasteListScreen() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-semibold">{t('title')}</h2>
         {canRecord ? (
-          <Button onClick={() => set({ new: 'true' })}>
+          <Button onClick={() => setAdding(true)}>
             <Plus aria-hidden className="size-5" />
             {t('new')}
           </Button>
         ) : null}
       </div>
+      <FilterBar filters={filters} defs={defs} searchLabel={t('search')}>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {chip(t('all'), page?.counts.all, !proof, null)}
         {chip(t('proofMissing'), page?.counts.proofMissing, proof, 'missing')}
       </div>
-      <Input
-        type="search"
-        aria-label={t('search')}
-        placeholder={t('search')}
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <details className="rounded-xl border border-border p-4">
-        <summary className="cursor-pointer font-medium">{t('filters')}</summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-2 text-sm font-medium">
-            {t('from')}
-            <Input
-              type="date"
-              dir="ltr"
-              value={params.get('from') ?? ''}
-              onChange={(e) => set({ from: e.target.value })}
-            />
-          </label>
-          <label className="flex flex-col gap-2 text-sm font-medium">
-            {t('to')}
-            <Input
-              type="date"
-              dir="ltr"
-              value={params.get('to') ?? ''}
-              onChange={(e) => set({ to: e.target.value })}
-            />
-          </label>
-          <Select
-            aria-label={t('form.type')}
-            value={params.get('type') ?? ''}
-            onChange={(e) => set({ type: e.target.value })}
-          >
-            <option value="">{t('anyType')}</option>
-            {types.map((x) => (
-              <option key={x.id} value={x.id}>
-                {pick({ en: x.nameEn, ar: x.nameAr })}
-              </option>
-            ))}
-          </Select>
-          <Select
-            aria-label={t('form.treatment')}
-            value={params.get('treatment') ?? ''}
-            onChange={(e) => set({ treatment: e.target.value })}
-          >
-            <option value="">{t('anyTreatment')}</option>
-            {WASTE_TREATMENTS.map((x) => (
-              <option key={x} value={x}>
-                {t(`treatments.${x}`)}
-              </option>
-            ))}
-          </Select>
-          <Select
-            aria-label={t('hazardous')}
-            value={params.get('hazardous') ?? ''}
-            onChange={(e) => set({ hazardous: e.target.value })}
-          >
-            <option value="">{t('anyHazard')}</option>
-            <option value="true">{t('hazardous')}</option>
-            <option value="false">{t('notHazardous')}</option>
-          </Select>
-          <Checkbox
-            id="waste-voided"
-            label={t('showVoided')}
-            checked={params.get('voided') === 'true'}
-            onChange={(e) => set({ voided: e.target.checked ? 'true' : null })}
-          />
-        </div>
-      </details>
+      </FilterBar>
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {!page ? (
         error ? null : (
@@ -215,8 +167,7 @@ export function WasteListScreen() {
               onClick={() => {
                 wasteService
                   .list(project.id, {
-                    ...(JSON.parse(key) as object),
-                    search: search.trim(),
+                    ...query,
                     offset: page.items.length,
                   })
                   .then(
@@ -234,7 +185,7 @@ export function WasteListScreen() {
         <WasteFormDialog
           projectId={project.id}
           record={null}
-          onClose={() => set({ new: null })}
+          onClose={() => setAdding(false)}
           onSaved={(saved, fileFailed) =>
             router.push(
               `/projects/${project.id}/environment/waste/${saved.id}${fileFailed ? '?file=failed' : ''}`,

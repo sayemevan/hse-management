@@ -8,20 +8,20 @@ import {
 } from '@hse/shared';
 import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useLoad } from '@/modules/app/use-load';
 import { useAuth } from '@/modules/auth/auth-provider';
 import { hasPermission } from '@/modules/auth/require-permission';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, useOptions } from '@/modules/filters/filter-defs';
+import { searchOptions } from '@/modules/filters/filters.service';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { cn } from '@/utils/cn';
 
@@ -41,51 +41,65 @@ export function DirectoryScreen() {
   const errorMessage = useErrorMessage();
   const { user } = useAuth();
   const readOnly = useReadOnly();
-  const params = useSearchParams();
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
-  const [category, setCategory] = useState('');
-  const [position, setPosition] = useState('');
-  const [attention, setAttention] = useState(params.get('attention') === 'true');
-  const [archived, setArchived] = useState(false);
-  const [page, setPage] = useState(1);
+  const filters = useListFilters('workforce');
+  const { query, key, ready, set } = filters;
+  const attention = query.attention === 'true';
+  const [paging, setPaging] = useState({ key: '', page: 1 });
+  const page = paging.key === key ? paging.page : 1;
+  const setPage = (next: number) => setPaging({ key, page: next });
   const positionName = usePositionName();
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
-    }, 300);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [search]);
-
-  const key = JSON.stringify({ query, status, category, position, attention, archived, page });
   const loaded = useLoad<WorkforcePageDto>(
     useCallback(
       () =>
-        workforceService.list({
-          search: query,
-          status,
-          category,
-          position,
-          attention,
-          archived,
-          page,
-        }),
-      [query, status, category, position, attention, archived, page],
+        ready ? workforceService.list({ ...query, page }) : new Promise<never>(() => undefined),
+      [ready, query, page],
     ),
-    key,
+    `${String(ready)}${key}#${String(page)}`,
   );
   const summary = useLoad(
     useCallback(() => workforceService.summary(), []),
     'summary',
   );
-  const positions = useLoad(
-    useCallback(() => workforceService.listItems('job_position', true), []),
-    'positions',
+  const positions = useOptions(
+    useCallback(
+      () =>
+        workforceService
+          .listItems('job_position', true)
+          .then((items) => items.map((item) => ({ value: item.id, label: positionName(item) }))),
+      [positionName],
+    ),
+  );
+  const projects = useOptions(
+    useCallback(
+      () =>
+        searchOptions().then((options) =>
+          options.projects.map((p) => ({ value: p.id, label: `${p.code} ${p.name}` })),
+        ),
+      [],
+    ),
+  );
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: 'select',
+        name: 'status',
+        label: t('fields.status'),
+        options: WORKFORCE_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
+      },
+      {
+        kind: 'select',
+        name: 'category',
+        label: t('fields.category'),
+        options: WORKFORCE_CATEGORIES.map((value) => ({ value, label: t(`category.${value}`) })),
+      },
+      { kind: 'select', name: 'position', label: t('fields.jobPosition'), options: positions },
+      { kind: 'select', name: 'project', label: t('filterProject'), options: projects, partial: true },
+      { kind: 'text', name: 'nationality', label: t('fields.nationality'), chipOnly: true },
+      { kind: 'check', name: 'attention', label: t('needsAttention') },
+      { kind: 'check', name: 'archived', label: t('showArchived') },
+    ],
+    [t, positions, projects],
   );
   const canManage = !readOnly && hasPermission(user, 'workforce.manage');
   const data = loaded.status === 'ready' ? loaded.value : null;
@@ -139,95 +153,11 @@ export function DirectoryScreen() {
         {tile(t('total'), counts?.total)}
         {tile(t('active'), counts?.active)}
         {tile(t('needsAttention'), counts?.needsAttention, attention, () => {
-          setAttention(!attention);
-          setPage(1);
+          set({ attention: attention ? null : 'true' });
         })}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
-          <label htmlFor="workforce-search" className="text-sm font-medium">
-            {t('search')}
-          </label>
-          <Input
-            id="workforce-search"
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-            }}
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="workforce-status" className="text-sm font-medium">
-            {t('fields.status')}
-          </label>
-          <Select
-            id="workforce-status"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('any')}</option>
-            {WORKFORCE_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {t(`status.${value}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="workforce-category" className="text-sm font-medium">
-            {t('fields.category')}
-          </label>
-          <Select
-            id="workforce-category"
-            value={category}
-            onChange={(event) => {
-              setCategory(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('any')}</option>
-            {WORKFORCE_CATEGORIES.map((value) => (
-              <option key={value} value={value}>
-                {t(`category.${value}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="workforce-position" className="text-sm font-medium">
-            {t('fields.jobPosition')}
-          </label>
-          <Select
-            id="workforce-position"
-            value={position}
-            onChange={(event) => {
-              setPosition(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('any')}</option>
-            {(positions.status === 'ready' ? positions.value : []).map((item) => (
-              <option key={item.id} value={item.id}>
-                {positionName(item)}
-              </option>
-            ))}
-          </Select>
-        </div>
-      </div>
-      <Checkbox
-        id="workforce-archived"
-        label={t('showArchived')}
-        checked={archived}
-        onChange={(event) => {
-          setArchived(event.target.checked);
-          setPage(1);
-        }}
-      />
+      <FilterBar filters={filters} defs={defs} searchLabel={t('search')} />
 
       {loaded.status === 'error' ? (
         <Alert tone="danger">{errorMessage(loaded.error)}</Alert>
@@ -237,7 +167,7 @@ export function DirectoryScreen() {
           {tc('loading')}
         </div>
       ) : data.items.length === 0 ? (
-        <p className="text-muted-foreground">{query || attention ? t('noMatch') : t('empty')}</p>
+        <p className="text-muted-foreground">{Object.keys(query).length > 0 ? t('noMatch') : t('empty')}</p>
       ) : (
         <>
           <p className="text-sm text-muted-foreground" aria-live="polite">

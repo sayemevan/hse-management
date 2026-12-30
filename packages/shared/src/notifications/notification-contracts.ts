@@ -115,6 +115,8 @@ export const NOTIFICATION_TYPES = [
   'emergency.drill_not_recorded',
   'emergency.response_started',
   'emergency.response_closed',
+  // Sprint 17 (O-327)
+  'document.version_added',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -235,6 +237,10 @@ export interface NotificationParams {
   responseReference?: string;
   responseTitle?: string;
   responseType?: string;
+  // Sprint 17
+  documentReference?: string;
+  documentTitle?: string;
+  documentVersion?: number;
 }
 
 export const notificationListQuerySchema = z.object({

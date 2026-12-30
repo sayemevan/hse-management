@@ -1,5 +1,6 @@
-import { and, asc, eq, inArray, isNull, like, or } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
+import { normalizedColumn, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
 import { user } from './identity.schema';
@@ -81,11 +82,11 @@ export class WorkforceUserLinks {
       isNull(user.workforceMemberId),
       inArray(user.status, ['active', 'pending_invitation']),
     ];
-    if (search) {
-      const pattern = `%${search.replace(/[%_]/g, '')}%`;
-      const match = or(like(user.fullName, pattern), like(user.email, pattern));
-      if (match) conditions.push(match);
-    }
+    const match = searchCondition(
+      normalizedColumn(sql`${user.fullName} || ' ' || ${user.email}`),
+      search,
+    );
+    if (match) conditions.push(match);
     return this.db
       .select({ id: user.id, fullName: user.fullName, email: user.email })
       .from(user)

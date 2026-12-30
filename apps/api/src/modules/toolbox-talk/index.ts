@@ -20,6 +20,11 @@ import { ProjectDirectory, registerPlaceUsage } from '../project';
 import { registerRiskAssessmentUsage } from '../risk-assessment';
 import { toolboxTalk, toolboxTalkAttendee } from './toolbox-talk.schema';
 import { mayViewTalk, toolboxTalkAccess } from './toolbox-talk.service';
+import { registerSearchSource } from '../../platform/search';
+import { toolboxTalkSearchSource } from './toolbox-talk-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(toolboxTalkSearchSource);
 
 // T-39: a place used by any toolbox talk (cancelled included) can't be deleted.
 registerPlaceUsage({

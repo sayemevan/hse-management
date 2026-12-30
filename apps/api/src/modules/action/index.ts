@@ -19,6 +19,11 @@ import { type ProjectRow, registerPlaceUsage } from '../project';
 import { ActionContext, type ActionDeps } from './action-context';
 import { ActionRepository } from './action.repository';
 import { ActionService } from './action.service';
+import { registerSearchSource } from '../../platform/search';
+import { actionSearchSource } from './action-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(actionSearchSource);
 
 // O-112: a place used by any action (voided included) can't be deleted (T-39).
 registerPlaceUsage({

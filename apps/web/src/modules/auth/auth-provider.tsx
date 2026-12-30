@@ -12,7 +12,10 @@ import {
 } from 'react';
 
 import { ApiClientError } from '@/services/api-client';
+import { forgetFilters } from '@/modules/filters/filter-memory';
 import { forgetOfflineSession, usableOfflineProfile } from '@/modules/offline/offline-profile';
+
+import { forgetSearches } from '@/modules/search/recent-searches';
 
 import { clearAccessToken, onSessionEnded, refreshAccessToken } from './auth-session';
 import { authService } from './auth.service';
@@ -119,6 +122,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await forgetOfflineSession().catch(() => undefined);
       await authService.logout();
     } finally {
+      // US-079 FR-5: searches and list filters don't stay for the next person.
+      forgetSearches();
+      forgetFilters();
       setUserState(null);
       setOffline(false);
       setStatus('signed-out');

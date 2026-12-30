@@ -269,6 +269,23 @@ Migrations: `0026_sprint15_equipment.sql` (tables and the inspection columns) an
 
 Migrations: `0028_sprint16_environment_emergency.sql` (tables and columns) and `0029_sprint16_seed_permissions_triggers.sql` (nine permissions with their default rows, platform permissions moved down nine places, kinds, topics and the emergency mark set on existing rows, and the T-150 triggers: nothing is deleted, voided waste records, submitted and approved plans, closed drills and closed responses don't change, log entries are append-only, an action's topic is fixed).
 
+## Tables (Sprint 17)
+
+| Table               | Module   | Purpose                                                 | Notes                                                                                                                                                                                                                                       |
+| ------------------- | -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `document`          | document | A document of the company library or a project (US-075) | `project_id` null = company library. `number` (`DOC`) per library, optional `own_number` unique in its library (partial indexes), `tags` JSON, `access`, `current_version_id`, `search_key`, delete columns, `files_removed_at`, `version`. |
+| `document_version`  | document | Versions (US-111)                                       | File facts copied from `file`, `checksum`, `note`, `reused_from`. A trigger refuses `UPDATE`: a stored version never changes.                                                                                                               |
+| `document_category` | document | Company categories (US-076)                             | Names in one or both languages, `status`, `position`, `seed_key` (ten seeded, once per company through `seed_mark`).                                                                                                                        |
+| `document_folder`   | document | Folders, three levels                                   | `parent_key` and `name_key` keep names unique per level.                                                                                                                                                                                    |
+| `document_access`   | document | Who may see a restricted document (US-112)              | `kind` role or user, `subject`. No rows: document managers and the uploader only.                                                                                                                                                           |
+| `document_follower` | document | Who hears about new versions                            | Key (`document_id`, `user_id`).                                                                                                                                                                                                             |
+| `saved_filter`      | search   | Personal filters (US-081)                               | `list_key`, `params` JSON, `project_id` when a value belongs to a project, one default per list.                                                                                                                                            |
+| `company_counter`   | platform | Numbers of company-wide records                         | As `record_counter`, without a project.                                                                                                                                                                                                     |
+
+`project`, `inspection`, `permit`, `risk_assessment`, `safety_event`, `toolbox_talk` and `emergency_drill` gained `search_key`; the existing keys of `action`, `equipment`, `toolbox_talk_topic`, `waste_record` and `workforce_member` were refilled, so every list folds Arabic spelling the same way (T-159).
+
+Migrations: `0030_sprint17_documents_search.sql` (tables and columns) and `0031_sprint17_seed_triggers_search_keys.sql` (seven permissions with their default rows, triggers, search keys of existing rows). A test runs the key updates again and compares them with what the application writes.
+
 ## TODO
 
 - [ ] ERD for company and project (Sprints 2–5)

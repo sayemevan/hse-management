@@ -131,6 +131,10 @@ const REVIEWED_ALLOWED = [
   'POST /notifications/read-all',
   'POST /notifications/:id/read',
   'PUT /me/last-project',
+  // Sprint 17: a personal setting, not a safety record (US-081)
+  'POST /me/saved-filters',
+  'PATCH /me/saved-filters/:filterId',
+  'DELETE /me/saved-filters/:filterId',
 ];
 
 /** Company write routes that read-only mode blocks (every other one). */
@@ -440,6 +444,34 @@ const REVIEWED_BLOCKED = [
   'POST /projects/:id/equipment/:equipmentId/report-unsafe',
   'POST /projects/:id/equipment/:equipmentId/holds/:recordId/files',
   'POST /projects/:id/equipment/:equipmentId/holds/:recordId/actions',
+  // Sprint 17
+  'POST /documents',
+  'POST /documents/folders',
+  'PATCH /documents/folders/:folderId',
+  'DELETE /documents/folders/:folderId',
+  'POST /documents/move',
+  'PATCH /documents/:documentId',
+  'DELETE /documents/:documentId',
+  'POST /documents/:documentId/versions',
+  'PUT /documents/:documentId/follow',
+  'DELETE /documents/:documentId/follow',
+  'PUT /documents/:documentId/access',
+  'POST /projects/:id/documents',
+  'POST /projects/:id/documents/folders',
+  'PATCH /projects/:id/documents/folders/:folderId',
+  'DELETE /projects/:id/documents/folders/:folderId',
+  'POST /projects/:id/documents/move',
+  'PATCH /projects/:id/documents/:documentId',
+  'DELETE /projects/:id/documents/:documentId',
+  'POST /projects/:id/documents/:documentId/versions',
+  'PUT /projects/:id/documents/:documentId/follow',
+  'DELETE /projects/:id/documents/:documentId/follow',
+  'PUT /projects/:id/documents/:documentId/access',
+  'POST /documents/:id/restore',
+  'POST /document-settings/categories',
+  'PATCH /document-settings/categories/:id',
+  'POST /document-settings/categories/:id/retire',
+  'POST /document-settings/categories/:id/reactivate',
 ];
 
 /** Base-domain only, never reached in a company context. */

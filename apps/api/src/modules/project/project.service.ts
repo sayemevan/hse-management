@@ -29,7 +29,12 @@ import {
   ProjectCodeTakenError,
 } from './project.errors';
 import { PlaceDirectory } from './place-directory';
-import { type ProjectChanges, ProjectRepository } from './project.repository';
+import {
+  type ProjectChanges,
+  type ProjectListFilter,
+  ProjectRepository,
+  projectSearchKey,
+} from './project.repository';
 import type { ProjectRow } from './project.schema';
 
 export interface ProjectServiceDeps {
@@ -90,7 +95,10 @@ export class ProjectService {
   async list(
     company: TenantCompany,
     principal: Principal,
-    query: { search?: string; statuses: ProjectStatus[]; page: number; pageSize: number },
+    query: Omit<ProjectListFilter, 'projectIds' | 'limit' | 'offset'> & {
+      page: number;
+      pageSize: number;
+    },
   ): Promise<{ items: ProjectListItemDto[]; total: number }> {
     const access = await this.deps.resolver.projectAccess(
       principal.userId,
@@ -101,6 +109,11 @@ export class ProjectService {
       projectIds: access.allProjects ? null : access.projectIds,
       search: query.search,
       statuses: query.statuses,
+      client: query.client,
+      startFrom: query.startFrom,
+      startTo: query.startTo,
+      endFrom: query.endFrom,
+      endTo: query.endTo,
       limit: query.pageSize,
       offset: (query.page - 1) * query.pageSize,
     });
@@ -397,7 +410,14 @@ export class ProjectService {
       await new UnitOfWork(this.deps.db)
         .add(
           this.projects.guardVersion(companyId, id, version),
-          this.projects.update(companyId, id, version, changes, principal.userId, now),
+          this.projects.update(
+            companyId,
+            id,
+            version,
+            { ...changes, searchKey: projectSearchKey({ ...current, ...changes }) },
+            principal.userId,
+            now,
+          ),
           this.audit.entry({
             action: audit.action,
             actorUserId: principal.userId,

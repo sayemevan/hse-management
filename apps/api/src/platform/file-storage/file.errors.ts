@@ -1,6 +1,7 @@
 import { ErrorCode } from '@hse/shared';
 
 import { AppError } from '../../core/errors/app-error';
+import { fileTypeName } from './file-type';
 
 const MB = 1024 * 1024;
 
@@ -15,7 +16,7 @@ export class FileTooLargeError extends AppError {
 
 export class FileTypeNotAllowedError extends AppError {
   constructor(contentTypes: readonly string[]) {
-    const types = contentTypes.map((type) => type.split('/')[1]?.toUpperCase()).join(', ');
+    const types = contentTypes.map(fileTypeName).join(', ');
     super(
       ErrorCode.FILE_TYPE_NOT_ALLOWED,
       415,

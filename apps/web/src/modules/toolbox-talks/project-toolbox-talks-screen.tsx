@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  TOOLBOX_TALK_CATEGORIES,
   TOOLBOX_TALK_FILTERS,
   TOOLBOX_TALK_LIMITS,
   type ToolboxTalkCountsDto,
@@ -11,16 +12,18 @@ import {
 import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 
 import { FormField } from '@/components/form/form-field';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, useOptions, usePeopleOptions, usePlaceDef } from '@/modules/filters/filter-defs';
+import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useCurrentProject } from '@/modules/projects/project-context';
 import { FormDialog, todayIso } from '@/modules/workforce/workforce-ui';
@@ -44,10 +47,47 @@ export function ProjectToolboxTalksScreen() {
   const errorMessage = useErrorMessage();
   const readOnly = useReadOnly();
   const { project } = useCurrentProject();
-  const [filter, setFilter] = useState<ToolboxTalkFilter | null>(null);
-  const [search, setSearch] = useState('');
-  const [mine, setMine] = useState(false);
-  const [all, setAll] = useState(false);
+  const filters = useListFilters('toolbox_talks', { projectId: project.id });
+  const { query, ready, values, set } = filters;
+  const filter = values.filter;
+  const tt = useTranslations('toolboxTalks');
+  const text = useTalkText();
+  const people = usePeopleOptions();
+  const place = usePlaceDef(project.id);
+  const topics = useOptions(
+    useCallback(
+      () =>
+        toolboxTalksService
+          .topics(project.id)
+          .then((all) => all.map((topic) => ({ value: topic.id, label: text(topic.title) }))),
+      [project.id, text],
+    ),
+  );
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: 'select',
+        name: 'filter',
+        label: t('show'),
+        options: TOOLBOX_TALK_FILTERS.map((value) => ({ value, label: t(`filters.${value}`) })),
+        chipOnly: true,
+      },
+      { kind: 'dates', label: t('date'), from: 'from', to: 'to', period: true },
+      {
+        kind: 'select',
+        name: 'category',
+        label: t('category'),
+        options: TOOLBOX_TALK_CATEGORIES.map((value) => ({ value, label: tt(`category.${value}`) })),
+      },
+      { kind: 'select', name: 'topic', label: t('topic'), options: topics, partial: true },
+      { kind: 'select', name: 'conductor', label: t('conductor'), options: people, partial: true },
+      place,
+      { kind: 'select', name: 'attendee', label: t('attendee'), options: null, chipOnly: true },
+      { kind: 'check', name: 'mine', label: t('mine') },
+      { kind: 'check', name: 'all', label: t('showAll') },
+    ],
+    [t, tt, topics, people, place],
+  );
   const [page, setPage] = useState<ToolboxTalkPageDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -57,21 +97,22 @@ export function ProjectToolboxTalksScreen() {
   const canRun = canConduct && ['mobilization', 'active', 'on_hold'].includes(project.status) && !readOnly;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      toolboxTalksService.list(project.id, { filter, search: search.trim(), mine, all, limit: 50 }).then(
-        (result) => {
-          setPage(result);
-          setError(null);
-        },
-        (failure: unknown) => {
-          setError(errorMessage(failure));
-        },
-      );
-    }, 200);
+    if (!ready) return;
+    const state = { gone: false };
+    toolboxTalksService.list(project.id, { ...query, limit: 50 }).then(
+      (result) => {
+        if (state.gone) return;
+        setPage(result);
+        setError(null);
+      },
+      (failure: unknown) => {
+        if (!state.gone) setError(errorMessage(failure));
+      },
+    );
     return () => {
-      window.clearTimeout(timer);
+      state.gone = true;
     };
-  }, [project.id, filter, search, mine, all, errorMessage]);
+  }, [project.id, ready, query, errorMessage]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,14 +130,15 @@ export function ProjectToolboxTalksScreen() {
         ) : null}
       </div>
       {error ? <Alert tone="danger">{error}</Alert> : null}
-      <div className="flex flex-wrap gap-2">
+      <FilterBar filters={filters} defs={defs} searchLabel={t('search')}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {TOOLBOX_TALK_FILTERS.map((name) => (
           <button
             key={name}
             type="button"
             aria-pressed={filter === name}
             onClick={() => {
-              setFilter(filter === name ? null : name);
+              set({ filter: filter === name ? null : name });
             }}
             className={cn(
               'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium',
@@ -108,32 +150,7 @@ export function ProjectToolboxTalksScreen() {
           </button>
         ))}
       </div>
-      <Input
-        aria-label={t('search')}
-        placeholder={t('search')}
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
-        }}
-      />
-      <div className="flex flex-wrap gap-4">
-        <Checkbox
-          id="talks-mine"
-          label={t('mine')}
-          checked={mine}
-          onChange={(e) => {
-            setMine(e.target.checked);
-          }}
-        />
-        <Checkbox
-          id="talks-all"
-          label={t('showAll')}
-          checked={all}
-          onChange={(e) => {
-            setAll(e.target.checked);
-          }}
-        />
-      </div>
+      </FilterBar>
       {!page ? (
         <div className="flex items-center gap-3" role="status">
           <Spinner />
@@ -148,6 +165,23 @@ export function ProjectToolboxTalksScreen() {
           ))}
         </ul>
       )}
+      {page && page.items.length < page.total ? (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            toolboxTalksService.list(project.id, { ...query, limit: 50, offset: page.items.length }).then(
+              (next) => {
+                setPage({ ...next, items: [...page.items, ...next.items] });
+              },
+              (failure: unknown) => {
+                setError(errorMessage(failure));
+              },
+            );
+          }}
+        >
+          {t('more')}
+        </Button>
+      ) : null}
       {creating ? (
         <NewTalkDialog
           projectId={project.id}

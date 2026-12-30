@@ -29,6 +29,11 @@ import {
 } from "./risk-assessment.service";
 import { RiskAssessmentContext } from "./risk-assessment-context";
 import { controlLabel } from "./risk-assessment-workflow";
+import { registerSearchSource } from "../../platform/search";
+import { riskAssessmentSearchSource } from "./risk-assessment-search";
+
+// PLT-44: one source of global search.
+registerSearchSource(riskAssessmentSearchSource);
 
 // T-39: a place used by any revision (cancelled included) can't be deleted.
 registerPlaceUsage({

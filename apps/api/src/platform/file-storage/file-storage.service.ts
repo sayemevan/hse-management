@@ -7,7 +7,7 @@ import type { Statement } from '../../database/unit-of-work';
 import { FILE_CATEGORIES, type FileCategory, QUOTA_EXEMPT_CATEGORIES } from './file-categories';
 import { FileEmptyError, FileTooLargeError, FileTypeNotAllowedError } from './file.errors';
 import { file, type FileRow } from './file.schema';
-import { cleanFileName, detectFileType } from './file-type';
+import { cleanFileName, detectFileType, detectOfficeType } from './file-type';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Soft-deleted files keep their bytes this long before housekeeping removes them (PLT-07 FR-1). */
@@ -58,7 +58,7 @@ export class FileStorageService {
     if (bytes.byteLength === 0) throw new FileEmptyError();
     if (bytes.byteLength > rules.maxBytes) throw new FileTooLargeError(rules.maxBytes);
 
-    const contentType = detectFileType(bytes.subarray(0, 16));
+    const contentType = detectFileType(bytes.subarray(0, 16)) ?? detectOfficeType(bytes);
     if (!contentType || !(rules.contentTypes as readonly string[]).includes(contentType)) {
       throw new FileTypeNotAllowedError(rules.contentTypes);
     }

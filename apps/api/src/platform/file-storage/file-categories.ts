@@ -1,4 +1,5 @@
 import {
+  DOCUMENT_FILE_RULES,
   ACTION_FILE_RULES,
   EMERGENCY_FILE_RULES,
   EQUIPMENT_FILE_RULES,
@@ -132,6 +133,12 @@ export const FILE_CATEGORIES = {
     contentTypes: EMERGENCY_FILE_RULES.contentTypes,
     cacheControl: 'private, no-store',
   },
+  // Sprint 17 (O-313): documents, the only category with Word and Excel files (T-156).
+  document_file: {
+    maxBytes: DOCUMENT_FILE_RULES.maxBytes,
+    contentTypes: DOCUMENT_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -165,4 +172,5 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'equipment_file',
   'waste_file',
   'emergency_file',
+  'document_file',
 ];

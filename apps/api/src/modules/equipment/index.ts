@@ -21,6 +21,11 @@ import { equipmentLabel } from './equipment-context';
 import { EquipmentDirectory } from './equipment-directory';
 import { equipmentInspectionSubject } from './equipment-subject';
 import { equipment, equipmentAssignment, equipmentHold } from './equipment.schema';
+import { registerSearchSource } from '../../platform/search';
+import { equipmentSearchSource } from './equipment-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(equipmentSearchSource);
 
 registerInspectionSubject(equipmentInspectionSubject);
 

@@ -2,6 +2,7 @@ import { type RiskBandKey, riskAssessmentReference } from "@hse/shared";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import type { Principal } from "../../core/auth/principal";
+import { searchCondition } from "../../platform/search";
 import type { Database } from "../../database/client";
 import { PermissionResolver } from "../identity";
 import { ProjectDirectory } from "../project";
@@ -82,6 +83,24 @@ export class RiskAssessmentDirectory {
     return (await this.describeRows(companyId, [row]))[0] ?? null;
   }
 
+  /** Assessments with an approved revision in force (O-310: the Documents tab links to them). */
+  async countApproved(companyId: string, projectId: string): Promise<number> {
+    const row = await this.db
+      .select({ n: sql<number>`count(*)` })
+      .from(riskAssessment)
+      .where(
+        and(
+          eq(riskAssessment.companyId, companyId),
+          eq(riskAssessment.projectId, projectId),
+          eq(riskAssessment.status, "approved"),
+          isNull(riskAssessment.retiredAt),
+          isNull(riskAssessment.cancelledAt),
+        ),
+      )
+      .get();
+    return row?.n ?? 0;
+  }
+
   /** The approved revision in force of an assessment, if any. */
   async currentApproved(
     companyId: string,
@@ -109,9 +128,6 @@ export class RiskAssessmentDirectory {
     projectId: string,
     options: { query?: string; limit?: number } = {},
   ): Promise<RiskAssessmentDescription[]> {
-    const like = options.query
-      ? `%${options.query.replace(/[%_]/g, "")}%`
-      : null;
     const rows = await this.db
       .select()
       .from(riskAssessment)
@@ -121,7 +137,7 @@ export class RiskAssessmentDirectory {
           eq(riskAssessment.projectId, projectId),
           eq(riskAssessment.status, "approved"),
           isNull(riskAssessment.retiredAt),
-          like ? sql`${riskAssessment.title} like ${like}` : undefined,
+          searchCondition(riskAssessment.searchKey, options.query),
         ),
       )
       .orderBy(desc(riskAssessment.number))

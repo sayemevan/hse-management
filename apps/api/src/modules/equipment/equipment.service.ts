@@ -1,3 +1,4 @@
+import { searchCondition } from '../../platform/search';
 import {
   ACTIVITY_ACTIONS,
   acceptsRecords,
@@ -165,8 +166,8 @@ export class EquipmentService {
     const conditions = [...base];
     if (query.filter) conditions.push(filters[query.filter]);
     if (query.category) conditions.push(eq(equipment.categoryId, query.category));
-    const search = query.search ? normalizeSearchText(query.search) : '';
-    if (search) conditions.push(sql`instr(equipment.search_key, ${search}) > 0`);
+    const text = searchCondition(equipment.searchKey, query.search);
+    if (text) conditions.push(text);
     const n = (condition: SQL) =>
       sql<number>`coalesce(sum(case when ${condition} then 1 else 0 end), 0)`;
     const [rows, total, counts] = await Promise.all([

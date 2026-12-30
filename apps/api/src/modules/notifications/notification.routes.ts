@@ -23,6 +23,7 @@ import {
 } from '../../platform/notification';
 import { permissionResolverFor, userNames, validateIdentitySession } from '../identity';
 import { ActionDirectory } from '../action';
+import { DocumentDirectory } from '../document';
 import { EmergencyDirectory } from '../emergency';
 import { EquipmentDirectory } from '../equipment';
 import { InspectionDirectory } from '../inspection';
@@ -89,6 +90,8 @@ type Target =
       route: (row: NotificationRow, params: NotificationParams) => string;
     }
   | { kind: 'emergency' }
+  /** Sprint 17: the document page, if the reader may still view it (T-154). */
+  | { kind: 'document' }
   | { kind: 'none' };
 
 const TARGETS: Record<NotificationType, Target> = {
@@ -225,6 +228,8 @@ const TARGETS: Record<NotificationType, Target> = {
   'emergency.drill_not_recorded': { kind: 'emergency' },
   'emergency.response_started': { kind: 'emergency' },
   'emergency.response_closed': { kind: 'emergency' },
+  // Sprint 17 (O-327)
+  'document.version_added': { kind: 'document' },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {
@@ -297,6 +302,16 @@ async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<Not
       return granted.has('projects.view') && granted.has('projects.equipment.view')
         ? { route: `/projects/${row.projectId}/equipment?filter=${target.filter}`, access: true }
         : { route: null, access: false };
+    }
+    case 'document': {
+      const route = row.entityId
+        ? await new DocumentDirectory(createDatabase(c.env.DB), resolver).viewableRoute(
+            c.get('principal'),
+            company.id,
+            row.entityId,
+          )
+        : null;
+      return { route, access: route !== null };
     }
     case 'emergency': {
       const route = await new EmergencyDirectory(createDatabase(c.env.DB), resolver).viewableRoute(

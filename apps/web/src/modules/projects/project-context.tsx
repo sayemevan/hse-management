@@ -202,6 +202,15 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
       show: project.myPermissions.includes('projects.emergency.view'),
       prefix: true,
     },
+    // Sprint 17 (PLT-43): `.manage` includes `.view`.
+    {
+      href: `${base}/documents`,
+      label: t('documents'),
+      show:
+        project.myPermissions.includes('projects.documents.view') ||
+        project.myPermissions.includes('projects.documents.manage'),
+      prefix: true,
+    },
     {
       href: `${base}/timeline`,
       label: t('timeline'),

@@ -8,6 +8,12 @@
  * and `requireProjectPermission` for routes at project scope. `project` (the table) is
  * exported for foreign-key references only.
  */
+import { registerSearchSource } from '../../platform/search';
+import { projectSearchSource } from './project-search';
+
+// PLT-44: one source of global search.
+registerSearchSource(projectSearchSource);
+
 export { ProjectArchivedError } from './project.errors';
 export { RecordNumbers, withRecordNumber } from './record-numbers';
 export { recordCounter } from './record-counter.schema';

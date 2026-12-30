@@ -1,3 +1,4 @@
+import { searchCondition } from "../../platform/search";
 import {
   ACTIVITY_ACTIONS,
   type ActivityEntryDto,
@@ -17,7 +18,7 @@ import {
   type MyRiskAssessmentsPageDto,
   type MyRiskAssessmentsQuery,
   type MyRiskAssessmentTab,
-  parseRiskAssessmentNumber,
+  recordNumberFor,
   type PlaceSelection,
   rateRisk,
   RISK_ASSESSMENT_LIMITS,
@@ -44,6 +45,8 @@ import {
   type riskTeamRequestSchema,
   type updateRiskAssessmentRequestSchema,
   type worksheetRequestSchema,
+  normalizeSearchText,
+  zonedDayStart,
 } from "@hse/shared";
 import {
   and,
@@ -55,6 +58,8 @@ import {
   or,
   type SQL,
   sql,
+  gte,
+  lt,
 } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -285,6 +290,46 @@ export function residualColumns(c: RatingColumns) {
     residualBand: c.band,
     residualBandLabel: c.bandLabel,
   };
+}
+
+export function teamAssessmentIds(userId: string): SQL {
+  return sql`${riskAssessment.id} in (select assessment_id from risk_assessment_member where user_id = ${userId})`;
+}
+
+/** O-205: readers without draft rights see approved revisions and their own drafts. */
+export function riskAssessmentVisibility(
+  userId: string,
+  granted: ReadonlySet<string>,
+): SQL | undefined {
+  if (
+    granted.has("projects.risk_assessments.prepare") ||
+    granted.has("projects.risk_assessments.approve") ||
+    granted.has("projects.risk_assessments.manage")
+  )
+    return undefined;
+  const own = or(
+    eq(riskAssessment.ownerId, userId),
+    teamAssessmentIds(userId),
+  );
+  if (!granted.has("projects.risk_assessments.view")) return own;
+  return or(
+    and(
+      inArray(riskAssessment.status, ["approved", "superseded"]),
+      isNull(riskAssessment.cancelledAt),
+    ),
+    own,
+  );
+}
+
+/** The current revision of each series: approved and in force, else the open one. */
+export function currentRiskAssessment(): SQL {
+  return sql`(${riskAssessment.cancelledAt} is null and ${riskAssessment.retiredAt} is null and (
+    ${riskAssessment.status} = 'approved'
+    or (${riskAssessment.status} in ('draft', 'submitted') and not exists (
+      select 1 from risk_assessment other
+      where other.series_id = ${riskAssessment.seriesId} and other.status = 'approved' and other.retired_at is null
+    ))
+  ))`;
 }
 
 /** PLT-35, US-059 – US-062: assessments, access, worksheet, files, lists, history. */
@@ -979,46 +1024,6 @@ export class RiskAssessmentService {
 
   // ---- Register (PLT-35) and My risk assessments -----------------------------------------
 
-  private teamAssessmentIds(userId: string): SQL {
-    return sql`${riskAssessment.id} in (select assessment_id from risk_assessment_member where user_id = ${userId})`;
-  }
-
-  /** O-205: readers without draft rights see approved revisions and their own drafts. */
-  private visibilityCondition(
-    userId: string,
-    granted: ReadonlySet<string>,
-  ): SQL | undefined {
-    if (
-      granted.has("projects.risk_assessments.prepare") ||
-      granted.has("projects.risk_assessments.approve") ||
-      granted.has("projects.risk_assessments.manage")
-    )
-      return undefined;
-    const own = or(
-      eq(riskAssessment.ownerId, userId),
-      this.teamAssessmentIds(userId),
-    );
-    if (!granted.has("projects.risk_assessments.view")) return own;
-    return or(
-      and(
-        inArray(riskAssessment.status, ["approved", "superseded"]),
-        isNull(riskAssessment.cancelledAt),
-      ),
-      own,
-    );
-  }
-
-  /** The current revision of each series: approved and in force, else the open one. */
-  private currentCondition(): SQL {
-    return sql`(${riskAssessment.cancelledAt} is null and ${riskAssessment.retiredAt} is null and (
-      ${riskAssessment.status} = 'approved'
-      or (${riskAssessment.status} in ('draft', 'submitted') and not exists (
-        select 1 from risk_assessment other
-        where other.series_id = ${riskAssessment.seriesId} and other.status = 'approved' and other.retired_at is null
-      ))
-    ))`;
-  }
-
   async counts(
     tenant: TenantCompany,
     project: RiskAssessmentProject,
@@ -1065,14 +1070,14 @@ export class RiskAssessmentService {
       tenant.id,
       project.id,
     );
-    const visibility = this.visibilityCondition(principal.userId, granted);
+    const visibility = riskAssessmentVisibility(principal.userId, granted);
     const today = this.ctx.today(tenant);
     const conditions: (SQL | undefined)[] = [
       eq(riskAssessment.companyId, tenant.id),
       eq(riskAssessment.projectId, project.id),
       visibility,
     ];
-    if (!query.all) conditions.push(this.currentCondition());
+    if (!query.all) conditions.push(currentRiskAssessment());
     switch (query.filter) {
       case "draft":
         conditions.push(
@@ -1109,6 +1114,20 @@ export class RiskAssessmentService {
       default:
         break;
     }
+    if (query.from)
+      conditions.push(
+        gte(
+          riskAssessment.approvedAt,
+          new Date(zonedDayStart(query.from, tenant.timeZone)),
+        ),
+      );
+    if (query.to)
+      conditions.push(
+        lt(
+          riskAssessment.approvedAt,
+          new Date(zonedDayStart(addIsoDays(query.to, 1), tenant.timeZone)),
+        ),
+      );
     if (query.kind) conditions.push(eq(riskAssessment.kind, query.kind));
     if (query.band)
       conditions.push(eq(riskAssessment.highestResidual, query.band));
@@ -1122,15 +1141,10 @@ export class RiskAssessmentService {
       );
     }
     if (query.search) {
-      const number = parseRiskAssessmentNumber(query.search);
-      const like = `%${query.search.replace(/[%_]/g, "")}%`;
+      const number = recordNumberFor("risk_assessment", query.search);
+      const text = searchCondition(riskAssessment.searchKey, query.search);
       conditions.push(
-        number !== null
-          ? or(
-              eq(riskAssessment.number, number),
-              sql`${riskAssessment.title} like ${like}`,
-            )
-          : sql`${riskAssessment.title} like ${like}`,
+        number !== null ? or(eq(riskAssessment.number, number), text) : text,
       );
     }
     const where = and(...conditions);
@@ -1208,7 +1222,7 @@ export class RiskAssessmentService {
             ...common,
             inArray(riskAssessment.status, ["draft", "submitted"]),
             isNull(riskAssessment.cancelledAt),
-            or(eq(riskAssessment.ownerId, me), this.teamAssessmentIds(me)),
+            or(eq(riskAssessment.ownerId, me), teamAssessmentIds(me)),
           );
         case "to_approve":
           return and(
@@ -1218,7 +1232,7 @@ export class RiskAssessmentService {
             approveScope,
             sql`${riskAssessment.ownerId} <> ${me}`,
             sql`coalesce(${riskAssessment.submittedBy}, '') <> ${me}`,
-            sql`not (${this.teamAssessmentIds(me)})`,
+            sql`not (${teamAssessmentIds(me)})`,
           );
         case "review_due":
           return and(
@@ -1292,15 +1306,10 @@ export class RiskAssessmentService {
     ];
     if (query.kind) conditions.push(eq(riskAssessment.kind, query.kind));
     if (query.search) {
-      const number = parseRiskAssessmentNumber(query.search);
-      const like = `%${query.search.replace(/[%_]/g, "")}%`;
+      const number = recordNumberFor("risk_assessment", query.search);
+      const text = searchCondition(riskAssessment.searchKey, query.search);
       conditions.push(
-        number !== null
-          ? or(
-              eq(riskAssessment.number, number),
-              sql`${riskAssessment.title} like ${like}`,
-            )
-          : sql`${riskAssessment.title} like ${like}`,
+        number !== null ? or(eq(riskAssessment.number, number), text) : text,
       );
     }
     const rows = await this.ctx.db
@@ -1589,6 +1598,7 @@ export class RiskAssessmentService {
       const number = await this.ctx.numbers.peek(project.id, "risk_assessment");
       const row: RiskAssessmentRow = {
         id,
+        searchKey: "",
         companyId: tenant.id,
         projectId: project.id,
         seriesId: id,
@@ -1630,7 +1640,9 @@ export class RiskAssessmentService {
       await new UnitOfWork(this.ctx.db)
         .add(
           this.ctx.numbers.claim(project.id, "risk_assessment", number),
-          this.ctx.db.insert(riskAssessment).values(row),
+          this.ctx.db
+            .insert(riskAssessment)
+            .values({ ...row, searchKey: normalizeSearchText(row.title) }),
           ...content,
           ...this.ctx.record(principal.userId, row, project, {
             audit: "risk_assessment.created",
@@ -1715,6 +1727,7 @@ export class RiskAssessmentService {
           .update(riskAssessment)
           .set({
             ...next,
+            searchKey: normalizeSearchText(updated.title),
             version: updated.version,
             updatedAt: now,
             updatedBy: principal.userId,

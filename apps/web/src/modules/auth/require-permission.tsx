@@ -23,14 +23,15 @@ export function RequirePermission({
   permission,
   children,
 }: {
-  permission: string;
+  /** One of them is enough. */
+  permission: string | readonly string[];
   children: ReactNode;
 }) {
   const t = useTranslations('platformRegistrations');
   const { user } = useAuth();
   const company = useCompany();
 
-  if (!company || !hasPermission(user, permission)) {
+  if (!company || ![permission].flat().some((code) => hasPermission(user, code))) {
     return (
       <div className="flex flex-col items-start gap-4">
         <ShieldAlert aria-hidden className="size-10 text-danger" />

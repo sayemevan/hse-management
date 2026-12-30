@@ -151,6 +151,8 @@ export const inspection = sqliteTable(
     subjectModule: text('subject_module'),
     subjectId: text('subject_id'),
     subjectLabel: text('subject_label'),
+    /** T-159: normalised text for search. */
+    searchKey: text('search_key').notNull().default(''),
     /** T-131: set by the server on submit, cleared on withdraw or return. */
     subjectVerdict: text('subject_verdict', { enum: INSPECTION_VERDICTS }),
     offline: integer('offline', { mode: 'boolean' }).notNull().default(false),

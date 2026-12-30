@@ -25,6 +25,7 @@ import {
 } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
+import { normalizedColumn, searchCondition } from '../../platform/search';
 import {
   workforceAssignment,
   type WorkforceAssignmentRow,
@@ -70,10 +71,6 @@ export function searchKeyOf(values: {
   return normalizeSearchText(
     [values.fullName, values.altName, values.employeeId, values.employer].filter(Boolean).join(' '),
   );
-}
-
-function likePattern(search: string): string {
-  return `%${normalizeSearchText(search).replace(/[%_]/g, '')}%`;
 }
 
 /** Current = not voided and not replaced (T-48). */
@@ -150,8 +147,8 @@ export class WorkforceRepository {
     conditions.push(
       filters.archived ? isNotNull(workforceMember.archivedAt) : isNull(workforceMember.archivedAt),
     );
-    if (filters.search)
-      conditions.push(sql`${workforceMember.searchKey} LIKE ${likePattern(filters.search)}`);
+    const text = searchCondition(workforceMember.searchKey, filters.search);
+    if (text) conditions.push(text);
     if (filters.status) conditions.push(eq(workforceMember.status, filters.status));
     if (filters.category) conditions.push(eq(workforceMember.category, filters.category));
     if (filters.positionId) conditions.push(eq(workforceMember.jobPositionId, filters.positionId));
@@ -277,7 +274,6 @@ export class WorkforceRepository {
     field: 'employer' | 'department' | 'training',
     query: string,
   ): Promise<string[]> {
-    const pattern = `%${query.replace(/[%_]/g, '')}%`;
     if (field === 'training') {
       const rows = await this.db
         .selectDistinct({ value: workforceRecord.name })
@@ -286,7 +282,7 @@ export class WorkforceRepository {
           and(
             eq(workforceRecord.companyId, companyId),
             eq(workforceRecord.kind, 'training'),
-            sql`${workforceRecord.name} LIKE ${pattern}`,
+            searchCondition(normalizedColumn(workforceRecord.name), query),
           ),
         )
         .orderBy(asc(workforceRecord.name))
@@ -302,7 +298,7 @@ export class WorkforceRepository {
         and(
           eq(workforceMember.companyId, companyId),
           isNotNull(column),
-          sql`${column} LIKE ${pattern}`,
+          searchCondition(normalizedColumn(column), query),
         ),
       )
       .orderBy(asc(column))
@@ -318,7 +314,8 @@ export class WorkforceRepository {
       isNull(workforceMember.archivedAt),
       inArray(workforceMember.status, ['active', 'on_leave']),
     ];
-    if (search) conditions.push(sql`${workforceMember.searchKey} LIKE ${likePattern(search)}`);
+    const text = searchCondition(workforceMember.searchKey, search);
+    if (text) conditions.push(text);
     return this.db
       .select()
       .from(workforceMember)
@@ -412,8 +409,8 @@ export class WorkforceRepository {
       );
     }
     if (query.positionId) conditions.push(eq(workforceAssignment.jobPositionId, query.positionId));
-    if (query.search)
-      conditions.push(sql`${workforceMember.searchKey} LIKE ${likePattern(query.search)}`);
+    const text = searchCondition(workforceMember.searchKey, query.search);
+    if (text) conditions.push(text);
     if (query.attention) conditions.push(attentionCondition(scope));
     const where = and(...conditions);
     const [rows, count] = await Promise.all([

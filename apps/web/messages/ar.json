@@ -107,7 +107,9 @@
     "myPpe": "معدات الوقاية الخاصة بي",
     "equipment": "سجل المعدات",
     "equipmentCategories": "فئات المعدات",
-    "wasteTypes": "أنواع النفايات"
+    "wasteTypes": "أنواع النفايات",
+    "documents": "مستندات الشركة",
+    "documentCategories": "فئات المستندات"
   },
   "changePassword": {
     "title": "تغيير كلمة المرور",
@@ -373,7 +375,20 @@
     "DRILL_PARTICIPANT_LIMIT": "الحد الأقصى للمشاركين هو {max}.",
     "RESPONSE_INCOMPLETE": "ملخص هذا السجل غير مكتمل بعد.",
     "RESPONSE_CLOSED": "هذا السجل مغلق ولا يمكن تغييره.",
-    "RESPONSE_ENTRY_LIMIT": "الحد الأقصى للقيود في السجل هو {max}."
+    "RESPONSE_ENTRY_LIMIT": "الحد الأقصى للقيود في السجل هو {max}.",
+    "DOCUMENT_LIMIT": "هذه المكتبة ممتلئة ({limit} مستند).",
+    "DOCUMENT_LOCKED": "هذا المستند محذوف ولا يمكن تغييره.",
+    "DOCUMENT_NUMBER_TAKEN": "مستند آخر في هذه المكتبة يحمل هذا الرقم.",
+    "DOCUMENT_CATEGORY_INACTIVE": "هذه الفئة موقوفة. اختر فئة أخرى.",
+    "DOCUMENT_CATEGORY_LIMIT": "الحد الأقصى للفئات هو {limit}.",
+    "DOCUMENT_FOLDER_LIMIT": "يمكن أن تضم المكتبة {limit} مجلد على {levels} مستويات.",
+    "DOCUMENT_FOLDER_NOT_EMPTY": "هذا المجلد ليس فارغًا. انقل مستنداته ومجلداته أولًا.",
+    "DOCUMENT_VERSION_LIMIT": "الحد الأقصى لإصدارات المستند هو {limit}.",
+    "DOCUMENT_SAME_FILE": "هذا الملف مطابق للإصدار الحالي.",
+    "DOCUMENT_RECOVERY_ENDED": "أُزيلت الملفات بعد {days} يومًا من حذف المستند، فلا يمكن استعادته.",
+    "SAVED_FILTER_LIMIT": "يمكنك حفظ {limit} من عوامل التصفية لكل قائمة.",
+    "SAVED_FILTER_NAME_TAKEN": "لديك عامل تصفية محفوظ بهذا الاسم.",
+    "nameTaken": "هذا الاسم مستخدم بالفعل."
   },
   "legal": {
     "termsTitle": "شروط الخدمة",
@@ -1172,7 +1187,8 @@
       "toolbox_talks": "الأحاديث التوعوية",
       "ppe": "معدات الوقاية",
       "environment": "البيئة",
-      "emergency": "الطوارئ"
+      "emergency": "الطوارئ",
+      "documents": "المستندات"
     },
     "company": {
       "view": {
@@ -1480,6 +1496,20 @@
           "label": "اعتماد خطة الطوارئ",
           "meaning": "اعتماد خطة الاستجابة للطوارئ أو إعادتها أو تأكيدها."
         }
+      },
+      "documents": {
+        "view": {
+          "label": "عرض مستندات المشروع",
+          "meaning": "عرض مستندات المشروع وتنزيلها."
+        },
+        "upload": {
+          "label": "رفع مستندات المشروع",
+          "meaning": "رفع المستندات وتغيير ما رفعوه."
+        },
+        "manage": {
+          "label": "إدارة مستندات المشروع",
+          "meaning": "تغيير أي مستند في المشروع وتقييده ونقله وحذفه، بما فيها المقيّدة."
+        }
       }
     },
     "workforce": {
@@ -1585,6 +1615,26 @@
           "meaning": "إضافة أنواع نفايات الشركة وتعديلها وإيقافها."
         }
       }
+    },
+    "documents": {
+      "view": {
+        "label": "عرض مستندات الشركة",
+        "meaning": "عرض مستندات مكتبة الشركة وتنزيلها."
+      },
+      "manage": {
+        "label": "إدارة مستندات الشركة",
+        "meaning": "رفع مستندات الشركة ومجلداتها وتغييرها وتقييدها وحذفها، بما فيها المقيّدة."
+      },
+      "settings": {
+        "manage": {
+          "label": "إدارة فئات المستندات",
+          "meaning": "إضافة فئات المستندات وتعديلها وإيقافها."
+        }
+      },
+      "restore": {
+        "label": "استعادة المستندات المحذوفة",
+        "meaning": "عرض المستندات المحذوفة للشركة وكل المشاريع واستعادتها."
+      }
     }
   },
   "projectTabs": {
@@ -1603,7 +1653,8 @@
     "ppe": "معدات الوقاية",
     "equipment": "المعدات",
     "environment": "البيئة",
-    "emergency": "الطوارئ"
+    "emergency": "الطوارئ",
+    "documents": "المستندات"
   },
   "switcher": {
     "choose": "المشاريع",
@@ -1733,7 +1784,8 @@
       "emergency_drill_overdue": "تمرين متأخر في {project}: {drills}.",
       "emergency_drill_not_recorded": "لم يُسجل بعد التمرين المخطط {drill} في {project}.",
       "emergency_response_started": "حالة طوارئ في {project}: {response}.",
-      "emergency_response_closed": "أُغلق سجل الاستجابة {response} في {project}."
+      "emergency_response_closed": "أُغلق سجل الاستجابة {response} في {project}.",
+      "document_version_added": "يتوفر الإصدار {version} من {document}."
     }
   },
   "placePicker": {
@@ -1880,7 +1932,8 @@
       "ppe": "معدات الوقاية",
       "equipment": "المعدات",
       "environment": "البيئة",
-      "emergency": "الطوارئ"
+      "emergency": "الطوارئ",
+      "documents": "المستندات"
     },
     "empty": "لم يحدث شيء في هذا المشروع بعد.",
     "loadMore": "عرض المزيد",
@@ -2172,7 +2225,11 @@
       "emergency_response_action_raised": "أنشأ {actor} الإجراء {ref} من {response}.",
       "emergency_response_file_added": "أضاف {actor} الملف {file} إلى {response}.",
       "emergency_response_file_removed": "أزال {actor} الملف {file} من {response}.",
-      "emergency_response_closed": "أغلق {actor} سجل الاستجابة {response}."
+      "emergency_response_closed": "أغلق {actor} سجل الاستجابة {response}.",
+      "document_created": "رفع {actor} المستند {document}.",
+      "document_version_added": "أضاف {actor} الإصدار {documentVersion} من {document}.",
+      "document_deleted": "حذف {actor} المستند {document}.",
+      "document_restored": "استعاد {actor} المستند {document}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -2554,7 +2611,8 @@
       "nameRequired": "أدخل اسمًا (حرفان على الأقل).",
       "name": "الاسم",
       "save": "حفظ"
-    }
+    },
+    "filterProject": "المشروع"
   },
   "actions": {
     "status": {
@@ -2563,7 +2621,8 @@
       "completed": "بانتظار التحقق",
       "verified": "تم التحقق",
       "closed": "مغلق",
-      "voided": "ملغى"
+      "voided": "ملغى",
+      "label": "الحالة"
     },
     "priority": {
       "low": "منخفضة",
@@ -2784,7 +2843,14 @@
       "priority": "الأولوية"
     },
     "topic": {
-      "environment": "بيئي"
+      "environment": "بيئي",
+      "label": "الموضوع"
+    },
+    "dueFilter": {
+      "overdue": "متأخر",
+      "due_today": "مستحق اليوم",
+      "due_soon": "مستحق قريبًا",
+      "on_track": "في الموعد"
     }
   },
   "comments": {
@@ -3346,7 +3412,11 @@
       "itemType": "بند تفتيش"
     },
     "outboxFallback": "تفتيش",
-    "allCategories": "كل الفئات"
+    "allCategories": "كل الفئات",
+    "filterStatus": "الحالة",
+    "filterDate": "التاريخ",
+    "filterCategory": "الفئة",
+    "searchLabel": "ابحث بالرقم أو النموذج"
   },
   "safetyEvents": {
     "underReview": "قيد المراجعة",
@@ -3552,7 +3622,13 @@
         "general": "بيئي وليس انسكابًا",
         "spill": "انسكابات",
         "significant": "انسكابات جسيمة"
-      }
+      },
+      "show": "إظهار",
+      "status": "الحالة",
+      "date": "تاريخ الحدث",
+      "reporter": "أبلغ عنه",
+      "type": "نوع الحدث",
+      "more": "تحميل المزيد"
     },
     "page": {
       "title": "حدث سلامة",
@@ -3890,7 +3966,10 @@
       "band": "أعلى خطر متبقٍّ",
       "anyBand": "أي خطر متبقٍّ",
       "showAll": "إظهار الملغاة والموقوفة والمستبدَلة",
-      "empty": "لا توجد تقييمات مطابقة."
+      "empty": "لا توجد تقييمات مطابقة.",
+      "show": "إظهار",
+      "approvedOn": "تاريخ الاعتماد",
+      "more": "تحميل المزيد"
     },
     "new": {
       "title": "تقييم مخاطر جديد",
@@ -4211,7 +4290,11 @@
       "anyCategory": "أي فئة",
       "mine": "الخاصة بي فقط",
       "showAll": "إظهار التصاريح الأقدم والملغاة والمرفوضة",
-      "empty": "لا توجد تصاريح مطابقة."
+      "empty": "لا توجد تصاريح مطابقة.",
+      "show": "إظهار",
+      "date": "تاريخ البدء",
+      "template": "نوع التصريح",
+      "more": "تحميل المزيد"
     },
     "new": {
       "title": "تصريح جديد",
@@ -4628,7 +4711,14 @@
         "awaiting_signatures": "بانتظار التوقيعات",
         "completed_week": "مكتملة هذا الأسبوع",
         "draft": "مسودات"
-      }
+      },
+      "show": "إظهار",
+      "date": "التاريخ",
+      "category": "الفئة",
+      "topic": "الموضوع",
+      "conductor": "المقدّم",
+      "attendee": "الحاضر",
+      "more": "تحميل المزيد"
     },
     "new": {
       "title": "حديث توعوي جديد",
@@ -5064,7 +5154,8 @@
       "category": "الفئة",
       "anyCategory": "كل الفئات",
       "unassigned": "ليست في أي مشروع",
-      "retired": "خارج الخدمة نهائيًا"
+      "retired": "خارج الخدمة نهائيًا",
+      "project": "المشروع"
     },
     "add": {
       "title": "إضافة معدة",
@@ -5463,7 +5554,9 @@
           "hazardous": "تتطلب النفايات الخطرة الناقل والوجهة ورقم المستند."
         }
       },
-      "locked": "لا يمكن تعديل هذا السجل بعد مرور أكثر من {days} يومًا. إن كان خاطئًا فألغه وسجّله من جديد."
+      "locked": "لا يمكن تعديل هذا السجل بعد مرور أكثر من {days} يومًا. إن كان خاطئًا فألغه وسجّله من جديد.",
+      "date": "تاريخ النقل",
+      "hazardousFilter": "الخطورة"
     },
     "settings": {
       "title": "أنواع النفايات",
@@ -6008,6 +6101,356 @@
       "errorReason": "ماذا حدث؟",
       "linkedLog": "سجل الاستجابة",
       "count": "{count, plural, zero {# سجل} one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}"
+    }
+  },
+  "filters": {
+    "button": "عوامل التصفية",
+    "active": "{count, plural, one {عامل تصفية واحد} two {عاملا تصفية} few {# عوامل تصفية} other {# عامل تصفية}}",
+    "inForce": "عوامل التصفية المستخدمة",
+    "chip": "{name}: {value}",
+    "remove": "إزالة عامل التصفية {name}",
+    "clearAll": "مسح الكل",
+    "showResults": "إظهار النتائج",
+    "any": "أي قيمة",
+    "several": "محدد",
+    "unknown": "لم يعد متاحًا",
+    "separator": "، ",
+    "dropped": "استُبعد لأن قيمته لم تعد صالحة: {names}",
+    "between": "من {from} إلى {to}",
+    "since": "من {date}",
+    "until": "حتى {date}",
+    "from": "من",
+    "to": "إلى",
+    "periodLabel": "الفترة: {name}",
+    "ownDates": "اختر التواريخ",
+    "period": {
+      "today": "اليوم",
+      "last_7_days": "آخر 7 أيام",
+      "last_30_days": "آخر 30 يومًا",
+      "this_month": "هذا الشهر"
+    },
+    "place": "المكان",
+    "close": "إغلاق",
+    "saved": {
+      "title": "عوامل التصفية المحفوظة",
+      "saveCurrent": "حفظ عوامل التصفية الحالية",
+      "saveAsNew": "حفظ باسم جديد",
+      "update": "تحديث",
+      "modified": "غيّرت «{name}».",
+      "nothing": "اختر عامل تصفية أولًا ثم احفظه هنا.",
+      "full": "لديك {max} من عوامل التصفية المحفوظة لهذه القائمة. احذف واحدًا لحفظ غيره.",
+      "empty": "ليس لديك عوامل تصفية محفوظة لهذه القائمة بعد.",
+      "default": "افتراضي",
+      "current": "مستخدم الآن",
+      "rename": "إعادة التسمية",
+      "renameNamed": "إعادة تسمية {name}",
+      "setDefault": "اجعله افتراضيًا",
+      "setDefaultNamed": "اجعل {name} افتراضيًا",
+      "removeDefault": "إلغاء الافتراضي",
+      "removeDefaultNamed": "إلغاء {name} كافتراضي",
+      "delete": "حذف",
+      "deleteNamed": "حذف {name}",
+      "deleteTitle": "حذف عامل التصفية المحفوظ؟",
+      "deleteBody": "سيُزال «{name}» من جميع أجهزتك.",
+      "deleted": "حُذف «{name}».",
+      "done": "حُفظ «{name}».",
+      "name": "الاسم",
+      "nameMissing": "أدخل اسمًا من حرفين على الأقل.",
+      "useAsDefault": "استخدمه افتراضيًا لهذه القائمة"
+    }
+  },
+  "search": {
+    "title": "البحث",
+    "open": "بحث",
+    "close": "إغلاق البحث",
+    "label": "ابحث في كل السجلات",
+    "placeholder": "رقم أو اسم أو كلمة",
+    "onlyProject": "في هذا المشروع فقط",
+    "recent": "عمليات البحث الأخيرة",
+    "clearRecent": "مسح عمليات البحث الأخيرة",
+    "exact": "الرقم المطابق",
+    "showAll": "إظهار الكل: {type}",
+    "allResults": "عرض كل النتائج",
+    "results": "النتائج",
+    "hint": "اكتب حرفين على الأقل.",
+    "start": "اكتب ما تبحث عنه، أو اختر نوعًا من عوامل التصفية.",
+    "searching": "جارٍ البحث…",
+    "retry": "حاول مرة أخرى",
+    "offline": "يحتاج البحث إلى اتصال.",
+    "unavailable": "تعذّر البحث الآن في: {types}.",
+    "separator": "، ",
+    "count": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} other {# نتيجة}}",
+    "shown": "{count, plural, zero {لا نتائج} one {تظهر نتيجة واحدة} two {تظهر نتيجتان} few {تظهر # نتائج} other {تظهر # نتيجة}}",
+    "nothing": "لا نتائج عن «<text></text>».",
+    "nothingFiltered": "لا شيء يطابق عوامل التصفية هذه.",
+    "hints": {
+      "number": "تحقق من الرقم.",
+      "word": "جرّب كلمة واحدة.",
+      "project": "ابحث في مشروع آخر."
+    },
+    "more": "إظهار المزيد",
+    "archived": "مؤرشف",
+    "leftOut": "{type}: لا تظهر، لعدم وجود {filter}.",
+    "missing": {
+      "project": "مشروع",
+      "state": "حالة",
+      "status": "حالة كهذه",
+      "date": "تاريخ",
+      "person": "شخص كهذا"
+    },
+    "ended": {
+      "voided": "ملغى",
+      "cancelled": "ملغى",
+      "rejected": "مرفوض",
+      "retired": "خارج الاستخدام"
+    },
+    "state": {
+      "open": "مفتوح",
+      "finished": "منتهٍ"
+    },
+    "filter": {
+      "type": "النوع",
+      "project": "المشروع",
+      "state": "الحالة",
+      "status": "الحالة: {type}",
+      "date": "التاريخ",
+      "person": "الشخص"
+    },
+    "type": {
+      "project": "مشروع",
+      "document": "مستند",
+      "inspection": "تفتيش",
+      "safety_event": "حدث سلامة",
+      "permit": "تصريح",
+      "risk_assessment": "تقييم مخاطر",
+      "action": "إجراء",
+      "toolbox_talk": "حديث توعوي",
+      "equipment": "معدة",
+      "waste": "سجل نفايات",
+      "drill": "تمرين",
+      "workforce": "شخص"
+    },
+    "types": {
+      "project": "المشاريع",
+      "document": "المستندات",
+      "inspection": "التفتيش",
+      "safety_event": "أحداث السلامة",
+      "permit": "التصاريح",
+      "risk_assessment": "تقييمات المخاطر",
+      "action": "الإجراءات",
+      "toolbox_talk": "الأحاديث التوعوية",
+      "equipment": "المعدات",
+      "waste": "سجلات النفايات",
+      "drill": "التمارين",
+      "workforce": "القوى العاملة"
+    }
+  },
+  "documents": {
+    "title": "المستندات",
+    "companyTitle": "مستندات الشركة",
+    "recordTitle": "مستند",
+    "back": "العودة إلى المستندات",
+    "close": "إغلاق",
+    "offline": "تحتاج المستندات إلى اتصال.",
+    "noAccess": "ليس لديك صلاحية على مستندات هذا المشروع.",
+    "notAvailable": "غير متاح. المستند غير موجود أو لا يمكنك فتحه.",
+    "search": "ابحث بالعنوان أو الرقم أو الوسم أو اسم الملف",
+    "empty": "لا توجد مستندات بعد. ارفع خطة السلامة أو مخطط الموقع أولًا.",
+    "emptyFolder": "لا توجد مستندات في هذا المستوى.",
+    "noMatch": "لا توجد مستندات مطابقة.",
+    "more": "تحميل المزيد",
+    "saved": "تم الحفظ.",
+    "count": "{count, plural, zero {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} other {# مستندًا}}",
+    "path": "مسار المجلد",
+    "topLevel": "المستوى الأعلى",
+    "inFolder": "المجلد:",
+    "sortLabel": "الترتيب حسب",
+    "sort": {
+      "newest": "الأحدث أولًا",
+      "title": "العنوان",
+      "number": "الرقم"
+    },
+    "select": "تحديد {title}",
+    "selected": "المحدد: {count}",
+    "move": "نقل",
+    "moveSeveral": "نقل مستندات",
+    "moveTitle": "{count, plural, one {نقل مستند واحد} two {نقل مستندين} few {نقل # مستندات} other {نقل # مستندًا}}",
+    "moved": "{count, plural, one {نُقل مستند واحد.} two {نُقل مستندان.} few {نُقلت # مستندات.} other {نُقل # مستندًا.}}",
+    "menu": "خيارات {title}",
+    "download": "تنزيل",
+    "downloadFile": "تنزيل {type}، {size}",
+    "edit": "تعديل التفاصيل",
+    "follow": "متابعة",
+    "unfollow": "إيقاف المتابعة",
+    "followed": "ستصلك إشعارات بالإصدارات الجديدة.",
+    "unfollowed": "لن تصلك إشعارات بالإصدارات الجديدة.",
+    "locked": "هذا المشروع مؤرشف. يمكن قراءة مستنداته وتنزيلها دون تغييرها.",
+    "formerUser": "(مستخدم سابق)",
+    "restricted": "مقيّد",
+    "sizeMb": "{value} ميغابايت",
+    "sizeKb": "{value} كيلوبايت",
+    "versionNumber": "الإصدار {number}",
+    "byOn": "<name></name>، <date></date>",
+    "chooseCategory": "اختر فئة",
+    "tagsHint": "حتى {max} وسوم. اضغط Enter بعد كل وسم.",
+    "removeTag": "إزالة الوسم {tag}",
+    "types": {
+      "pdf": "PDF",
+      "word": "Word",
+      "excel": "Excel",
+      "image": "صورة"
+    },
+    "accessShort": {
+      "open": "كل من في المكتبة",
+      "restricted": "مقيّد"
+    },
+    "fields": {
+      "title": "العنوان",
+      "category": "الفئة",
+      "folder": "المجلد",
+      "ownNumber": "رقمكم الخاص",
+      "description": "الوصف",
+      "tags": "الوسوم",
+      "tag": "الوسم",
+      "type": "نوع الملف",
+      "uploader": "رفعه",
+      "date": "تاريخ الإصدار",
+      "access": "الوصول",
+      "version": "الإصدار الحالي",
+      "uploaded": "أول رفع"
+    },
+    "upload": {
+      "button": "رفع",
+      "title": "رفع مستندات",
+      "choose": "اختر الملفات أو أفلتها هنا",
+      "addMore": "أضف ملفات أخرى",
+      "rules": "PDF أو Word أو Excel أو JPEG أو PNG أو WebP. حتى {size} ميغابايت لكل ملف، و{count} ملفات في المرة.",
+      "submit": "{count, plural, =0 {رفع} one {رفع ملف واحد} two {رفع ملفين} few {رفع # ملفات} other {رفع # ملفًا}}",
+      "progress": "جارٍ رفع الملف {current} من {total}…",
+      "done": "{count, plural, one {رُفع مستند واحد.} two {رُفع مستندان.} few {رُفعت # مستندات.} other {رُفع # مستندًا.}}",
+      "tooMany": "حتى {max} ملفات في المرة.",
+      "tooLarge": "حجم هذا الملف أكبر من {max} ميغابايت.",
+      "noFile": "اختر ملفًا.",
+      "titleMissing": "أدخل عنوانًا من حرفين على الأقل.",
+      "categoryMissing": "اختر فئة.",
+      "removeFile": "إزالة {name}",
+      "same": "الملف نفسه موجود هنا: <document></document>. يمكنك رفعه مع ذلك.",
+      "leaveTitle": "إيقاف الرفع؟",
+      "leaveBody": "لن تُرفع الملفات المتبقية.",
+      "leave": "إيقاف",
+      "stay": "متابعة الرفع"
+    },
+    "folders": {
+      "title": "المجلدات",
+      "new": "مجلد جديد",
+      "rename": "إعادة تسمية المجلد",
+      "move": "نقل المجلد",
+      "delete": "حذف المجلد",
+      "menu": "خيارات المجلد {name}",
+      "moveTo": "نقل إلى",
+      "name": "الاسم",
+      "nameMissing": "أدخل اسمًا.",
+      "deleteTitle": "حذف هذا المجلد؟",
+      "deleteBody": "لا يمكن حذف «{name}» إلا إذا كان فارغًا."
+    },
+    "elsewhere": {
+      "title": "محفوظة في أقسام أخرى",
+      "plan": "خطة الطوارئ، المراجعة {revision}",
+      "riskAssessments": "{count, plural, zero {لا تقييمات مخاطر معتمدة} one {تقييم مخاطر معتمد واحد} two {تقييما مخاطر معتمدان} few {# تقييمات مخاطر معتمدة} other {# تقييم مخاطر معتمد}}"
+    },
+    "versions": {
+      "title": "الإصدارات",
+      "new": "إصدار جديد",
+      "add": "إضافة الإصدار",
+      "chooseFile": "اختر ملفًا",
+      "changeFile": "اختر ملفًا آخر",
+      "fileMissing": "اختر ملفًا.",
+      "note": "ما الذي تغيّر؟",
+      "noteOptional": "ملاحظة (اختياري)",
+      "noteMissing": "اكتب {min} أحرف على الأقل.",
+      "current": "الإصدار الحالي",
+      "old": "إصدار قديم",
+      "preview": "معاينة",
+      "previewNumber": "معاينة الإصدار {number}",
+      "downloadNumber": "تنزيل الإصدار {number}",
+      "reuse": "استخدام هذا الإصدار مجددًا",
+      "reuseTitle": "استخدام الإصدار {number} مجددًا",
+      "reuseBody": "يصبح ملف الإصدار {number} هو الإصدار {next}. لا يُحذف شيء.",
+      "reusedFrom": "استُخدم الإصدار {number} مجددًا",
+      "oldBanner": "الإصدار القديم {number}. الإصدار الحالي هو {current}.",
+      "showCurrent": "عرض الإصدار الحالي",
+      "oldTitle": "إصدار قديم",
+      "oldQuestion": "هذا هو الإصدار {number}. الإصدار الحالي هو {current}.",
+      "downloadCurrent": "تنزيل الإصدار الحالي",
+      "downloadOld": "تنزيل الإصدار {number}"
+    },
+    "preview": {
+      "show": "عرض المعاينة، {size}",
+      "loading": "جارٍ تحميل المعاينة…",
+      "noWord": "لا يمكن عرض ملفات Word هنا. نزّل الملف لقراءته.",
+      "noExcel": "لا يمكن عرض ملفات Excel هنا. نزّل الملف لقراءته.",
+      "zoomIn": "تكبير",
+      "zoomOut": "ملاءمة الصفحة",
+      "frame": "معاينة {title}",
+      "openPdf": "فتح PDF في تبويب جديد"
+    },
+    "access": {
+      "title": "من يمكنه رؤية هذا",
+      "open": "كل من له صلاحية على هذه المكتبة",
+      "restricted": "مقيّد",
+      "roles": "الأدوار",
+      "people": "الأشخاص",
+      "addPerson": "إضافة شخص",
+      "removePerson": "إزالة {name}",
+      "managersOnly": "مديرو المستندات وأنا فقط",
+      "always": "يراه أيضًا من رفعه ومديرو المستندات:",
+      "separator": "، ",
+      "gone": "لم يعد في هذا المشروع",
+      "goneCompany": "لم تعد لديه صلاحية",
+      "empty": "اختر دورًا أو شخصًا، أو أكّد أن الرؤية لمديري المستندات ولك فقط.",
+      "allVersions": "ينطبق هذا على كل الإصدارات من الآن."
+    },
+    "delete": {
+      "button": "حذف",
+      "title": "حذف {ref}",
+      "body": "سيختفي من كل القوائم والبحث. يمكن لمسؤول الشركة استعادته حتى {date}. بعد ذلك تُزال ملفاته.",
+      "reason": "السبب",
+      "reasonMissing": "أدخل سببًا من {min} أحرف على الأقل.",
+      "submit": "حذف المستند"
+    },
+    "downloads": {
+      "title": "التنزيلات",
+      "hint": "آخر 12 شهرًا.",
+      "empty": "لم ينزّل أحد هذا المستند."
+    },
+    "deleted": {
+      "title": "المستندات المحذوفة",
+      "intro": "من مكتبة الشركة وكل المشاريع. تُحفظ الملفات 90 يومًا.",
+      "empty": "لا توجد مستندات محذوفة.",
+      "by": "حذفه <name></name> بتاريخ <date></date>: <reason></reason>",
+      "daysLeft": "{count, plural, one {بقي يوم واحد لاستعادته} two {بقي يومان لاستعادته} few {بقيت # أيام لاستعادته} other {بقي # يومًا لاستعادته}}",
+      "filesRemoved": "أُزيلت الملفات",
+      "restore": "استعادة",
+      "restoreNamed": "استعادة {title}",
+      "restoreTitle": "استعادة هذا المستند؟",
+      "restoreBody": "يعود «{title}» بكل إصداراته ووسومه وصلاحياته.",
+      "restored": "استُعيد «{title}». افتحه.",
+      "droppedNumber": "رقمه الخاص {number} مستخدم الآن في مستند آخر، فعاد بدونه.",
+      "movedToTop": "لم يعد مجلده موجودًا، فهو في المستوى الأعلى."
+    },
+    "settings": {
+      "title": "فئات المستندات",
+      "intro": "تُستخدم في مكتبة الشركة وكل المشاريع. الفئة الموقوفة تبقى على مستنداتها.",
+      "new": "فئة جديدة",
+      "edit": "تعديل الفئة",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "missing": "أدخل اسمًا بلغة واحدة على الأقل، من حرفين أو أكثر.",
+      "retire": "إيقاف",
+      "reactivate": "إعادة الاستخدام",
+      "retired": "موقوفة",
+      "moveUp": "نقل {name} لأعلى",
+      "moveDown": "نقل {name} لأسفل"
     }
   }
 }

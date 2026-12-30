@@ -128,6 +128,8 @@ export const safetyEvent = sqliteTable(
     /** T-140: the type's kind when it was reported or last reclassified. */
     environmentKind: text("environment_kind", { enum: ENVIRONMENT_KINDS }),
     title: text("title").notNull(),
+    /** T-159: normalised text for search. */
+    searchKey: text("search_key").notNull().default(""),
     description: text("description").notNull(),
     occurredAt: timestamp("occurred_at").notNull(),
     reportedLate: integer("reported_late", { mode: "boolean" })

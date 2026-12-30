@@ -56,7 +56,10 @@ function queryString(filters: ActionListFilters | Record<string, unknown>): stri
 
 /** PLT-22 – PLT-24, US-053 – US-058. */
 export const actionsService = {
-  async list(projectId: string, filters: ActionListFilters): Promise<ActionPageDto> {
+  async list(
+    projectId: string,
+    filters: ActionListFilters | Record<string, unknown>,
+  ): Promise<ActionPageDto> {
     return (await authorizedRequest<ActionPageDto>(`${base(projectId)}${queryString(filters)}`))
       .data;
   },

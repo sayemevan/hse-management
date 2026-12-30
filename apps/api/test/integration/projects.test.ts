@@ -85,6 +85,10 @@ describe('US-016 create project', () => {
       'projects.actions.verify',
       'projects.actions.view',
       'projects.archive',
+      // Sprint 17 (D-81: O-326)
+      'projects.documents.manage',
+      'projects.documents.upload',
+      'projects.documents.view',
       'projects.edit',
       // Sprint 15 (D-75: O-283)
       'projects.emergency.approve',
@@ -216,6 +220,10 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.actions.manage',
       'projects.actions.verify',
       'projects.actions.view',
+      // Sprint 17 (D-81: O-326)
+      'projects.documents.manage',
+      'projects.documents.upload',
+      'projects.documents.view',
       // Sprint 15 (D-75: O-283)
       'projects.emergency.manage',
       'projects.emergency.record',

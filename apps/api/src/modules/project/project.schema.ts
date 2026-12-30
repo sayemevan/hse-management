@@ -19,6 +19,8 @@ export const project = sqliteTable(
     code: text('code').notNull(),
     name: text('name').notNull(),
     clientName: text('client_name').notNull(),
+    /** T-159: normalised text for search. */
+    searchKey: text('search_key').notNull().default(''),
     contractNumber: text('contract_number'),
     description: text('description'),
     city: text('city'),

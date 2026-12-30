@@ -227,6 +227,19 @@ const TRANSLATED_CODES = new Set<string>([
   ErrorCode.RESPONSE_INCOMPLETE,
   ErrorCode.RESPONSE_CLOSED,
   ErrorCode.RESPONSE_ENTRY_LIMIT,
+  // Sprint 17
+  ErrorCode.DOCUMENT_LIMIT,
+  ErrorCode.DOCUMENT_LOCKED,
+  ErrorCode.DOCUMENT_NUMBER_TAKEN,
+  ErrorCode.DOCUMENT_CATEGORY_INACTIVE,
+  ErrorCode.DOCUMENT_CATEGORY_LIMIT,
+  ErrorCode.DOCUMENT_FOLDER_LIMIT,
+  ErrorCode.DOCUMENT_FOLDER_NOT_EMPTY,
+  ErrorCode.DOCUMENT_VERSION_LIMIT,
+  ErrorCode.DOCUMENT_SAME_FILE,
+  ErrorCode.DOCUMENT_RECOVERY_ENDED,
+  ErrorCode.SAVED_FILTER_LIMIT,
+  ErrorCode.SAVED_FILTER_NAME_TAKEN,
 ]);
 
 /**
@@ -237,6 +250,14 @@ export function useErrorMessage(): (error: unknown) => string {
   const t = useTranslations('errors');
   return useCallback(
     (error: unknown) => {
+      // A name that is in use, not a change by someone else.
+      if (
+        error instanceof ApiClientError &&
+        error.code === ErrorCode.CONFLICT &&
+        error.details.some((detail) => detail.message === 'taken')
+      ) {
+        return t('nameTaken');
+      }
       if (error instanceof ApiClientError && TRANSLATED_CODES.has(error.code)) {
         return t(error.code as 'INVALID_CREDENTIALS', error.params);
       }

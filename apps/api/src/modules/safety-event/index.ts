@@ -26,6 +26,11 @@ import {
 import { mayView, safetyEventAccess } from "./safety-event.service";
 import { safetyEventSyncEntity } from "./safety-event-sync";
 import { onRecommendationActionChanged } from "./safety-event-workflow";
+import { registerSearchSource } from "../../platform/search";
+import { safetyEventSearchSource } from "./safety-event-search";
+
+// PLT-44: one source of global search.
+registerSearchSource(safetyEventSearchSource);
 
 // T-39: a place used by any event (voided included) can't be deleted.
 registerPlaceUsage({

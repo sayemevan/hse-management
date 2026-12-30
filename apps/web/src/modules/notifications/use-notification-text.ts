@@ -265,6 +265,12 @@ export function useNotificationText(): (notification: NotificationDto) => string
             drills: (p.drillTypes ?? []).map((type) => drillTypes(type as 'fire')).join(t('listSeparator')),
             response: `${ltr(p.responseReference ?? '')} · ${p.responseTitle ?? ''}`,
           });
+        // Sprint 17 (O-327)
+        case 'document.version_added':
+          return t('document_version_added', {
+            document: `${ltr(p.documentReference ?? '')} · ${p.documentTitle ?? ''}`,
+            version: p.documentVersion ?? 1,
+          });
         // Sprint 9 (O-131)
         case 'sync.conflict':
           return t(p.again ? 'sync_conflict_again' : 'sync_conflict', { record: p.recordLabel ?? '' });

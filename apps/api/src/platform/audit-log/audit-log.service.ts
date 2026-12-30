@@ -1,4 +1,5 @@
 import { generateId } from '@hse/shared';
+import { and, desc, eq, gte } from 'drizzle-orm';
 
 import { redact } from '../../core/security/redaction';
 import type { Database } from '../../database/client';
@@ -63,6 +64,44 @@ export class AuditLogService {
       ipAddress: this.request.ipAddress ?? null,
       userAgent: this.request.userAgent ?? null,
     });
+  }
+
+  /** One record's successful entries of one action, newest first (US-078: who downloaded it). */
+  async listForEntity(
+    companyId: string,
+    entity: { type: string; id: string },
+    query: { action: AuditAction; since: number; actorUserId?: string; limit: number },
+  ): Promise<
+    { id: string; at: number; actorUserId: string | null; newValue: Record<string, unknown> }[]
+  > {
+    const rows = await this.db
+      .select({
+        id: auditLog.id,
+        occurredAt: auditLog.occurredAt,
+        actorUserId: auditLog.actorUserId,
+        newValue: auditLog.newValue,
+      })
+      .from(auditLog)
+      .where(
+        and(
+          eq(auditLog.entityType, entity.type),
+          eq(auditLog.entityId, entity.id),
+          eq(auditLog.companyId, companyId),
+          eq(auditLog.action, query.action),
+          eq(auditLog.outcome, 'success'),
+          gte(auditLog.occurredAt, new Date(query.since)),
+          query.actorUserId ? eq(auditLog.actorUserId, query.actorUserId) : undefined,
+        ),
+      )
+      .orderBy(desc(auditLog.occurredAt), desc(auditLog.id))
+      .limit(query.limit)
+      .all();
+    return rows.map((row) => ({
+      id: row.id,
+      at: row.occurredAt.getTime(),
+      actorUserId: row.actorUserId,
+      newValue: JSON.parse(row.newValue ?? '{}') as Record<string, unknown>,
+    }));
   }
 
   async record(event: AuditEvent): Promise<void> {

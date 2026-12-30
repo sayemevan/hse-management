@@ -6,6 +6,7 @@ import { botCheckFor } from './platform/bot-check';
 import { FileStorageService } from './platform/file-storage';
 import { JobRunner, NO_WORK, type ScheduledJob } from './platform/jobs';
 import { ppeExpiryJob } from './modules/ppe';
+import { documentPurgeJob } from './modules/document';
 import { workforceExpiryJob } from './modules/workforce';
 import { actionDueJob } from './modules/action';
 import { syncMaintenanceJob } from './modules/sync';
@@ -35,6 +36,8 @@ const DAILY_JOBS: readonly ScheduledJob[] = [
       return { processed: purged, changed: purged, failed: 0 };
     },
   },
+  // Sprint 17 (T-155): right after the file purge
+  documentPurgeJob,
   {
     name: 'registrations.maintenance',
     async run({ db, env, config, logger, clock, runId }) {

@@ -12,15 +12,15 @@ import {
 import { LayoutGrid, List, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { useReadOnly } from "@/modules/billing/use-subscription-state";
+import { FilterBar } from "@/modules/filters/filter-bar";
+import { type FilterDef, usePlaceDef } from "@/modules/filters/filter-defs";
+import { useListFilters } from "@/modules/filters/use-list-filters";
 import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { useCurrentProject } from "@/modules/projects/project-context";
 import { FormDialog } from "@/modules/workforce/workforce-ui";
@@ -50,41 +50,56 @@ export function ProjectPermitsScreen() {
   const { project } = useCurrentProject();
   const now = useMinuteClock();
   const [view, setView] = useState<"list" | "board">("list");
-  const [filter, setFilter] = useState<PermitFilter | null>(null);
-  const [category, setCategory] = useState("");
-  const [search, setSearch] = useState("");
-  const [mine, setMine] = useState(false);
-  const [all, setAll] = useState(false);
+  const filters = useListFilters("permits", { projectId: project.id });
+  const { query, ready, values, set } = filters;
+  const filter = values.filter;
+  const place = usePlaceDef(project.id);
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: "select",
+        name: "filter",
+        label: t("show"),
+        options: PERMIT_FILTERS.map((value) => ({ value, label: t(`filters.${value}`) })),
+        chipOnly: true,
+      },
+      {
+        kind: "select",
+        name: "category",
+        label: t("category"),
+        options: PERMIT_CATEGORIES.map((value) => ({ value, label: tp(`category.${value}`) })),
+      },
+      { kind: "dates", label: t("date"), from: "from", to: "to", period: true },
+      place,
+      { kind: "select", name: "template", label: t("template"), options: null, chipOnly: true },
+      { kind: "text", name: "date", label: t("date"), chipOnly: true },
+      { kind: "check", name: "mine", label: t("mine") },
+      { kind: "check", name: "all", label: t("showAll") },
+    ],
+    [t, tp, place],
+  );
   const [page, setPage] = useState<PermitPageDto | null>(null);
   const [board, setBoard] = useState<PermitBoardDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      permitsService
-        .list(project.id, {
-          filter,
-          category,
-          search: search.trim(),
-          mine,
-          all,
-          limit: 50,
-        })
-        .then(
-          (result) => {
-            setPage(result);
-            setError(null);
-          },
-          (failure: unknown) => {
-            setError(errorMessage(failure));
-          },
-        );
-    }, 200);
+    if (!ready) return;
+    const state = { gone: false };
+    permitsService.list(project.id, { ...query, limit: 50 }).then(
+      (result) => {
+        if (state.gone) return;
+        setPage(result);
+        setError(null);
+      },
+      (failure: unknown) => {
+        if (!state.gone) setError(errorMessage(failure));
+      },
+    );
     return () => {
-      window.clearTimeout(timer);
+      state.gone = true;
     };
-  }, [project.id, filter, category, search, mine, all, errorMessage]);
+  }, [project.id, ready, query, errorMessage]);
 
   useEffect(() => {
     if (view !== "board") return;
@@ -163,14 +178,15 @@ export function ProjectPermitsScreen() {
         )
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          <FilterBar filters={filters} defs={defs} searchLabel={t("search")}>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("show")}>
             {PERMIT_FILTERS.map((name) => (
               <button
                 key={name}
                 type="button"
                 aria-pressed={filter === name}
                 onClick={() => {
-                  setFilter(filter === name ? null : name);
+                  set({ filter: filter === name ? null : name });
                 }}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium",
@@ -188,48 +204,7 @@ export function ProjectPermitsScreen() {
               </button>
             ))}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              aria-label={t("search")}
-              placeholder={t("search")}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-              }}
-            />
-            <Select
-              aria-label={t("category")}
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-              }}
-            >
-              <option value="">{t("anyCategory")}</option>
-              {PERMIT_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {tp(`category.${c}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <Checkbox
-              id="permits-mine"
-              label={t("mine")}
-              checked={mine}
-              onChange={(e) => {
-                setMine(e.target.checked);
-              }}
-            />
-            <Checkbox
-              id="permits-all"
-              label={t("showAll")}
-              checked={all}
-              onChange={(e) => {
-                setAll(e.target.checked);
-              }}
-            />
-          </div>
+          </FilterBar>
           {!page ? (
             <div className="flex items-center gap-3" role="status">
               <Spinner />
@@ -244,6 +219,25 @@ export function ProjectPermitsScreen() {
               ))}
             </ul>
           )}
+          {page && page.items.length < page.total ? (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                permitsService
+                  .list(project.id, { ...query, limit: 50, offset: page.items.length })
+                  .then(
+                    (next) => {
+                      setPage({ ...next, items: [...page.items, ...next.items] });
+                    },
+                    (failure: unknown) => {
+                      setError(errorMessage(failure));
+                    },
+                  );
+              }}
+            >
+              {t("more")}
+            </Button>
+          ) : null}
         </>
       )}
       {creating ? (

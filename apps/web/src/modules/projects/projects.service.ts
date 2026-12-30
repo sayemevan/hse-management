@@ -19,8 +19,14 @@ const path = (id: string, suffix = '') => `/projects/${encodeURIComponent(id)}${
 
 /** US-016 – US-018. */
 export const projectsService = {
-  async list(search: string, statuses: ProjectStatus[], page: number): Promise<ProjectPage> {
-    const query = new URLSearchParams({ page: String(page), pageSize: '25' });
+  async list(
+    search: string,
+    statuses: ProjectStatus[],
+    page: number,
+    /** US-080: client, start and completion dates. */
+    more: Readonly<Record<string, string>> = {},
+  ): Promise<ProjectPage> {
+    const query = new URLSearchParams({ ...more, page: String(page), pageSize: '25' });
     if (search.trim()) query.set('search', search.trim());
     if (statuses.length > 0) query.set('status', statuses.join(','));
     const response = await authorizedRequest<ProjectListItemDto[]>(`/projects?${query.toString()}`);

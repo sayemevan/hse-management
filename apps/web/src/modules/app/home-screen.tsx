@@ -10,6 +10,7 @@ import {
   Megaphone,
   ShieldAlert,
   CreditCard,
+  Files,
   FolderKanban,
   HardHat,
   ListChecks,
@@ -138,6 +139,13 @@ export function HomeScreen() {
           label: t('home.wasteTypes'),
           Icon: Recycle,
         },
+        // Sprint 17 (US-076)
+        {
+          permission: 'documents.settings.manage',
+          href: '/settings/documents',
+          label: t('home.documentCategories'),
+          Icon: Files,
+        },
         {
           permission: 'risk.matrix.manage',
           href: '/settings/risk-matrix',
@@ -172,6 +180,10 @@ export function HomeScreen() {
         // Sprint 15 (O-283)
         ...(hasPermission(user, 'equipment.manage')
           ? [{ href: '/equipment', label: t('home.equipment'), Icon: Truck }]
+          : []),
+        // Sprint 17 (O-309)
+        ...(hasPermission(user, 'documents.view') || hasPermission(user, 'documents.manage')
+          ? [{ href: '/documents', label: t('home.documents'), Icon: Files }]
           : []),
         ...(hasPermission(user, 'workforce.view')
           ? [{ href: '/workforce', label: t('home.workforce'), Icon: HardHat }]
