@@ -5,6 +5,7 @@ import { RegistrationContext, runRegistrationMaintenance } from './modules/regis
 import { botCheckFor } from './platform/bot-check';
 import { FileStorageService } from './platform/file-storage';
 import { JobRunner, NO_WORK, type ScheduledJob } from './platform/jobs';
+import { ppeExpiryJob } from './modules/ppe';
 import { workforceExpiryJob } from './modules/workforce';
 import { actionDueJob } from './modules/action';
 import { syncMaintenanceJob } from './modules/sync';
@@ -57,6 +58,8 @@ const DAILY_JOBS: readonly ScheduledJob[] = [
   notificationPurgeJob,
   // Sprint 7
   workforceExpiryJob,
+  // Sprint 14 (T-125): right after the workforce expiry job
+  ppeExpiryJob,
   // Sprint 8
   actionDueJob,
   // Sprint 9

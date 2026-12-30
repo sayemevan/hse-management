@@ -20,6 +20,8 @@ import {
   SlidersHorizontal,
   UserRound,
   Users,
+  MessagesSquare,
+  Shirt,
 } from 'lucide-react';
 import type { SwitcherProjectDto } from '@hse/shared';
 import Link from 'next/link';
@@ -108,6 +110,19 @@ export function HomeScreen() {
           label: t('home.permitTemplates'),
           Icon: Flame,
         },
+        // Sprint 14 (US-086, US-091)
+        {
+          permission: 'toolbox_talks.settings.manage',
+          href: '/settings/toolbox-talks',
+          label: t('home.toolboxTopics'),
+          Icon: MessagesSquare,
+        },
+        {
+          permission: 'ppe.settings.manage',
+          href: '/settings/ppe',
+          label: t('home.ppeCatalogue'),
+          Icon: Shirt,
+        },
         {
           permission: 'risk.matrix.manage',
           href: '/settings/risk-matrix',
@@ -136,6 +151,9 @@ export function HomeScreen() {
         { href: '/risk-assessments', label: t('home.myRiskAssessments'), Icon: ClipboardList },
         // Sprint 13 (PLT-36)
         { href: '/permits', label: t('home.myPermits'), Icon: Flame },
+        // Sprint 14 (PLT-37, US-094)
+        { href: '/toolbox-talks', label: t('home.myToolboxTalks'), Icon: MessagesSquare },
+        ...(user?.workforceMemberId ? [{ href: '/me/ppe', label: t('home.myPpe'), Icon: Shirt }] : []),
         ...(hasPermission(user, 'workforce.view')
           ? [{ href: '/workforce', label: t('home.workforce'), Icon: HardHat }]
           : []),

@@ -46,6 +46,12 @@ import {
   riskAssessmentSettingsRoutes,
 } from '../modules/risk-assessment';
 import { permitMeRoutes, permitSettingsRoutes, projectPermitRoutes } from '../modules/permit';
+import { ppeMeRoutes, ppeSettingsRoutes, projectPpeRoutes } from '../modules/ppe';
+import {
+  projectToolboxTalkRoutes,
+  toolboxTalkMeRoutes,
+  toolboxTalkSettingsRoutes,
+} from '../modules/toolbox-talk';
 import { syncProbeRoutes } from '../modules/sync-probe';
 import { healthRoutes } from './health.routes';
 import { platformJobRoutes } from './platform-jobs.routes';
@@ -66,6 +72,8 @@ export { API_V1_BASE_PATH } from './paths';
  * Sprint 11: the risk matrix, safety event settings, a project's safety events, `/me/safety-events`.
  * Sprint 12: risk assessment settings, a project's risk assessments, `/me/risk-assessments`.
  * Sprint 13: permit settings (templates), a project's permits, `/me/permits`.
+ * Sprint 14: toolbox talk settings (topics), a project's toolbox talks, `/me/toolbox-talks`;
+ * PPE settings (catalogue), a project's PPE, `/me/ppe`.
  * Sprint 9: the offline profile and pack, the user's sync conflicts, and the sync probe
  * (development and test only, O-116).
  */
@@ -116,6 +124,11 @@ export const v1Routes = new Hono<AppEnv>()
   // Sprint 13
   .use('/permit-settings', resolveTenant(), requireCompanyContext())
   .use('/permit-settings/*', resolveTenant(), requireCompanyContext())
+  // Sprint 14
+  .use('/toolbox-talk-settings', resolveTenant(), requireCompanyContext())
+  .use('/toolbox-talk-settings/*', resolveTenant(), requireCompanyContext())
+  .use('/ppe-settings', resolveTenant(), requireCompanyContext())
+  .use('/ppe-settings/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -146,6 +159,10 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/risk-assessment-settings', riskAssessmentSettingsRoutes)
   .route('/projects', projectPermitRoutes)
   .route('/permit-settings', permitSettingsRoutes)
+  .route('/projects', projectToolboxTalkRoutes)
+  .route('/toolbox-talk-settings', toolboxTalkSettingsRoutes)
+  .route('/projects', projectPpeRoutes)
+  .route('/ppe-settings', ppeSettingsRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)
@@ -157,6 +174,8 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/me', safetyEventMeRoutes)
   .route('/me', riskAssessmentMeRoutes)
   .route('/me', permitMeRoutes)
+  .route('/me', toolboxTalkMeRoutes)
+  .route('/me', ppeMeRoutes)
   .route('/dev/sync-probes', syncProbeRoutes)
   .route('/roles', roleRoutes)
   .route('/platform/payments', platformPaymentRoutes)

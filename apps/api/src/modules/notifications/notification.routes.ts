@@ -27,6 +27,7 @@ import { InspectionDirectory } from '../inspection';
 import { SafetyEventDirectory } from '../safety-event';
 import { RiskAssessmentDirectory } from '../risk-assessment';
 import { PermitDirectory } from '../permit';
+import { ToolboxTalkDirectory } from '../toolbox-talk';
 import { ProjectDirectory } from '../project';
 
 const signedIn = authenticate(validateIdentitySession);
@@ -72,6 +73,10 @@ type Target =
   | { kind: 'my_risk_assessments' }
   /** Sprint 13: the permit page, if the reader may still see the permit (T-111). */
   | { kind: 'permit' }
+  /** Sprint 14: the toolbox talk page, if the reader may still see it (T-120). */
+  | { kind: 'toolbox_talk' }
+  /** Sprint 14 (O-258): the project PPE tab for store keepers and issuers, else My PPE. */
+  | { kind: 'ppe'; suffix: string }
   | {
       kind: 'company';
       permission: 'roles.view' | 'users.view' | 'subscription.view' | 'workforce.view' | null;
@@ -186,6 +191,12 @@ const TARGETS: Record<NotificationType, Target> = {
   'permit.expired': { kind: 'permit' },
   'permit.risk_assessment_changed': { kind: 'permit' },
   'permit.comment_added': { kind: 'permit' },
+  // Sprint 14 (O-248, O-258)
+  'toolbox_talk.confirmation_requested': { kind: 'toolbox_talk' },
+  'toolbox_talk.completed': { kind: 'toolbox_talk' },
+  'ppe.expiring': { kind: 'ppe', suffix: '/ppe?view=issued&filter=expiring' },
+  'ppe.expired': { kind: 'ppe', suffix: '/ppe?view=issued&filter=expired' },
+  'ppe.low_stock': { kind: 'ppe', suffix: '/ppe?view=stock&filter=low' },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {
@@ -223,6 +234,24 @@ async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<Not
       return projectId
         ? { route: `/projects/${projectId}/permits/${row.entityId}`, access: true }
         : { route: null, access: false };
+    }
+    case 'toolbox_talk': {
+      if (!row.entityId) return { route: null, access: false };
+      const projectId = await new ToolboxTalkDirectory(createDatabase(c.env.DB), resolver).viewableProject(
+        c.get('principal'),
+        company.id,
+        row.entityId,
+      );
+      return projectId
+        ? { route: `/projects/${projectId}/toolbox-talks/${row.entityId}`, access: true }
+        : { route: null, access: false };
+    }
+    case 'ppe': {
+      if (!row.projectId) return { route: '/me/ppe', access: true };
+      const granted = await resolver.projectPermissions(userId, company.id, row.projectId);
+      return granted.has('projects.view') && granted.has('projects.ppe.view')
+        ? { route: `/projects/${row.projectId}${target.suffix}`, access: true }
+        : { route: '/me/ppe', access: true };
     }
     case 'my_safety_events':
       return { route: '/safety-events?tab=to_review', access: true };

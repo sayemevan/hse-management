@@ -90,6 +90,8 @@ describe('PLT-16 permission catalogue', () => {
       'inspections.templates.manage',
       // Sprint 13 (D-69: O-222)
       'permits.settings.manage',
+      // Sprint 14 (D-72: O-248, O-259)
+      'ppe.settings.manage',
       'projects.create',
       // Sprint 11 (D-63: O-168)
       'risk.matrix.manage',
@@ -97,6 +99,7 @@ describe('PLT-16 permission catalogue', () => {
       'risk_assessments.settings.manage',
       'roles.view',
       'safety_events.settings.manage',
+      'toolbox_talks.settings.manage',
       'users.view',
       // Sprint 7 (D-50: O-73 – O-77)
       'workforce.contacts.view',

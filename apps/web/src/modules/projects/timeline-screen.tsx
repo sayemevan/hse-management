@@ -7,7 +7,7 @@ import {
   type ActivityGroup,
   localized,
 } from '@hse/shared';
-import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, ListChecks, MapPin, ShieldAlert, Users } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -35,6 +35,8 @@ const GROUP_ICONS = {
   safety_events: ShieldAlert,
   risk_assessments: ClipboardList,
   permits: Flame,
+  toolbox_talks: MessagesSquare,
+  ppe: Shirt,
 } as const;
 
 /** The sentence of a timeline entry in the reader's language (PLT-18 FR-6; Sprint 8 History). */
@@ -76,7 +78,8 @@ export function useActivitySentence() {
         // Sprint 8
         ref: s.actionReference ? ltr(s.actionReference) : '',
         title: s.actionTitle ?? '',
-        method: s.method ? methods(s.method as 'site_visit') : '',
+        // Sprint 14 snapshots also carry a signature method: only action entries translate it.
+        method: s.method && entry.action.startsWith('action.') ? methods(s.method as 'site_visit') : '',
         reason: s.reason ?? '',
         file: s.fileName ?? '',
         // Sprint 10
@@ -97,6 +100,15 @@ export function useActivitySentence() {
         permitType: localized({ en: s.permitTypeEn ?? null, ar: s.permitTypeAr ?? null }, locale),
         step: localized({ en: s.stepNameEn ?? null, ar: s.stepNameAr ?? null }, locale),
         round: s.round ?? '',
+        // Sprint 14
+        talk: s.toolboxTalkReference ? ltr(s.toolboxTalkReference) : '',
+        topic: localized({ en: s.topicTitleEn ?? null, ar: s.topicTitleAr ?? null }, locale),
+        attendee: s.attendeeName ?? '',
+        present: s.present ?? 0,
+        worker: s.workerName ?? '',
+        item: localized({ en: s.itemNameEn ?? null, ar: s.itemNameAr ?? null }, locale),
+        size: s.size ? ltr(s.size) : '',
+        quantity: s.quantity ?? 0,
       };
       if (entry.action === 'action.owner_changed') {
         const before = entry.changes?.before.owner;

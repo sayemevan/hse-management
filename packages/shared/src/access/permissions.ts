@@ -53,7 +53,9 @@ export type PermissionModule =
   | 'safety_events'
   | 'risk'
   | 'risk_assessments'
-  | 'permits';
+  | 'permits'
+  | 'toolbox_talks'
+  | 'ppe';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -351,6 +353,56 @@ export const PERMISSIONS = [
   },
   {
     code: 'projects.permits.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 14 (D-72: O-248). Drafts are seen by their conductor, creator and `.manage` (T-120).
+  {
+    code: 'toolbox_talks.settings.manage',
+    module: 'toolbox_talks',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'projects.toolbox_talks.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK, CL, CO, AU],
+  },
+  {
+    code: 'projects.toolbox_talks.conduct',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM],
+  },
+  {
+    code: 'projects.toolbox_talks.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 14 (D-72: O-259). Workers see their own PPE through `/me/ppe` (T-126).
+  {
+    code: 'ppe.settings.manage',
+    module: 'ppe',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'projects.ppe.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, AU],
+  },
+  {
+    code: 'projects.ppe.issue',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SV, FM],
+  },
+  {
+    code: 'projects.ppe.stock',
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO],

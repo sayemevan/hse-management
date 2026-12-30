@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
 
 export const ACTIVITY_ACTIONS = {
@@ -142,6 +142,36 @@ export const ACTIVITY_ACTIONS = {
   'permit.cancelled': 'permits',
   'permit.risk_assessment_attention': 'permits',
   'permit.action_raised': 'permits',
+  // Sprint 14: toolbox talks (PLT-37). Drafts stay off the project timeline.
+  'toolbox_talk.created': 'toolbox_talks',
+  'toolbox_talk.copied': 'toolbox_talks',
+  'toolbox_talk.updated': 'toolbox_talks',
+  'toolbox_talk.notes_updated': 'toolbox_talks',
+  'toolbox_talk.risk_assessments_changed': 'toolbox_talks',
+  'toolbox_talk.attendees_loaded': 'toolbox_talks',
+  'toolbox_talk.attendee_added': 'toolbox_talks',
+  'toolbox_talk.attendee_updated': 'toolbox_talks',
+  'toolbox_talk.attendee_removed': 'toolbox_talks',
+  'toolbox_talk.file_added': 'toolbox_talks',
+  'toolbox_talk.file_removed': 'toolbox_talks',
+  'toolbox_talk.started': 'toolbox_talks',
+  'toolbox_talk.signature_captured': 'toolbox_talks',
+  'toolbox_talk.signature_cleared': 'toolbox_talks',
+  'toolbox_talk.attendance_confirmed': 'toolbox_talks',
+  'toolbox_talk.conductor_signed': 'toolbox_talks',
+  'toolbox_talk.completed': 'toolbox_talks',
+  'toolbox_talk.cancelled': 'toolbox_talks',
+  'toolbox_talk.addendum_added': 'toolbox_talks',
+  'toolbox_talk.action_raised': 'toolbox_talks',
+  // Sprint 14: PPE (PLT-38)
+  'ppe.stock_received': 'ppe',
+  'ppe.stock_adjusted': 'ppe',
+  'ppe.stock_written_off': 'ppe',
+  'ppe.issued': 'ppe',
+  'ppe.returned': 'ppe',
+  'ppe.lost': 'ppe',
+  'ppe.replaced': 'ppe',
+  'ppe.voided': 'ppe',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
@@ -216,6 +246,17 @@ export interface ActivitySnapshot {
   round?: number;
   endsAt?: number | null;
   readings?: number;
+  // Sprint 14
+  toolboxTalkReference?: string;
+  topicTitleEn?: string | null;
+  topicTitleAr?: string | null;
+  attendeeName?: string;
+  present?: number;
+  workerName?: string;
+  itemNameEn?: string | null;
+  itemNameAr?: string | null;
+  size?: string | null;
+  quantity?: number;
 }
 
 export const timelineQuerySchema = z.object({

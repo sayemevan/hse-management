@@ -162,6 +162,15 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
     { href: `${base}/risk-assessments`, label: t('riskAssessments'), show: true, prefix: true },
     // Sprint 13 (PLT-36): everyone on the project sees the tab; drafts follow O-223.
     { href: `${base}/permits`, label: t('permits'), show: true, prefix: true },
+    // Sprint 14 (PLT-37): everyone on the project sees the tab; drafts stay with their editors.
+    { href: `${base}/toolbox-talks`, label: t('toolboxTalks'), show: true, prefix: true },
+    // Sprint 14 (PLT-38): PPE records are personal; the tab needs projects.ppe.view.
+    {
+      href: `${base}/ppe`,
+      label: t('ppe'),
+      show: project.myPermissions.includes('projects.ppe.view'),
+      prefix: true,
+    },
     {
       href: `${base}/timeline`,
       label: t('timeline'),

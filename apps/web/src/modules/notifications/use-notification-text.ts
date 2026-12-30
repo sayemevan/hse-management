@@ -209,6 +209,24 @@ export function useNotificationText(): (notification: NotificationDto) => string
             reason: p.reason ?? '',
             end: p.endsAt ? ltr(dateTime(p.endsAt)) : '',
           });
+        // Sprint 14 (O-248, O-258)
+        case 'toolbox_talk.confirmation_requested':
+        case 'toolbox_talk.completed':
+          return t(notification.type.replace('toolbox_talk.', 'toolbox_talk_') as 'toolbox_talk_completed', {
+            ref: ltr(p.toolboxTalkReference ?? ''),
+            topic: localized({ en: p.topicTitleEn ?? null, ar: p.topicTitleAr ?? null }, locale),
+            date: calendarDate(p.talkDate ?? null),
+          });
+        case 'ppe.expiring':
+        case 'ppe.expired':
+        case 'ppe.low_stock':
+          return t(notification.type.replace('ppe.', 'ppe_') as 'ppe_low_stock', {
+            project: ltr(p.projectCode ?? ''),
+            count: p.count ?? 1,
+            item: localized({ en: p.itemNameEn ?? null, ar: p.itemNameAr ?? null }, locale),
+            size: p.size ? ` (${ltr(p.size)})` : '',
+            onHand: p.onHand ?? 0,
+          });
         // Sprint 9 (O-131)
         case 'sync.conflict':
           return t(p.again ? 'sync_conflict_again' : 'sync_conflict', { record: p.recordLabel ?? '' });

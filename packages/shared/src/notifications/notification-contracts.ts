@@ -88,6 +88,12 @@ export const NOTIFICATION_TYPES = [
   'permit.expired',
   'permit.risk_assessment_changed',
   'permit.comment_added',
+  // Sprint 14 (O-248, O-258)
+  'toolbox_talk.confirmation_requested',
+  'toolbox_talk.completed',
+  'ppe.expiring',
+  'ppe.expired',
+  'ppe.low_stock',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -181,6 +187,18 @@ export interface NotificationParams {
   stepNameAr?: string | null;
   /** The permit's end, epoch ms (shown in the company time zone). */
   endsAt?: number | null;
+  // Sprint 14
+  /** `RMX-02-TBT-0031`. */
+  toolboxTalkReference?: string;
+  /** The topic title in both languages; the web app picks the reader's. */
+  topicTitleEn?: string | null;
+  topicTitleAr?: string | null;
+  talkDate?: string;
+  /** `ppe.low_stock`: the item and size. */
+  itemNameEn?: string | null;
+  itemNameAr?: string | null;
+  size?: string | null;
+  onHand?: number;
 }
 
 export const notificationListQuerySchema = z.object({

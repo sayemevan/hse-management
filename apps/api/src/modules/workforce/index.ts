@@ -14,6 +14,7 @@
 export { workforceExpiryJob } from './expiry.job';
 export {
   type ResolvedWorkforceMember,
+  type WorkforcePersonFacts,
   type WorkforceAvailability,
   WorkforceDirectory,
 } from './workforce-directory';

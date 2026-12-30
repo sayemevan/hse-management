@@ -99,6 +99,10 @@ describe('US-016 create project', () => {
       'projects.permits.manage',
       'projects.permits.request',
       'projects.permits.view',
+      // Sprint 14 (D-72: O-259)
+      'projects.ppe.issue',
+      'projects.ppe.stock',
+      'projects.ppe.view',
       // Sprint 12 (D-66: O-196)
       'projects.risk_assessments.approve',
       'projects.risk_assessments.manage',
@@ -114,6 +118,10 @@ describe('US-016 create project', () => {
       'projects.status.change',
       'projects.structure.manage',
       'projects.timeline.view',
+      // Sprint 14 (D-72: O-248)
+      'projects.toolbox_talks.conduct',
+      'projects.toolbox_talks.manage',
+      'projects.toolbox_talks.view',
       'projects.view',
       'projects.workforce.manage',
       'projects.workforce.view',
@@ -206,6 +214,10 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.permits.manage',
       'projects.permits.request',
       'projects.permits.view',
+      // Sprint 14 (D-72: O-259)
+      'projects.ppe.issue',
+      'projects.ppe.stock',
+      'projects.ppe.view',
       'projects.risk_assessments.manage',
       'projects.risk_assessments.prepare',
       'projects.risk_assessments.view',
@@ -217,6 +229,10 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.safety_events.view',
       'projects.structure.manage',
       'projects.timeline.view',
+      // Sprint 14 (D-72: O-248)
+      'projects.toolbox_talks.conduct',
+      'projects.toolbox_talks.manage',
+      'projects.toolbox_talks.view',
       'projects.view',
       'projects.workforce.manage',
       'projects.workforce.view',

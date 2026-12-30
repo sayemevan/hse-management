@@ -398,6 +398,7 @@ describe('PLT-10 / PLT-15 daily lifecycle job', () => {
       'projects.access_ending',
       'notifications.purge',
       'workforce.expiry',
+      'ppe.expiry',
       'actions.due',
       'sync.maintenance',
       'inspections.due',

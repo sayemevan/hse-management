@@ -4,8 +4,12 @@ import {
   LOGO_RULES,
   PAYMENT_PROOF_RULES,
   PERMIT_FILE_RULES,
+  PPE_FILE_RULES,
   RISK_ASSESSMENT_FILE_RULES,
   SAFETY_EVENT_FILE_RULES,
+  SIGNATURE_RULES,
+  TOOLBOX_TALK_FILE_RULES,
+  TOOLBOX_TALK_TOPIC_FILE_RULES,
   WORKFORCE_FILE_RULES,
   WORKFORCE_PHOTO_RULES,
 } from '@hse/shared';
@@ -82,6 +86,32 @@ export const FILE_CATEGORIES = {
     contentTypes: PERMIT_FILE_RULES.contentTypes,
     cacheControl: 'private, no-store',
   },
+  // Sprint 14 (O-246, O-257, T-119): toolbox talk and PPE files and drawn signatures, module-served.
+  toolbox_talk_file: {
+    maxBytes: TOOLBOX_TALK_FILE_RULES.maxBytes,
+    contentTypes: TOOLBOX_TALK_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
+  toolbox_talk_topic_file: {
+    maxBytes: TOOLBOX_TALK_TOPIC_FILE_RULES.maxBytes,
+    contentTypes: TOOLBOX_TALK_TOPIC_FILE_RULES.contentTypes,
+    cacheControl: 'private, max-age=300',
+  },
+  toolbox_talk_signature: {
+    maxBytes: SIGNATURE_RULES.maxBytes,
+    contentTypes: SIGNATURE_RULES.contentTypes,
+    cacheControl: 'private, max-age=300',
+  },
+  ppe_file: {
+    maxBytes: PPE_FILE_RULES.maxBytes,
+    contentTypes: PPE_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
+  ppe_signature: {
+    maxBytes: SIGNATURE_RULES.maxBytes,
+    contentTypes: SIGNATURE_RULES.contentTypes,
+    cacheControl: 'private, max-age=300',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -107,4 +137,9 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'safety_event_sensitive',
   'risk_assessment_file',
   'permit_file',
+  'toolbox_talk_file',
+  'toolbox_talk_topic_file',
+  'toolbox_talk_signature',
+  'ppe_file',
+  'ppe_signature',
 ];
