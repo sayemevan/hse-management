@@ -11,6 +11,7 @@ project records that execute one immutable template version.
 | `inspection-context.ts`   | Shared services of one request (audit, timeline, notifications, comments, places, numbers, idempotency).                                                           |
 | `inspection.service.ts`   | Plan / start (T-82), header and item capture with versions (T-77, T-70), files (T-83), readiness, findings edits, raise action, lists, comments.                   |
 | `inspection-workflow.ts`  | The statements of each `INSPECTION_WORKFLOW` move (T-78), findings generation (O-145), approval with actions (O-146), closing (O-138), and the action hook (T-79). |
+| `inspection-subjects.ts`  | The registry of subjects (PLT-39): a module that owns inspectable records describes them, allows the inspection and adds its statements to each move.              |
 | `inspection-sync.ts`      | Sync entities `inspection` and `inspection_item` for conflict review (PLT-30).                                                                                     |
 | `inspection-directory.ts` | What other modules may know (notification links).                                                                                                                  |
 | `due.job.ts`              | Daily `inspections.due`: overdue notices and the review-waiting digest (O-150, O-152).                                                                             |
@@ -29,3 +30,8 @@ project records that execute one immutable template version.
   inspection closes once every finding is resolved or needs no action.
 - Offline writes: start, header `PATCH`, item `PUT`, files and the `start` / `submit` transitions
   use `idempotent()` and take device ids and `baseVersion`.
+- **Subjects** (Sprint 15, PLT-39): an inspection may be _of_ a record (`subject_module`, `subject_id`).
+  The label is copied at the start, the pair never changes (a trigger), and the verdict
+  (`inspectionVerdict`, shared) is stored on submit and approval. The subject's module is called once
+  per change with the final state and answers with statements for the same batch. This module knows
+  nothing about equipment; the equipment module registers itself.

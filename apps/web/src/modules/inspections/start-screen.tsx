@@ -2,6 +2,8 @@
 
 import {
   acceptsRecords,
+  EQUIPMENT_SUBJECT,
+  type EquipmentPackItemDto,
   INSPECTION_WEATHER,
   type InspectionWeather,
   type OfflinePackDto,
@@ -25,8 +27,10 @@ import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/modules/auth/auth-provider';
 import { authorizedRequest } from '@/modules/auth/auth-session';
+import { readEquipmentPack } from '@/modules/equipment/equipment-offline';
+import { AvailabilityBadge } from '@/modules/equipment/equipment-ui';
 import { readReference } from '@/modules/offline/device-store';
-import { refreshProjectPack, storedProfile } from '@/modules/offline/offline-profile';
+import { refreshModulePacks, refreshProjectPack, storedProfile } from '@/modules/offline/offline-profile';
 import { useSync } from '@/modules/offline/sync-provider';
 import { useCompany } from '@/modules/tenant/tenant-provider';
 
@@ -56,11 +60,15 @@ export function StartInspectionScreen() {
   const locationFieldId = useId();
   const dateFieldId = useId();
   const weatherFieldId = useId();
+  const equipmentFieldId = useId();
+  const asked = params.get('equipment');
   const [projects, setProjects] = useState<OfflineProjectDto[] | null>(null);
   const [versions, setVersions] = useState<TemplatePackVersionDto[]>([]);
   const [projectId, setProjectId] = useState(params.get('project') ?? '');
   const [pack, setPack] = useState<OfflinePackDto | null>(null);
-  const [versionId, setVersionId] = useState('');
+  const [chosenVersion, setVersionId] = useState('');
+  const [equipment, setEquipment] = useState<EquipmentPackItemDto[]>([]);
+  const [equipmentId, setEquipmentId] = useState(params.get('equipment') ?? '');
   const [areaId, setAreaId] = useState('');
   const [locationId, setLocationId] = useState('');
   const today = zonedIsoDate(Date.now(), company?.timeZone ?? 'UTC');
@@ -94,13 +102,19 @@ export function StartInspectionScreen() {
   useEffect(() => {
     if (!user || !projectId) return;
     void (async () => {
-      if (online) await refreshProjectPack(user.id, projectId, {});
+      if (online) {
+        await refreshProjectPack(user.id, projectId, {});
+        await refreshModulePacks(user.id, projectId, { force: true });
+      }
       const row = await readReference<OfflinePackDto>(user.id, 'project-pack', projectId);
+      const items = (await readEquipmentPack(user.id, projectId))?.items ?? [];
+      const linked = items.find((e) => e.id === asked);
       setPack(row?.data ?? null);
-      setAreaId('');
-      setLocationId('');
+      setEquipment(items);
+      setAreaId(linked?.place.areaId ?? '');
+      setLocationId(linked?.place.locationId ?? '');
     })();
-  }, [user, projectId, online]);
+  }, [user, projectId, online, asked]);
 
   if (!user || projects === null) {
     return (
@@ -112,6 +126,13 @@ export function StartInspectionScreen() {
   }
 
   const project = projects.find((p) => p.id === projectId) ?? null;
+  const item = equipment.find((e) => e.id === equipmentId) ?? null;
+  // The item's scheduled templates first; the one asked for, or the only one, is chosen already.
+  const scheduled = item ? versions.filter((v) => item.templateIds.includes(v.templateId)) : [];
+  const listed = [...scheduled, ...versions.filter((v) => !scheduled.includes(v))];
+  const suggested =
+    versions.find((v) => v.templateId === params.get('template')) ?? (scheduled.length === 1 ? scheduled[0] : undefined);
+  const versionId = chosenVersion || (suggested?.versionId ?? '');
   const version = versions.find((v) => v.versionId === versionId) ?? null;
   const areas: PlaceDto[] = (pack?.places.areas ?? []).filter((a) => a.active);
   const area = areas.find((a) => a.id === areaId) ?? null;
@@ -120,6 +141,11 @@ export function StartInspectionScreen() {
   const start = async () => {
     if (!project || !version) {
       setError(t('required'));
+      return;
+    }
+    // Linked from an item that isn't on this device: never start it without its equipment.
+    if (equipmentId && !item) {
+      setError(t('equipmentMissing'));
       return;
     }
     if (version.content.areaRequired && !areaId) {
@@ -138,6 +164,7 @@ export function StartInspectionScreen() {
         inspectedOn,
         weather: weather || null,
         location,
+        subject: item ? { module: EQUIPMENT_SUBJECT, id: item.id, label: `${item.code} · ${item.name}` } : null,
       });
       await refresh();
       router.push(captureHref(copy.projectId, copy.id));
@@ -154,7 +181,7 @@ export function StartInspectionScreen() {
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {projects.length === 0 ? <Alert tone="warning">{t('noProjects')}</Alert> : null}
       <FormField id={projectFieldId} label={t('project')}>
-        <Select id={projectFieldId} value={projectId} onChange={(e) => { setProjectId(e.target.value); }}>
+        <Select id={projectFieldId} value={projectId} onChange={(e) => { setProjectId(e.target.value); setEquipmentId(''); }}>
           <option value="">{t('chooseProject')}</option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
@@ -164,11 +191,36 @@ export function StartInspectionScreen() {
         </Select>
       </FormField>
 
+      {project && equipment.length > 0 ? (
+        <FormField id={equipmentFieldId} label={t('equipment')}>
+          <Select
+            id={equipmentFieldId}
+            value={equipmentId}
+            onChange={(e) => {
+              const next = equipment.find((x) => x.id === e.target.value);
+              setEquipmentId(e.target.value);
+              setVersionId('');
+              if (next) {
+                setAreaId(next.place.areaId ?? '');
+                setLocationId(next.place.locationId ?? '');
+              }
+            }}
+          >
+            <option value="">{t('noEquipment')}</option>
+            {equipment.map((e) => (
+              <option key={e.id} value={e.id}>{e.code} · {e.name}</option>
+            ))}
+          </Select>
+        </FormField>
+      ) : null}
+      {item && item.availability !== 'available' ? <AvailabilityBadge value={item.availability} /> : null}
+      {project && pack && equipmentId && !item ? <Alert tone="warning">{t('equipmentMissing')}</Alert> : null}
+
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium" id={templateFieldId}>{t('template')}</legend>
         {versions.length === 0 ? <p className="text-sm text-muted-foreground">{t('noTemplates')}</p> : null}
         <div className="grid gap-2 sm:grid-cols-2">
-          {versions.map((v) => (
+          {listed.map((v) => (
             <button
               key={v.versionId}
               type="button"

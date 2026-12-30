@@ -59,7 +59,19 @@ registerActionSource({
 registerSyncEntity(inspectionSyncEntity);
 registerSyncEntity(inspectionItemSyncEntity);
 
-export { InspectionDirectory } from './inspection-directory';
+export {
+  InspectionDirectory,
+  type InspectionTemplateFacts,
+  type SubjectInspection,
+} from './inspection-directory';
+export {
+  type InspectableInput,
+  type InspectionChange,
+  type InspectionSubject,
+  registerInspectionSubject,
+} from './inspection-subjects';
+export { InspectionSubjectInvalidError } from './inspection.errors';
+export { TemplateService } from './template.service';
 export { inspectionDueJob } from './due.job';
 export {
   inspectionCategoryRoutes,

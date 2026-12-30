@@ -1,4 +1,5 @@
 import {
+  inspectionVerdict,
   FINDING_SEVERITIES,
   INSPECTION_CONFLICT_FIELDS,
   INSPECTION_ENTITY,
@@ -54,6 +55,8 @@ export interface InspectionCopy {
   versionNo: number;
   templateNameEn: string | null;
   templateNameAr: string | null;
+  /** Sprint 15 (PLT-39): the inspected record; absent on copies saved before. */
+  subject?: { module: string; id: string; label: string } | null;
   content: TemplateContent;
   status: InspectionStatus;
   /** null until the server gave the number (T-82). */
@@ -106,6 +109,21 @@ export async function listCopies(userId: string): Promise<InspectionCopy[]> {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
+/** T-131, T-138: the verdict of a copy with a subject, worked out on the device. */
+export function copyVerdict(copy: InspectionCopy): ReturnType<typeof inspectionVerdict> | null {
+  if (!copy.subject) return null;
+  const items = copy.content.sections.flatMap((section) => section.items);
+  return inspectionVerdict(
+    copy.content,
+    items.map((item) => ({
+      itemKey: item.key,
+      result: copy.items[item.key]?.result ?? null,
+      comment: copy.items[item.key]?.comment ?? null,
+      photoCount: copy.photos[item.key] ?? 0,
+    })),
+  );
+}
+
 export async function removeCopy(userId: string, id: string): Promise<void> {
   const db = await deviceStore();
   await db?.delete('drafts', [userId, INSPECTION_ENTITY, id]);
@@ -140,6 +158,7 @@ export async function keepFromServer(userId: string, dto: InspectionDto): Promis
     versionNo: dto.versionNo,
     templateNameEn: dto.templateNameEn,
     templateNameAr: dto.templateNameAr,
+    subject: dto.subject ? { module: dto.subject.module, id: dto.subject.id, label: dto.subject.label } : null,
     content: dto.content,
     status: dto.status,
     reference: dto.reference,
@@ -201,6 +220,7 @@ export async function queueStart(
     inspectedOn: string;
     weather: InspectionWeather | null;
     location: { latitude: number; longitude: number; accuracy: number | null } | null;
+    subject?: { module: string; id: string; label: string } | null;
   },
 ): Promise<InspectionCopy> {
   const id = crypto.randomUUID();
@@ -214,6 +234,7 @@ export async function queueStart(
     versionNo: input.version.versionNo,
     templateNameEn: input.version.nameEn,
     templateNameAr: input.version.nameAr,
+    subject: input.subject ?? null,
     content: input.version.content,
     status: 'in_progress',
     reference: null,
@@ -248,6 +269,7 @@ export async function queueStart(
         inspectedOn: input.inspectedOn,
         weather: input.weather,
         location: input.location,
+        ...(input.subject ? { subject: { module: input.subject.module, id: input.subject.id } } : {}),
       },
       contractVersion: 1,
     },

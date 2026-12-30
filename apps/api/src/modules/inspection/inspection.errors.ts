@@ -170,3 +170,10 @@ export class ProjectNotAcceptingRecordsError extends AppError {
     );
   }
 }
+
+/** PLT-39: unknown module, unknown record, or one the reader can't see. */
+export class InspectionSubjectInvalidError extends AppError {
+  constructor() {
+    super(ErrorCode.INSPECTION_SUBJECT_INVALID, 422, "This record can't be inspected here.");
+  }
+}

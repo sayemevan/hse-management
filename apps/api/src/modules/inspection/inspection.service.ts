@@ -82,6 +82,7 @@ import {
   FindingLockedError,
   InspectionFileLimitError,
   InspectionLockedError,
+  InspectionSubjectInvalidError,
   InspectionTransitionError,
   InspectorNotEligibleError,
   ItemUnknownError,
@@ -106,6 +107,7 @@ import {
   inspectionTemplateVersion,
   type InspectionTemplateVersionRow,
 } from './inspection.schema';
+import { inspectionSubject } from './inspection-subjects';
 import { inspectionItemSyncEntity, inspectionSyncEntity } from './inspection-sync';
 import { InspectionWorkflow } from './inspection-workflow';
 
@@ -322,6 +324,16 @@ export class InspectionService {
         overdueDays: inspectionOverdueDays(row.plannedOn, row.status, row.cancelledAt !== null, today),
         underReview: row.status === 'submitted' && row.reviewStartedAt !== null,
         offline: row.offline,
+        subject:
+          row.subjectModule && row.subjectId
+            ? {
+                module: row.subjectModule,
+                id: row.subjectId,
+                label: row.subjectLabel ?? '',
+                verdict: row.subjectVerdict,
+                href: null,
+              }
+            : null,
         updatedAt: row.updatedAt.getTime(),
       };
     });
@@ -431,8 +443,19 @@ export class InspectionService {
     }));
     const submitCount = row.submitCount;
     const fileDtos = await this.fileDtos(files, row, submitCount);
+    const subjectHref = summary.subject
+      ? await inspectionSubject(summary.subject.module)?.href({
+          db: this.ctx.db,
+          tenant,
+          subjectId: summary.subject.id,
+          projectId: project.id,
+          granted: viewer.granted,
+          now: this.ctx.now(),
+        })
+      : null;
     return {
       ...summary,
+      subject: summary.subject ? { ...summary.subject, href: subjectHref ?? null } : null,
       templateVersionId: row.templateVersionId,
       content: version.content,
       planner: row.plannedBy ? (people.get(row.plannedBy) ?? null) : null,
@@ -586,6 +609,10 @@ export class InspectionService {
         break;
     }
     if (query.template) conditions.push(eq(inspection.templateId, query.template));
+    if (query.subject) {
+      const [module = '', subjectId = ''] = query.subject.split(':');
+      conditions.push(eq(inspection.subjectModule, module), eq(inspection.subjectId, subjectId));
+    }
     if (query.inspector) conditions.push(eq(inspection.inspectorId, query.inspector));
     if (query.place) {
       conditions.push(
@@ -757,6 +784,32 @@ export class InspectionService {
     };
   }
 
+  /** PLT-39: the subject's columns after the subject module has accepted the record. */
+  private async subjectFields(
+    tenant: TenantCompany,
+    project: ProjectArg,
+    viewer: Viewer,
+    subject: { module: string; id: string } | undefined,
+    capturedAt: number,
+    offline: boolean,
+  ): Promise<Pick<InspectionRow, 'subjectModule' | 'subjectId' | 'subjectLabel'>> {
+    if (!subject) return { subjectModule: null, subjectId: null, subjectLabel: null };
+    const module = inspectionSubject(subject.module);
+    const record = await module?.describe(this.ctx.db, tenant.id, subject.id);
+    if (!module || !record) throw new InspectionSubjectInvalidError();
+    await module.assertInspectable({
+      db: this.ctx.db,
+      tenant,
+      subjectId: subject.id,
+      project,
+      granted: viewer.granted,
+      now: this.ctx.now(),
+      capturedAt,
+      offline,
+    });
+    return { subjectModule: subject.module, subjectId: subject.id, subjectLabel: record.label };
+  }
+
   async create(
     tenant: TenantCompany,
     project: ProjectArg,
@@ -802,6 +855,7 @@ export class InspectionService {
         plannedOn: input.plannedOn,
         note: input.note ?? null,
         ...(await this.placeFields(tenant, project.id, input.place, false)),
+        ...(await this.subjectFields(tenant, project, viewer, input.subject, now, false)),
       };
       audit = 'inspection.planned';
     } else {
@@ -827,12 +881,18 @@ export class InspectionService {
         throw new ValidationError([{ path: 'inspectedOn', message: 'future' }]);
       }
       let followUpOf: string | null = null;
+      let subject = input.subject;
       if (input.followUpOf) {
         const previous = await this.findRow(tenant.id, project.id, input.followUpOf);
         if (!previous || (previous.status !== 'approved' && previous.status !== 'closed')) {
           throw new ValidationError([{ path: 'followUpOf', message: 'invalid' }]);
         }
         followUpOf = previous.id;
+        // A follow-up inspects the same record (PLT-39).
+        subject =
+          previous.subjectModule && previous.subjectId
+            ? { module: previous.subjectModule, id: previous.subjectId }
+            : undefined;
       }
       values = {
         status: 'in_progress',
@@ -848,6 +908,7 @@ export class InspectionService {
         locationAccuracyM: input.location?.accuracy ?? null,
         startedAt: new Date(capturedAt),
         followUpOf,
+        ...(await this.subjectFields(tenant, project, viewer, subject, capturedAt, offline !== null)),
       };
       audit = 'inspection.started';
     }
@@ -892,6 +953,10 @@ export class InspectionService {
           scorePercent: null,
           scoreOutcome: null,
           followUpOf: null,
+          subjectModule: null,
+          subjectId: null,
+          subjectLabel: null,
+          subjectVerdict: null,
           offline: offline !== null,
           deviceId: offline?.deviceId ?? null,
           capturedAt: offline ? new Date(capturedAt) : null,
@@ -915,6 +980,7 @@ export class InspectionService {
               versionNo: version.versionNo,
               inspectorId: row.inspectorId,
               plannedOn: row.plannedOn,
+              ...(row.subjectModule ? { subject: `${row.subjectModule}:${row.subjectId ?? ''}` } : {}),
               ...offlineAudit(offline),
             },
           }),

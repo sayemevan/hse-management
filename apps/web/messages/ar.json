@@ -104,7 +104,9 @@
     "toolboxTopics": "مواضيع الحديث التوعوي",
     "ppeCatalogue": "دليل معدات الوقاية",
     "myToolboxTalks": "أحاديثي التوعوية",
-    "myPpe": "معدات الوقاية الخاصة بي"
+    "myPpe": "معدات الوقاية الخاصة بي",
+    "equipment": "سجل المعدات",
+    "equipmentCategories": "فئات المعدات"
   },
   "changePassword": {
     "title": "تغيير كلمة المرور",
@@ -335,7 +337,21 @@
     "PPE_ISSUE_CLOSED": "هذا الصرف مُرجَع أو مُستبدَل أو ملغى من قبل.",
     "PPE_DATE_OUT_OF_RANGE": "يجب أن يكون التاريخ خلال 7 أيام من اليوم وألا يكون في المستقبل.",
     "PPE_LIMIT": "هذا يتجاوز أحد حدود معدات الوقاية. قلّل العدد وحاول مرة أخرى.",
-    "PPE_IN_USE": "هذا المقاس أو هذه القطعة في المخزون أو مصروفة، فلا يمكن إزالتها."
+    "PPE_IN_USE": "هذا المقاس أو هذه القطعة في المخزون أو مصروفة، فلا يمكن إزالتها.",
+    "EQUIPMENT_CODE_TAKEN": "رمز الأصل مستخدم بالفعل في شركتك. إن كانت المعدة نفسها فاختر «موجودة».",
+    "EQUIPMENT_RETIRED": "هذه المعدة خارج الخدمة نهائيًا.",
+    "EQUIPMENT_NOT_ON_PROJECT": "هذه المعدة ليست في هذا المشروع.",
+    "EQUIPMENT_ALREADY_ASSIGNED": "هذه المعدة في هذا المشروع بالفعل خلال تلك الفترة.",
+    "EQUIPMENT_IN_USE": "لا يزال مستخدمًا: يعتمد عليه تفتيش مفتوح أو إثبات أن المعدة آمنة.",
+    "EQUIPMENT_CATEGORY_INACTIVE": "هذه الفئة متوقفة. اختر فئة أخرى.",
+    "EQUIPMENT_LIMIT": "الحد الأقصى المسموح هنا هو {max}.",
+    "EQUIPMENT_SCHEDULE_EXISTS": "هذا النموذج مجدول بالفعل لهذه المعدة.",
+    "EQUIPMENT_CERTIFICATE_CLOSED": "استُبدلت هذه الشهادة أو أُلغيت بالفعل.",
+    "EQUIPMENT_RECORD_VOIDED": "هذا السجل ملغى.",
+    "EQUIPMENT_HOLD_CLOSED": "أُعيدت المعدة إلى الخدمة بالفعل لهذا السبب. أعد تحميل الصفحة.",
+    "EQUIPMENT_EVIDENCE_REQUIRED": "يلزم أولًا تفتيش لاحق معتمد أو إصلاح.",
+    "EQUIPMENT_SELF_RELEASE": "يجب أن يعيد شخص آخر هذه المعدة إلى الخدمة.",
+    "INSPECTION_SUBJECT_INVALID": "لم يُعثر على المعدة المطلوب تفتيشها في هذا المشروع."
   },
   "legal": {
     "termsTitle": "شروط الخدمة",
@@ -1128,7 +1144,11 @@
       "inspections": "التفتيش",
       "safety_events": "أحداث السلامة",
       "risk": "المخاطر",
-      "risk_assessments": "تقييمات المخاطر"
+      "risk_assessments": "تقييمات المخاطر",
+      "equipment": "المعدات",
+      "permits": "التصاريح",
+      "toolbox_talks": "الأحاديث التوعوية",
+      "ppe": "معدات الوقاية"
     },
     "company": {
       "view": {
@@ -1308,6 +1328,96 @@
           "label": "إدارة تقييمات المخاطر",
           "meaning": "رؤية جميع المسودات وتعديلها، والإلغاء، والإيقاف، وتغيير مواعيد المراجعة والمالكين."
         }
+      },
+      "equipment": {
+        "view": {
+          "label": "عرض المعدات",
+          "meaning": "عرض معدات المشروع وحالتها وسجلها."
+        },
+        "report": {
+          "label": "الإبلاغ عن معدة غير آمنة",
+          "meaning": "وضع «لا تستخدمها» على المعدة فورًا."
+        },
+        "manage": {
+          "label": "إدارة المعدات",
+          "meaning": "إضافة المعدات وتعديلها وجداولها وشهاداتها وصيانتها."
+        },
+        "release": {
+          "label": "إعادة المعدات إلى الخدمة",
+          "meaning": "تقرير أن المعدة الموقوفة آمنة للاستخدام من جديد."
+        }
+      },
+      "structure": {
+        "manage": {
+          "label": "إدارة هيكل المشروع",
+          "meaning": "إضافة المناطق والمواقع ومناطق العمل وتعديلها ونقلها وإلغاء تنشيطها."
+        }
+      },
+      "members": {
+        "view": {
+          "label": "عرض أعضاء المشروع",
+          "meaning": "معرفة أعضاء المشروع وأدوارهم."
+        },
+        "manage": {
+          "label": "إدارة أعضاء المشروع",
+          "meaning": "إضافة الأعضاء وإزالتهم وتغيير أدوارهم في المشروع."
+        }
+      },
+      "timeline": {
+        "view": {
+          "label": "عرض السجل الزمني للمشروع",
+          "meaning": "معرفة ما حدث في المشروع ومتى ومن قام به."
+        }
+      },
+      "permits": {
+        "view": {
+          "label": "عرض التصاريح",
+          "meaning": "رؤية التصاريح المعتمدة والسارية والمنتهية والمغلقة."
+        },
+        "request": {
+          "label": "طلب التصاريح",
+          "meaning": "إنشاء التصاريح وتقديمها وسحبها وطلب إغلاقها."
+        },
+        "approve": {
+          "label": "مراجعة التصاريح واعتمادها",
+          "meaning": "توقيع الخطوات التي تتضمن دورهم، أو الرفض أو طلب التعديل أو تعليق التصريح."
+        },
+        "control": {
+          "label": "التحكم في التصاريح في الموقع",
+          "meaning": "تفعيل التصاريح وتعليقها واستئنافها وتمديدها وإغلاقها وتغيير الطاقم."
+        },
+        "manage": {
+          "label": "إدارة جميع التصاريح",
+          "meaning": "رؤية جميع المسودات وتعديلها وإلغاء التصاريح غير السارية."
+        }
+      },
+      "toolbox_talks": {
+        "view": {
+          "label": "عرض الأحاديث التوعوية",
+          "meaning": "رؤية الأحاديث الجارية والمكتملة."
+        },
+        "conduct": {
+          "label": "تقديم الأحاديث التوعوية",
+          "meaning": "إنشاء أحاديثهم وتقديمها وتسجيل الحضور والتوقيعات."
+        },
+        "manage": {
+          "label": "إدارة جميع الأحاديث التوعوية",
+          "meaning": "رؤية جميع المسودات، وتعديل أي حديث مفتوح أو إكماله أو إلغاؤه، والإضافة إلى الأحاديث المكتملة."
+        }
+      },
+      "ppe": {
+        "view": {
+          "label": "عرض معدات الوقاية",
+          "meaning": "رؤية المخزون وسجل الصرف ومعدات كل عامل."
+        },
+        "issue": {
+          "label": "صرف معدات الوقاية",
+          "meaning": "صرف المعدات للعمال وتسجيل الإرجاع والاستبدال."
+        },
+        "stock": {
+          "label": "إدارة مخزون معدات الوقاية",
+          "meaning": "استلام المخزون وتعديله وشطبه، وتحديد حد المخزون المنخفض، وإلغاء عمليات الصرف الخاطئة."
+        }
       }
     },
     "workforce": {
@@ -1369,6 +1479,42 @@
           "meaning": "قائمة أنواع المخاطر في الشركة."
         }
       }
+    },
+    "equipment": {
+      "manage": {
+        "label": "إدارة كل المعدات",
+        "meaning": "عرض كل معدات الشركة وإخراجها من الخدمة وإعادة تفعيلها."
+      },
+      "settings": {
+        "manage": {
+          "label": "إدارة فئات المعدات",
+          "meaning": "الفئات وجداول التفتيش الافتراضية والشهادات المطلوبة."
+        }
+      }
+    },
+    "permits": {
+      "settings": {
+        "manage": {
+          "label": "إدارة نماذج التصاريح",
+          "meaning": "إنشاء نماذج التصاريح وتعديلها ونشرها وإيقافها."
+        }
+      }
+    },
+    "toolbox_talks": {
+      "settings": {
+        "manage": {
+          "label": "إدارة مواضيع الأحاديث التوعوية",
+          "meaning": "إنشاء المواضيع وتعديلها وإيقافها."
+        }
+      }
+    },
+    "ppe": {
+      "settings": {
+        "manage": {
+          "label": "إدارة دليل معدات الوقاية",
+          "meaning": "فئات معدات الوقاية وأصنافها ومقاساتها وعمرها الافتراضي."
+        }
+      }
     }
   },
   "projectTabs": {
@@ -1384,7 +1530,8 @@
     "riskAssessments": "تقييمات المخاطر",
     "permits": "التصاريح",
     "toolboxTalks": "الأحاديث التوعوية",
-    "ppe": "معدات الوقاية"
+    "ppe": "معدات الوقاية",
+    "equipment": "المعدات"
   },
   "switcher": {
     "choose": "المشاريع",
@@ -1494,7 +1641,13 @@
       "toolbox_talk_completed": "اكتمل الحديث التوعوي {ref} ({topic}).",
       "ppe_expiring": "تنتهي صلاحية {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} many {# قطعة} other {# قطعة}} من معدات الوقاية قريبًا في {project}.",
       "ppe_expired": "انتهت صلاحية {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} many {# قطعة} other {# قطعة}} من معدات الوقاية في {project}.",
-      "ppe_low_stock": "مخزون {item} {size} منخفض في {project}: بقي {onHand}."
+      "ppe_low_stock": "مخزون {item} {size} منخفض في {project}: بقي {onHand}.",
+      "equipment_inspection_due": "تفتيش مستحق قريبًا للمعدات في {project}: {count}.",
+      "equipment_inspection_overdue": "تفتيش متأخر للمعدات في {project}: {count}.",
+      "equipment_certificate_expiring": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}} للمعدات تنتهي قريبًا في {project}.",
+      "equipment_certificate_expired": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}} للمعدات انتهت صلاحيتها في {project}.",
+      "equipment_unavailable": "لا تستخدم {equipment} ({project}). أُوقفت عن الاستخدام.",
+      "equipment_released": "عادت {equipment} إلى الخدمة ({project})."
     }
   },
   "placePicker": {
@@ -1638,7 +1791,8 @@
       "risk_assessments": "تقييمات المخاطر",
       "permits": "التصاريح",
       "toolbox_talks": "الأحاديث التوعوية",
-      "ppe": "معدات الوقاية"
+      "ppe": "معدات الوقاية",
+      "equipment": "المعدات"
     },
     "empty": "لم يحدث شيء في هذا المشروع بعد.",
     "loadMore": "عرض المزيد",
@@ -1686,7 +1840,20 @@
       "locationId": "الموقع",
       "workZoneId": "منطقة العمل",
       "progressPercent": "التقدّم",
-      "owner": "المسؤول"
+      "owner": "المسؤول",
+      "place": "المكان",
+      "manufacturer": "الشركة المصنعة",
+      "model": "الطراز",
+      "serial": "الرقم التسلسلي",
+      "year": "سنة الصنع",
+      "capacity": "السعة",
+      "ownership": "الملكية",
+      "ownerName": "المالك",
+      "categoryId": "الفئة",
+      "intervalUnit": "وحدة الفترة",
+      "intervalCount": "الفترة",
+      "noticeDays": "التنبيه (أيام)",
+      "nextDueOn": "الاستحقاق التالي"
     },
     "actions": {
       "system": "النظام",
@@ -1845,7 +2012,31 @@
       "ppe_returned": "سجّل {actor} إرجاع {worker} {quantity} × {item} {size}.",
       "ppe_lost": "سجّل {actor} فقدان {worker} {quantity} × {item} {size}.",
       "ppe_replaced": "استبدل {actor} {item} {size} الخاص بـ {worker}.",
-      "ppe_voided": "ألغى {actor} صرف {item} {size} إلى {worker}."
+      "ppe_voided": "ألغى {actor} صرف {item} {size} إلى {worker}.",
+      "equipment_registered": "سجّل {actor} المعدة {equipment}.",
+      "equipment_updated": "عدّل {actor} المعدة {equipment}.",
+      "equipment_assigned": "أضاف {actor} المعدة {equipment} إلى المشروع من {day}.",
+      "equipment_assignment_changed": "غيّر {actor} مكان {equipment}.",
+      "equipment_assignment_ended": "أخرج {actor} المعدة {equipment} من المشروع في {day}.",
+      "equipment_retired": "أخرج {actor} المعدة {equipment} من الخدمة نهائيًا.",
+      "equipment_reactivated": "أعاد {actor} تفعيل {equipment}.",
+      "equipment_file_added": "أضاف {actor} ملفًا إلى {equipment}.",
+      "equipment_file_removed": "أزال {actor} صورة من {equipment}.",
+      "equipment_schedule_added": "أضاف {actor} جدول «{template}» إلى {equipment}، أول استحقاق {day}.",
+      "equipment_schedule_changed": "غيّر {actor} جدول «{template}» للمعدة {equipment}، الاستحقاق التالي {day}.",
+      "equipment_schedule_stopped": "أوقف {actor} جدول «{template}» للمعدة {equipment}.",
+      "equipment_inspected": "تم تفتيش {equipment}: {verdict}. {inspection}",
+      "equipment_inspection_completed": "اعتُمد تفتيش {equipment}؛ الاستحقاق التالي {day}.",
+      "equipment_maintenance_added": "سجّل {actor} صيانة {equipment} في {day}: {kind}.",
+      "equipment_maintenance_voided": "ألغى {actor} سجل صيانة للمعدة {equipment} ({kind}، {day}): {reason}",
+      "equipment_certificate_added": "أضاف {actor} شهادة إلى {equipment}: {certificate}.",
+      "equipment_certificate_renewed": "جدّد {actor} شهادة للمعدة {equipment}: {certificate}.",
+      "equipment_certificate_voided": "ألغى {actor} شهادة للمعدة {equipment} ({certificate}): {reason}",
+      "equipment_certificate_file_added": "أضاف {actor} ملف شهادة للمعدة {equipment}: {certificate}.",
+      "equipment_hold_opened": "أوقفت المعدة {equipment} عن الاستخدام. {hold}. {reason}",
+      "equipment_hold_corrected": "عادت {equipment} إلى الخدمة: وجدها التفتيش المعتمد آمنة.",
+      "equipment_hold_released": "أعاد {actor} المعدة {equipment} إلى الخدمة ({hold}): {reason}",
+      "equipment_hold_action_raised": "أنشأ {actor} الإجراء {ref} للمعدة {equipment}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -2825,7 +3016,8 @@
         "in_progress": "لا توجد عمليات تفتيش قيد التنفيذ.",
         "to_review": "لا يوجد شيء للمراجعة."
       },
-      "nothingOffline": "لا توجد عمليات تفتيش محفوظة على هذا الجهاز بعد."
+      "nothingOffline": "لا توجد عمليات تفتيش محفوظة على هذا الجهاز بعد.",
+      "notSentYet": "لم يصل إلى الآخرين بعد"
     },
     "startScreen": {
       "title": "بدء التفتيش",
@@ -2850,7 +3042,10 @@
       "locationAgain": "تحديث موقعي",
       "addLocation": "إضافة موقعي",
       "accuracy": "± {metres} م",
-      "start": "بدء"
+      "start": "بدء",
+      "equipment": "المعدة (اختياري)",
+      "noEquipment": "بدون معدة",
+      "equipmentMissing": "هذه المعدة ليست على هذا الجهاز أو لم تعد في هذا المشروع. اتصل وافتح المشروع، أو اختر غيرها."
     },
     "capture": {
       "title": "التفتيش",
@@ -2900,7 +3095,11 @@
       "decision": "القرار",
       "raiseAction": "إنشاء إجراء",
       "noAction": "لا حاجة إلى إجراء",
-      "noActionReason": "سبب عدم الحاجة إلى إجراء"
+      "noActionReason": "سبب عدم الحاجة إلى إجراء",
+      "unsafeMeaning": "عند الإرسال تتوقف عن الاستخدام في كل المشاريع.",
+      "ownerRequired": "اختر الشخص المسؤول عن كل إجراء.",
+      "chooseOwner": "اختر الشخص المسؤول",
+      "unsafeOffline": "لا تستخدمها. لم يصل هذا إلى الآخرين بعد: أبلغ من في الموقع الآن."
     },
     "page": {
       "title": "التفتيش",
@@ -4587,6 +4786,325 @@
       "notice": "التذكير قبل الانتهاء بأيام",
       "standard": "المواصفة",
       "reusableLabel": "قابلة لإعادة الاستخدام: يمكن إرجاع القطعة المُرجَعة إلى المخزون"
+    }
+  },
+  "equipment": {
+    "availability": {
+      "available": "متاحة للاستخدام",
+      "unavailable": "لا تستخدمها",
+      "retired": "خارج الخدمة نهائيًا"
+    },
+    "warnings": {
+      "inspection_overdue": "تفتيش متأخر",
+      "certificate_expired": "شهادة منتهية",
+      "certificate_missing": "شهادة ناقصة",
+      "inspection_due_soon": "تفتيش مستحق قريبًا",
+      "certificate_expiring": "شهادة تنتهي قريبًا",
+      "never_inspected": "لا يوجد تفتيش ناجح بعد",
+      "more": "+{count}"
+    },
+    "verdict": {
+      "safe": "آمنة للاستخدام",
+      "safe_with_findings": "آمنة مع ملاحظات",
+      "unsafe": "لا تستخدمها"
+    },
+    "files": {
+      "open": "فتح {name}",
+      "remove": "إزالة {name}"
+    },
+    "list": {
+      "title": "المعدات",
+      "add": "إضافة معدة",
+      "show": "عرض",
+      "search": "ابحث برمز الأصل أو الاسم أو الرقم التسلسلي",
+      "empty": "لا توجد معدات هنا بعد.",
+      "noMatch": "لا توجد نتائج مطابقة.",
+      "more": "عرض المزيد",
+      "noAccess": "ليس لديك صلاحية عرض المعدات في هذا المشروع.",
+      "unassigned": "ليست في أي مشروع",
+      "filters": {
+        "all": "الكل",
+        "unavailable": "لا تستخدمها",
+        "overdue": "تفتيش متأخر",
+        "due_soon": "مستحق قريبًا",
+        "certificates": "الشهادات"
+      }
+    },
+    "register": {
+      "title": "سجل المعدات",
+      "intro": "كل معدات الشركة، في أي مشروع أو خارج المشاريع. أضف المعدات من تبويب المعدات في المشروع.",
+      "category": "الفئة",
+      "anyCategory": "كل الفئات",
+      "unassigned": "ليست في أي مشروع",
+      "retired": "خارج الخدمة نهائيًا"
+    },
+    "add": {
+      "title": "إضافة معدة",
+      "new": "جديدة",
+      "existing": "موجودة",
+      "save": "حفظ",
+      "find": "بحث",
+      "assign": "إضافة إلى هذا المشروع",
+      "codeMissing": "أدخل رمز الأصل.",
+      "existingHint": "الرمز المطابق لمعدة مسجلة لدى شركتك.",
+      "schedules": "جداول التفتيش",
+      "fromOn": "في هذا المشروع منذ",
+      "place": "المكان"
+    },
+    "form": {
+      "edit": "تعديل المعدة",
+      "code": "رمز الأصل",
+      "codeHint": "مثل CR-07. لا يتكرر في شركتك.",
+      "name": "الاسم",
+      "category": "الفئة",
+      "chooseCategory": "اختر فئة",
+      "ownership": "الملكية",
+      "ownerships": {
+        "owned": "مملوكة",
+        "rented": "مستأجرة",
+        "subcontractor": "تابعة لمقاول من الباطن"
+      },
+      "ownerName": "المالك",
+      "more": "تفاصيل إضافية",
+      "manufacturer": "الشركة المصنعة",
+      "model": "الطراز",
+      "serial": "الرقم التسلسلي",
+      "year": "سنة الصنع",
+      "capacity": "السعة",
+      "description": "الوصف",
+      "problems": {
+        "missing": "أدخل رمز الأصل والاسم والفئة.",
+        "code": "يمكن أن يحتوي رمز الأصل على حروف وأرقام و - / . _ فقط.",
+        "owner": "أدخل اسم المالك."
+      }
+    },
+    "report": {
+      "title": "الإبلاغ أن {code} غير آمنة",
+      "submit": "إبلاغ",
+      "meaning": "ستظهر «لا تستخدمها» في كل المشاريع فورًا.",
+      "what": "ما المشكلة؟",
+      "photo": "إضافة صورة",
+      "missing": "اكتب ما المشكلة (5 أحرف على الأقل)."
+    },
+    "page": {
+      "title": "المعدات",
+      "back": "العودة إلى المعدات",
+      "menu": "إجراءات أخرى",
+      "sections": "أقسام المعدة",
+      "edit": "تعديل التفاصيل",
+      "changePlace": "تغيير المكان",
+      "endAssignment": "إخراجها من المشروع",
+      "endMeaning": "تخرج من قائمة المشروع بعد آخر يوم. تبقى عمليات تفتيشها ضمن المشروع.",
+      "lastDay": "آخر يوم في المشروع",
+      "retire": "إخراج من الخدمة نهائيًا",
+      "retireMeaning": "تخرج من كل المشاريع اليوم ولا يمكن تفتيشها أو إضافتها إلى مشروع. يبقى سجلها محفوظًا.",
+      "reactivate": "إعادة التفعيل",
+      "reason": "السبب",
+      "note": "ملاحظة",
+      "noteMissing": "اكتب ملاحظة من 5 أحرف على الأقل.",
+      "retireReasons": {
+        "sold": "بيعت",
+        "scrapped": "أُتلفت",
+        "returned": "أُعيدت إلى المالك",
+        "lost": "فُقدت أو سُرقت",
+        "other": "سبب آخر"
+      },
+      "inspect": "بدء التفتيش",
+      "report": "الإبلاغ أنها غير آمنة",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "maintenance": "الصيانة",
+        "inspections": "التفتيش",
+        "history": "السجل"
+      },
+      "details": "التفاصيل",
+      "addPhoto": "إضافة صورة",
+      "projects": "في المشاريع",
+      "since": "في هذا المشروع منذ",
+      "place": "المكان",
+      "serialAlsoOn": "الرقم التسلسلي نفسه مسجل على {code}.",
+      "retiredOn": "خرجت من الخدمة",
+      "plan": "تخطيط تفتيش"
+    },
+    "holds": {
+      "banner": "لا تستخدمها",
+      "kind": {
+        "failed_inspection": "رسبت في التفتيش",
+        "reported_unsafe": "بلاغ بأنها غير آمنة"
+      },
+      "release": "إعادة إلى الخدمة",
+      "raiseAction": "إنشاء إجراء",
+      "addPhoto": "إضافة صورة",
+      "previous": "مرات سابقة خارج الخدمة ({count})",
+      "closed": {
+        "released": "أُعيدت إلى الخدمة",
+        "corrected": "تم التصحيح: التفتيش المعتمد وجدها آمنة"
+      },
+      "evidence": {
+        "inspection": "بعد تفتيش لاحق معتمد",
+        "maintenance": "بعد الصيانة",
+        "mistake": "بلاغ بالخطأ"
+      }
+    },
+    "release": {
+      "title": "إعادة إلى الخدمة",
+      "submit": "إعادة إلى الخدمة",
+      "why": "ما الذي يثبت أنها آمنة؟",
+      "inspection": "تفتيش",
+      "maintenance": "صيانة",
+      "mistake": "كان البلاغ بالخطأ",
+      "own": "أنت من نفذ هذا، لذلك يجب أن يعيدها شخص آخر إلى الخدمة.",
+      "someoneElse": "يجب أن يعيد شخص آخر هذه المعدة إلى الخدمة.",
+      "needsTemplate": "أعد تفتيشها أولًا بنموذج «{template}» واعتمد التفتيش.",
+      "needsAny": "أعد تفتيشها أولًا واعتمد التفتيش.",
+      "needsEither": "أعد تفتيشها أو سجل إصلاحها أولًا.",
+      "inspect": "بدء التفتيش",
+      "openFindings": "{count, plural, one {لا تزال ملاحظة واحدة} two {لا تزال ملاحظتان} few {لا تزال # ملاحظات} many {لا تزال # ملاحظة} other {لا تزال # ملاحظة}} من التفتيش الراسب مفتوحة.",
+      "note": "ما الذي تم فحصه أو إصلاحه؟",
+      "missing": "اختر ما يثبت أنها آمنة واكتب ملاحظة من 5 أحرف على الأقل."
+    },
+    "action": {
+      "title": "إنشاء إجراء",
+      "what": "ما المطلوب؟",
+      "owner": "المسؤول",
+      "due": "تاريخ الاستحقاق",
+      "missing": "أدخل المطلوب (5 أحرف على الأقل) والمسؤول وتاريخ الاستحقاق."
+    },
+    "schedules": {
+      "title": "جداول التفتيش",
+      "add": "إضافة جدول",
+      "change": "تغيير الجدول",
+      "stop": "إيقاف الجدول",
+      "stopTitle": "إيقاف هذا الجدول؟",
+      "stopMeaning": "لن تصل تذكيرات به. تبقى عمليات التفتيش السابقة.",
+      "menu": "إجراءات الجدول",
+      "none": "لا يوجد جدول تفتيش.",
+      "template": "نموذج التفتيش",
+      "chooseTemplate": "اختر نموذجًا",
+      "firstDue": "أول استحقاق",
+      "missing": "اختر النموذج والفترة ومدة تنبيه أقصر من الفترة.",
+      "interval": "التكرار",
+      "every": "كل",
+      "unit": "الوحدة",
+      "days": "أيام",
+      "months": "أشهر",
+      "notice": "التذكير قبل (أيام)",
+      "common": {
+        "daily": "يوميًا",
+        "weekly": "أسبوعيًا",
+        "monthly": "شهريًا",
+        "quarterly": "3 أشهر",
+        "halfYearly": "6 أشهر",
+        "yearly": "سنويًا"
+      },
+      "everyDays": "{count, plural, =1 {كل يوم} =7 {كل أسبوع} two {كل يومين} few {كل # أيام} many {كل # يومًا} other {كل # يوم}}",
+      "everyMonths": "{count, plural, =1 {كل شهر} =12 {كل سنة} two {كل شهرين} few {كل # أشهر} many {كل # شهرًا} other {كل # شهر}}",
+      "overdue": "{count, plural, one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}",
+      "dueToday": "مستحق اليوم",
+      "dueIn": "{count, plural, one {مستحق خلال يوم واحد} two {مستحق خلال يومين} few {مستحق خلال # أيام} many {مستحق خلال # يومًا} other {مستحق خلال # يوم}} ({date})",
+      "lastDone": "آخر تفتيش {date}",
+      "never": "لا يوجد تفتيش ناجح بعد",
+      "templateRetired": "هذا النموذج متوقف. أوقف الجدول وأضف جدولًا آخر.",
+      "openInspection": "فتح التفتيش",
+      "start": "بدء التفتيش"
+    },
+    "certificates": {
+      "title": "الشهادات",
+      "add": "إضافة شهادة",
+      "renew": "تجديد",
+      "void": "إلغاء",
+      "voided": "ملغاة",
+      "replaced": "استُبدلت",
+      "menu": "إجراءات الشهادة",
+      "none": "لا توجد شهادات.",
+      "missing": "شهادة ناقصة: {type}",
+      "previous": "شهادات سابقة ({count})",
+      "issued": "صدرت {date}",
+      "type": {
+        "third_party": "فحص جهة خارجية",
+        "load_test": "اختبار الحمل",
+        "registration": "تسجيل",
+        "insurance": "تأمين",
+        "calibration": "معايرة",
+        "other": "أخرى"
+      },
+      "typeLabel": "النوع",
+      "typeName": "اسم الشهادة",
+      "issuer": "جهة الإصدار",
+      "number": "رقم الشهادة",
+      "issuedOn": "تاريخ الإصدار",
+      "expiresOn": "تاريخ الانتهاء",
+      "expiresHint": "اتركه فارغًا إن لم يكن لها تاريخ انتهاء.",
+      "addFile": "إضافة صورة أو PDF",
+      "incomplete": "أدخل جهة الإصدار وتاريخ الإصدار.",
+      "expiryBeforeIssue": "يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار."
+    },
+    "maintenance": {
+      "title": "الصيانة",
+      "add": "إضافة سجل",
+      "none": "لا توجد صيانة مسجلة.",
+      "menu": "إجراءات السجل",
+      "void": "إلغاء",
+      "voided": "ملغى",
+      "kind": {
+        "preventive": "وقائية",
+        "repair": "إصلاح",
+        "calibration": "معايرة",
+        "modification": "تعديل"
+      },
+      "kindLabel": "النوع",
+      "doneOn": "تاريخ التنفيذ",
+      "description": "ما الذي تم عمله؟",
+      "doneBy": "نفذها (شخص أو ورشة)",
+      "reference": "رقم أمر العمل أو الفاتورة",
+      "addFile": "إضافة صورة أو PDF",
+      "recordedBy": "سجلها {name}",
+      "incomplete": "أدخل ما تم عمله (5 أحرف على الأقل) ومن نفذه والتاريخ."
+    },
+    "void": {
+      "certificate": "إلغاء هذه الشهادة؟",
+      "maintenance": "إلغاء هذا السجل؟",
+      "meaning": "يبقى في السجل مع السبب الذي تكتبه.",
+      "reason": "السبب",
+      "submit": "إلغاء السجل",
+      "missing": "اكتب سببًا من 5 أحرف على الأقل."
+    },
+    "inspections": {
+      "none": "لا توجد عمليات تفتيش بعد.",
+      "open": "فتح",
+      "findings": "{count, plural, one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}"
+    },
+    "history": {
+      "show": "عرض",
+      "all": "الكل",
+      "none": "لا يوجد شيء هنا بعد.",
+      "more": "عرض المزيد",
+      "groups": {
+        "inspections": "التفتيش والجداول",
+        "service": "الإيقاف والعودة إلى الخدمة",
+        "maintenance": "الصيانة",
+        "certificates": "الشهادات",
+        "details": "التفاصيل والمشاريع"
+      }
+    },
+    "settings": {
+      "title": "فئات المعدات",
+      "intro": "تأخذ المعدة الجديدة جداول تفتيشها من فئتها. تظهر الشهادة المطلوبة ناقصة حتى تُضاف.",
+      "new": "فئة جديدة",
+      "edit": "تعديل الفئة",
+      "retire": "إيقاف",
+      "reactivate": "إعادة التفعيل",
+      "retired": "متوقفة",
+      "count": "{count, plural, =0 {لا توجد معدات} one {معدة واحدة} two {معدتان} few {# معدات} many {# معدة} other {# معدة}}",
+      "needs": "تحتاج إلى: {list}",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "schedules": "جداول التفتيش الافتراضية",
+      "schedulesHint": "تسري التغييرات على المعدات التي تُضاف من الآن.",
+      "addSchedule": "إضافة نموذج",
+      "templateRetired": "نموذج متوقف",
+      "required": "الشهادات المطلوبة",
+      "missing": "أدخل اسمًا ومدة تنبيه أقصر من كل فترة."
     }
   }
 }

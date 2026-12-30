@@ -6,7 +6,7 @@ import {
   type ActivitySnapshot,
   generateId,
 } from '@hse/shared';
-import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
@@ -115,13 +115,14 @@ export class ActivityService {
   async listForEntity(
     companyId: string,
     entity: { type: string; id: string },
-    query: { before: ActivityCursor | null; limit: number },
+    query: { before: ActivityCursor | null; limit: number; actions?: readonly string[] },
   ): Promise<{ rows: ActivityEntryRow[]; next: string | null }> {
     const conditions = [
       eq(activityEntry.companyId, companyId),
       eq(activityEntry.entityType, entity.type),
       eq(activityEntry.entityId, entity.id),
     ];
+    if (query.actions) conditions.push(inArray(activityEntry.action, [...query.actions]));
     if (query.before) {
       const at = new Date(query.before.occurredAt);
       const older = or(

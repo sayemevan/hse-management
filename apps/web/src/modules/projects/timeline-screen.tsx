@@ -7,7 +7,7 @@ import {
   type ActivityGroup,
   localized,
 } from '@hse/shared';
-import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Users } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flame, FolderKanban, HardHat, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Truck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -37,6 +37,7 @@ const GROUP_ICONS = {
   permits: Flame,
   toolbox_talks: MessagesSquare,
   ppe: Shirt,
+  equipment: Truck,
 } as const;
 
 /** The sentence of a timeline entry in the reader's language (PLT-18 FR-6; Sprint 8 History). */
@@ -49,6 +50,7 @@ export function useActivitySentence() {
   const positionName = usePositionName();
   const recordLabel = useRecordLabel();
   const methods = useTranslations('actions.method');
+  const equipment = useTranslations('equipment');
   const locale = useLocale();
   return useCallback(
     (entry: ActivityEntryDto) => {
@@ -109,6 +111,17 @@ export function useActivitySentence() {
         item: localized({ en: s.itemNameEn ?? null, ar: s.itemNameAr ?? null }, locale),
         size: s.size ? ltr(s.size) : '',
         quantity: s.quantity ?? 0,
+        // Sprint 15
+        equipment: s.equipmentCode ? `${ltr(s.equipmentCode)} · ${s.equipmentName ?? ''}` : '',
+        day: s.date ? ltr(s.date) : '',
+        verdict: s.verdict ? equipment(`verdict.${s.verdict as 'safe'}`) : '',
+        hold: s.holdKind ? equipment(`holds.kind.${s.holdKind as 'reported_unsafe'}`) : '',
+        kind: s.maintenanceKind ? equipment(`maintenance.kind.${s.maintenanceKind as 'repair'}`) : '',
+        certificate: s.certificateType
+          ? equipment.has(`certificates.type.${s.certificateType as 'insurance'}`)
+            ? equipment(`certificates.type.${s.certificateType as 'insurance'}`)
+            : s.certificateType
+          : '',
       };
       if (entry.action === 'action.owner_changed') {
         const before = entry.changes?.before.owner;
@@ -125,7 +138,7 @@ export function useActivitySentence() {
       const key = entry.action.replace(/\./g, '_') as 'project_created';
       return t(key, values);
     },
-    [t, roles, statuses, levels, workforceStatus, positionName, recordLabel, methods, locale],
+    [t, roles, statuses, levels, workforceStatus, positionName, recordLabel, methods, equipment, locale],
   );
 }
 
@@ -197,7 +210,8 @@ export function TimelineScreen() {
         {ACTIVITY_GROUPS.filter(
           (value) =>
             (value !== 'members' || project.myPermissions.includes('projects.members.view')) &&
-            (value !== 'workforce' || project.myPermissions.includes('projects.workforce.view')),
+            (value !== 'workforce' || project.myPermissions.includes('projects.workforce.view')) &&
+            (value !== 'equipment' || project.myPermissions.includes('projects.equipment.view')),
         ).map((value) => chip(value, t(`group.${value}`)))}
       </div>
       {error ? <Alert tone="danger">{error}</Alert> : null}

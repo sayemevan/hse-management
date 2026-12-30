@@ -18,7 +18,7 @@ import {
   Receipt,
   ShieldCheck,
   SlidersHorizontal,
-  UserRound,
+  Truck, UserRound,
   Users,
   MessagesSquare,
   Shirt,
@@ -123,6 +123,13 @@ export function HomeScreen() {
           label: t('home.ppeCatalogue'),
           Icon: Shirt,
         },
+        // Sprint 15 (US-095)
+        {
+          permission: 'equipment.settings.manage',
+          href: '/settings/equipment',
+          label: t('home.equipmentCategories'),
+          Icon: Truck,
+        },
         {
           permission: 'risk.matrix.manage',
           href: '/settings/risk-matrix',
@@ -154,6 +161,10 @@ export function HomeScreen() {
         // Sprint 14 (PLT-37, US-094)
         { href: '/toolbox-talks', label: t('home.myToolboxTalks'), Icon: MessagesSquare },
         ...(user?.workforceMemberId ? [{ href: '/me/ppe', label: t('home.myPpe'), Icon: Shirt }] : []),
+        // Sprint 15 (O-283)
+        ...(hasPermission(user, 'equipment.manage')
+          ? [{ href: '/equipment', label: t('home.equipment'), Icon: Truck }]
+          : []),
         ...(hasPermission(user, 'workforce.view')
           ? [{ href: '/workforce', label: t('home.workforce'), Icon: HardHat }]
           : []),

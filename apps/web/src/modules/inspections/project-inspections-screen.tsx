@@ -2,6 +2,8 @@
 
 import {
   addIsoDays,
+  EQUIPMENT_SUBJECT,
+  type EquipmentPackItemDto,
   type InspectionCountsDto,
   type InspectionPageDto,
   type TemplateSummaryDto,
@@ -23,8 +25,11 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { PersonSelect } from '@/modules/actions/person-select';
 import { useLoad } from '@/modules/app/use-load';
+import { useAuth } from '@/modules/auth/auth-provider';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+import { readEquipmentPack } from '@/modules/equipment/equipment-offline';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
+import { refreshModulePacks } from '@/modules/offline/offline-profile';
 import { useCurrentProject } from '@/modules/projects/project-context';
 import { useCompany } from '@/modules/tenant/tenant-provider';
 import { FormDialog } from '@/modules/workforce/workforce-ui';
@@ -95,6 +100,12 @@ export function ProjectInspectionsScreen() {
       }, () => undefined);
   };
 
+  // `?plan={equipmentId}`: opened from an item's page (Sprint 15).
+  const planFor = params.get('plan');
+  const closePlan = () => {
+    setPlanning(false);
+    if (planFor) setParams({ plan: null });
+  };
   const canPlan = Boolean(first?.canPlan) && !readOnly && project.acceptsRecords;
   const canStart = Boolean(first?.canStart) && !readOnly && project.acceptsRecords;
 
@@ -178,12 +189,13 @@ export function ProjectInspectionsScreen() {
         </>
       )}
 
-      {planning ? (
+      {planning || (canPlan && planFor) ? (
         <PlanDialog
           projectId={project.id}
-          onClose={() => { setPlanning(false); }}
+          equipmentId={planFor}
+          onClose={closePlan}
           onPlanned={() => {
-            setPlanning(false);
+            closePlan();
             setPages([]);
             setVersion((v) => v + 1);
           }}
@@ -194,8 +206,33 @@ export function ProjectInspectionsScreen() {
 }
 
 /** US-033: plan an inspection for an inspector (Draft). */
-function PlanDialog({ projectId, onClose, onPlanned }: { projectId: string; onClose: () => void; onPlanned: () => void }) {
+function PlanDialog({
+  projectId,
+  equipmentId,
+  onClose,
+  onPlanned,
+}: {
+  projectId: string;
+  /** Sprint 15: opened from an item's page. */
+  equipmentId: string | null;
+  onClose: () => void;
+  onPlanned: () => void;
+}) {
+  const { user } = useAuth();
+  const userId = user?.id;
+  const equipmentFieldId = useId();
+  const [equipment, setEquipment] = useState<EquipmentPackItemDto[]>([]);
+  const [chosen, setChosen] = useState(equipmentId ?? '');
+  useEffect(() => {
+    if (!userId) return;
+    void (async () => {
+      await refreshModulePacks(userId, projectId, { force: true });
+      setEquipment((await readEquipmentPack(userId, projectId))?.items ?? []);
+    })();
+  }, [userId, projectId]);
+  const item = equipment.find((e) => e.id === chosen);
   const t = useTranslations('inspections.plan');
+  const ts = useTranslations('inspections.startScreen');
   const tc = useTranslations('common');
   const errorMessage = useErrorMessage();
   const company = useCompany();
@@ -232,19 +269,35 @@ function PlanDialog({ projectId, onClose, onPlanned }: { projectId: string; onCl
           setError(t('required'));
           return;
         }
+        if (chosen && !item) {
+          setError(ts('equipmentMissing'));
+          return;
+        }
         setSaving(true);
         inspectionsService
-          .create(projectId, { mode: 'plan', templateId: template, inspectorId: inspector, plannedOn, note: note.trim() || null })
+          .create(projectId, { mode: 'plan', templateId: template, inspectorId: inspector, plannedOn, note: note.trim() || null, ...(item ? { subject: { module: EQUIPMENT_SUBJECT, id: item.id } } : {}) })
           .then(onPlanned, (failure: unknown) => { setError(errorMessage(failure)); })
           .finally(() => { setSaving(false); });
       }}
     >
+      {equipment.length > 0 ? (
+        <FormField id={equipmentFieldId} label={ts('equipment')}>
+          <Select id={equipmentFieldId} value={chosen} onChange={(e) => { setChosen(e.target.value); }}>
+            <option value="">{ts('noEquipment')}</option>
+            {equipment.map((e) => (
+              <option key={e.id} value={e.id}>{e.code} · {e.name}</option>
+            ))}
+          </Select>
+        </FormField>
+      ) : null}
       <FormField id={templateId} label={t('template')}>
         <Select id={templateId} value={template} onChange={(e) => { setTemplate(e.target.value); }}>
           <option value="">{t('chooseTemplate')}</option>
-          {templates.map((item) => (
-            <option key={item.id} value={item.id}>{pick({ en: item.nameEn, ar: item.nameAr })}</option>
-          ))}
+          {[...templates]
+            .sort((a, b) => Number(item?.templateIds.includes(b.id) ?? false) - Number(item?.templateIds.includes(a.id) ?? false))
+            .map((row) => (
+              <option key={row.id} value={row.id}>{pick({ en: row.nameEn, ar: row.nameAr })}</option>
+            ))}
         </Select>
       </FormField>
       <FormField id={inspectorId} label={t('inspector')}>

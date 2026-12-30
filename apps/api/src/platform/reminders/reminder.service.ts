@@ -1,5 +1,5 @@
 import { generateId } from '@hse/shared';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import type { Logger } from '../../core/logging/logger';
 import type { Database } from '../../database/client';
@@ -9,6 +9,9 @@ import { type JobMessage, publishJobs, reminderLog } from '../jobs';
 
 /** Reminder keys are at most this long (PLT-09 validation). */
 export const REMINDER_KEY_MAX = 200;
+/** D1 binds at most 100 parameters per statement; a `reminder_log` row has five. */
+const KEYS_PER_QUERY = 90;
+const KEYS_PER_INSERT = 20;
 
 export interface Reminder {
   /** Unique per reminder, e.g. `sub:<id>:trial_ending:7:<trial_ends_at>` (T-26). */
@@ -61,6 +64,43 @@ export class ReminderService {
     const jobs: JobMessage[] = reminder.emails.map((email) => email.job);
     await publishJobs(this.queue, jobs, this.logger);
     return 'sent';
+  }
+
+  /** The keys not sent yet: what a digest should still mention (T-137). */
+  async unsent(keys: readonly string[]): Promise<Set<string>> {
+    const left = new Set(keys);
+    const all = [...left];
+    for (let start = 0; start < all.length; start += KEYS_PER_QUERY) {
+      const rows = await this.db
+        .select({ key: reminderLog.key })
+        .from(reminderLog)
+        .where(inArray(reminderLog.key, all.slice(start, start + KEYS_PER_QUERY)))
+        .all();
+      for (const row of rows) left.delete(row.key);
+    }
+    return left;
+  }
+
+  /**
+   * T-137: one digest for several reminders. Every key and the notifications are written in one
+   * batch: when it fails nothing is marked as sent, and the next run sends the whole digest.
+   */
+  async sendDigest(digest: {
+    keys: readonly string[];
+    companyId: string;
+    template: string;
+    statements: Statement[];
+  }): Promise<void> {
+    const sentAt = new Date(this.clock());
+    const rows = digest.keys.map((key) => {
+      if (key.length > REMINDER_KEY_MAX) throw new Error('Reminder key too long');
+      return { id: generateId(), key, companyId: digest.companyId, template: digest.template, sentAt };
+    });
+    const work = new UnitOfWork(this.db);
+    for (let start = 0; start < rows.length; start += KEYS_PER_INSERT) {
+      work.add(this.db.insert(reminderLog).values(rows.slice(start, start + KEYS_PER_INSERT)));
+    }
+    await work.add(...digest.statements).commit();
   }
 
   private async alreadySent(key: string): Promise<boolean> {

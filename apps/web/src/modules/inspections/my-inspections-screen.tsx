@@ -10,11 +10,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/modules/auth/auth-provider';
+import { VerdictText } from '@/modules/equipment/equipment-ui';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useSync } from '@/modules/offline/sync-provider';
 import { cn } from '@/utils/cn';
 
 import {
+  copyVerdict,
   captureHref,
   type InspectionCopy,
   keepFromServer,
@@ -138,6 +140,13 @@ export function MyInspectionsScreen() {
                     {pending.has(copy.id) ? <span className="text-xs text-muted-foreground">{t('waitingToSync')}</span> : null}
                   </div>
                   <span className="font-medium">{name(copy)}</span>
+                  {copy.subject ? <bdi className="w-fit text-sm">{copy.subject.label}</bdi> : null}
+                  {copy.submittedHere && pending.has(copy.id) && copyVerdict(copy) === 'unsafe' ? (
+                    <span className="flex flex-wrap items-center gap-2 text-danger">
+                      <VerdictText verdict="unsafe" />
+                      <span className="text-sm">{t('notSentYet')}</span>
+                    </span>
+                  ) : null}
                   <span className="text-sm text-muted-foreground">
                     <bdi dir="ltr">{copy.projectCode}</bdi>
                     {copy.placeName ? ` · ${copy.placeName}` : ''}

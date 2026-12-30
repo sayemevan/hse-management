@@ -114,6 +114,7 @@ export class InspectionContext {
       templateNameEn: template?.nameEn ?? null,
       templateNameAr: template?.nameAr ?? null,
       plannedOn: row.plannedOn,
+      ...(row.subjectLabel ? { subjectLabel: row.subjectLabel } : {}),
     };
   }
 

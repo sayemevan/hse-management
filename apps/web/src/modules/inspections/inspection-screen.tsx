@@ -22,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PriorityChip } from '@/modules/actions/action-ui';
 import { type CommentApi, CommentThread } from '@/modules/actions/comment-thread';
 import { PersonSelect } from '@/modules/actions/person-select';
+import { VerdictText } from '@/modules/equipment/equipment-ui';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
 import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
@@ -146,6 +147,16 @@ export function InspectionScreen() {
           <ScoreBadge percent={dto.scorePercent} outcome={dto.scoreOutcome} />
         </div>
         <h1 className="text-2xl font-semibold">{name(dto)}</h1>
+        {dto.subject ? (
+          <p className="flex flex-wrap items-center gap-3">
+            {dto.subject.href ? (
+              <Link href={dto.subject.href} className="font-medium text-primary underline"><bdi>{dto.subject.label}</bdi></Link>
+            ) : (
+              <bdi className="font-medium">{dto.subject.label}</bdi>
+            )}
+            {dto.subject.verdict ? <VerdictText verdict={dto.subject.verdict} /> : null}
+          </p>
+        ) : null}
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
           <div><dt className="inline text-muted-foreground">{t('inspector')}: </dt><dd className="inline">{dto.inspector.name}</dd></div>
           {dto.planner ? <div><dt className="inline text-muted-foreground">{t('planner')}: </dt><dd className="inline">{dto.planner.name}</dd></div> : null}

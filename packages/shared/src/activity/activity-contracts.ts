@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
 
 export const ACTIVITY_ACTIONS = {
@@ -172,6 +172,31 @@ export const ACTIVITY_ACTIONS = {
   'ppe.lost': 'ppe',
   'ppe.replaced': 'ppe',
   'ppe.voided': 'ppe',
+  // Sprint 15: equipment (PLT-40)
+  'equipment.registered': 'equipment',
+  'equipment.updated': 'equipment',
+  'equipment.assigned': 'equipment',
+  'equipment.assignment_changed': 'equipment',
+  'equipment.assignment_ended': 'equipment',
+  'equipment.retired': 'equipment',
+  'equipment.reactivated': 'equipment',
+  'equipment.file_added': 'equipment',
+  'equipment.file_removed': 'equipment',
+  'equipment.schedule_added': 'equipment',
+  'equipment.schedule_changed': 'equipment',
+  'equipment.schedule_stopped': 'equipment',
+  'equipment.inspected': 'equipment',
+  'equipment.inspection_completed': 'equipment',
+  'equipment.maintenance_added': 'equipment',
+  'equipment.maintenance_voided': 'equipment',
+  'equipment.certificate_added': 'equipment',
+  'equipment.certificate_renewed': 'equipment',
+  'equipment.certificate_voided': 'equipment',
+  'equipment.certificate_file_added': 'equipment',
+  'equipment.hold_opened': 'equipment',
+  'equipment.hold_corrected': 'equipment',
+  'equipment.hold_released': 'equipment',
+  'equipment.hold_action_raised': 'equipment',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
@@ -257,6 +282,16 @@ export interface ActivitySnapshot {
   itemNameAr?: string | null;
   size?: string | null;
   quantity?: number;
+  // Sprint 15
+  equipmentCode?: string;
+  equipmentName?: string;
+  /** Where the change was made; the entry may stay off the project timeline. */
+  originProjectId?: string | null;
+  verdict?: string | null;
+  holdKind?: string;
+  certificateType?: string;
+  maintenanceKind?: string;
+  date?: string | null;
 }
 
 export const timelineQuerySchema = z.object({

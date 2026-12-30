@@ -5,12 +5,13 @@ import {
   FINDING_SEVERITIES,
   INSPECTION_LIMITS,
   inspectionReadiness,
+  inspectionVerdict,
   type InspectionResult,
   type OfflinePackDto,
   scoreInspection,
   type TemplateItem,
 } from '@hse/shared';
-import { Camera, ChevronDown, ChevronUp } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, OctagonAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -39,6 +40,8 @@ import {
   queueSubmit,
   readCopy,
 } from './inspection-offline';
+import { VerdictText } from '@/modules/equipment/equipment-ui';
+
 import { InspectionStatusChip, NotSyncedChip, ResultButtons, ScoreBadge, useLocalized, useTemplateName } from './inspection-ui';
 import { inspectionsService } from './inspections.service';
 
@@ -142,6 +145,7 @@ export function CaptureScreen() {
           <ScoreBadge percent={score.percent} outcome={score.outcome} />
         </div>
         <h1 className="text-xl font-semibold">{name(copy)}</h1>
+        {copy.subject ? <p className="font-medium"><bdi>{copy.subject.label}</bdi></p> : null}
         <p className="text-sm text-muted-foreground">
           <bdi dir="ltr">{copy.projectCode}</bdi>
           {copy.placeName ? ` · ${copy.placeName}` : ''}
@@ -305,7 +309,12 @@ function ItemCard({
     <li className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <p id={questionId} className="font-medium">
         {pick(item.question)}
-        {item.critical ? <span className="ms-2 text-xs text-danger">{t('critical')}</span> : null}
+        {item.critical ? (
+          <span className="ms-2 inline-flex items-center gap-1 text-sm font-semibold text-danger">
+            <OctagonAlert aria-hidden className="size-4" />
+            {t('critical')}
+          </span>
+        ) : null}
       </p>
       {expected || guidance ? (
         <details className="text-sm text-muted-foreground">
@@ -431,6 +440,7 @@ function SubmitSheet({
   const pick = useLocalized();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { online } = useSync();
   const [choices, setChoices] = useState<Record<string, { decision: 'raise_action' | 'no_action'; reason: string }>>({});
   const content = copy.content;
   const capture = allItems(content).map((item) => ({
@@ -441,6 +451,7 @@ function SubmitSheet({
   }));
   const issues = inspectionReadiness(content, capture, Boolean(copy.place.areaId));
   const score = scoreInspection(content, capture);
+  const verdict = copy.subject ? inspectionVerdict(content, capture) : null;
   const findings = allItems(content).filter((item) => {
     const entry = copy.items[item.key];
     return entry?.result === 'fail' || (entry?.result === 'observation' && entry.raiseFinding);
@@ -449,6 +460,10 @@ function SubmitSheet({
     if (c.result) acc[c.result] = (acc[c.result] ?? 0) + 1;
     return acc;
   }, {});
+  const needsOwner = (key: string) =>
+    !content.needsApproval &&
+    (choices[key]?.decision ?? 'raise_action') === 'raise_action' &&
+    !copy.items[key]?.assignedTo;
   const questionOf = (key: string | null) => pick(allItems(content).find((i) => i.key === key)?.question);
   return (
     <FormDialog
@@ -468,6 +483,11 @@ function SubmitSheet({
           const missing = findings.some((f) => choices[f.key]?.decision === 'no_action' && (choices[f.key]?.reason.trim().length ?? 0) < 5);
           if (missing) {
             setError(t('reasonRequired'));
+            return;
+          }
+          // Without an approver nobody can fill this in later: the server would refuse the submit.
+          if (findings.some((f) => needsOwner(f.key))) {
+            setError(t('ownerRequired'));
             return;
           }
         }
@@ -510,6 +530,13 @@ function SubmitSheet({
               .map(([result, n]) => `${String(n)} ${tr(result as 'pass')}`)
               .join(' · ')}
           </p>
+          {copy.subject && verdict ? (
+            <div role="status" className={`flex flex-col gap-1 rounded-xl border-2 p-4 ${verdict === 'unsafe' ? 'border-danger bg-danger-surface' : 'border-border'}`}>
+              <bdi className="w-fit">{copy.subject.label}</bdi>
+              <VerdictText verdict={verdict} large />
+              {verdict === 'unsafe' ? <span>{online ? t('unsafeMeaning') : t('unsafeOffline')}</span> : null}
+            </div>
+          ) : null}
           <ScoreBadge percent={score.percent} outcome={score.outcome} />
           <p>{t('findings', { count: findings.length })}</p>
           {!content.needsApproval && findings.length > 0 ? (
@@ -527,6 +554,15 @@ function SubmitSheet({
                     <option value="raise_action">{t('raiseAction')}</option>
                     <option value="no_action">{t('noAction')}</option>
                   </Select>
+                  {needsOwner(f.key) ? (
+                    <button
+                      type="button"
+                      className="min-h-12 text-start font-medium text-primary underline"
+                      onClick={() => { onJump(f.key); }}
+                    >
+                      {t('chooseOwner')}
+                    </button>
+                  ) : null}
                   {choices[f.key]?.decision === 'no_action' ? (
                     <Textarea
                       aria-label={t('noActionReason')}

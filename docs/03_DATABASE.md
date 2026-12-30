@@ -230,6 +230,23 @@ Migrations: `0022_sprint13_permits.sql` (tables) and `0023_sprint13_seed_permiss
 
 Migrations: `0024_sprint14_toolbox_talks_ppe.sql` (tables) and `0025_sprint14_seed_permissions_triggers.sql` (eight permissions with their default rows, platform permissions moved down eight places, the no-delete triggers, the Completed-talk triggers on the talk and its child tables, and the PPE issue and ledger triggers).
 
+## Tables (Sprint 15)
+
+| Table                   | Module    | Purpose                             | Notes                                                                                                                                                    |
+| ----------------------- | --------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `equipment_category`    | equipment | Company categories (US-095)         | Names in both languages, `status`, `default_schedules` and `required_certificates` JSON, `seed_key`.                                                     |
+| `equipment`             | equipment | One physical item (US-095)          | `code` with `code_key` unique per company ignoring case, name, serial, ownership, details, retire columns, `version`. Availability isn't stored (T-132). |
+| `equipment_assignment`  | equipment | Item on a project (T-135)           | `from_on`, `to_on` (included), place columns; one open row per item and project.                                                                         |
+| `equipment_schedule`    | equipment | Repeating inspections (T-133)       | `template_id`, interval, `notice_days`, `first_due_on`, `last_done_on`, `next_due_on`; one active row per item and template.                             |
+| `equipment_certificate` | equipment | Certificates (T-134)                | Type, issuer, dates; `replaces_id` (unique), `replaced_at`, void columns.                                                                                |
+| `equipment_maintenance` | equipment | Work already done (O-277)           | Kind, date, description, who did it, `reference`, void columns.                                                                                          |
+| `equipment_hold`        | equipment | Reasons not to use an item (US-100) | `failed_inspection` or `reported_unsafe`; close kind (`corrected`, `released`), note and evidence; one open hold per inspection.                         |
+| `equipment_file`        | equipment | Files (O-280)                       | Owner: item photo, certificate, maintenance record or hold.                                                                                              |
+
+`inspection` gained `subject_module`, `subject_id`, `subject_label` and `subject_verdict` (PLT-39), with an index on the subject.
+
+Migrations: `0026_sprint15_equipment.sql` (tables and the inspection columns) and `0027_sprint15_seed_permissions_triggers.sql` (six permissions with their default rows, platform permissions moved down six places, the no-delete triggers, and the triggers that fix an item's company, an assignment's item and project, the facts of holds, maintenance and certificates, closed holds, and an inspection's subject).
+
 ## TODO
 
 - [ ] ERD for company and project (Sprints 2–5)

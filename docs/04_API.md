@@ -385,6 +385,29 @@ All under `/api/v1` on a company subdomain, standard envelope. Online only. Date
 
 Jobs: `ppe.expiry` on the daily runner, after `workforce.expiry`.
 
+## Endpoints (Sprint 15)
+
+⚡ = works offline (idempotent). `E` stands for both `/projects/{id}/equipment/{equipmentId}` (project permissions `projects.equipment.*`) and `/equipment/{equipmentId}` (`equipment.manage`). Unless noted, writes on `E` answer the whole item.
+
+| Method and path                                                                                                 | Who                         | Notes                                                                                     |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET`, `POST /equipment-settings/categories`, `PATCH …/{id}`, `POST …/{id}/retire`, `…/reactivate`              | `equipment.settings.manage` | Default schedules and required certificates.                                              |
+| `GET /equipment`, `GET /equipment/options`, `POST /equipment/{id}/retire`, `…/reactivate`                       | `equipment.manage`          | The company register.                                                                     |
+| `GET /projects/{id}/equipment`, `…/counts`, `…/options`, `…/offline-pack` (ETag)                                | `.view`                     |                                                                                           |
+| `POST /projects/{id}/equipment`, `POST …/assign`, `GET …/lookup?code=`                                          | `.manage`                   | `EQUIPMENT_CODE_TAKEN`, `EQUIPMENT_ALREADY_ASSIGNED`.                                     |
+| `PATCH …/{equipmentId}/assignment`, `POST …/{equipmentId}/end-assignment`                                       | `.manage`                   | Ending answers 204.                                                                       |
+| `GET`, `PATCH E`; `GET E/inspections`; `GET E/history?group=&before=`                                           | `.view` / `.manage`         | Inspections of projects the reader can't open show a summary only.                        |
+| `POST E/files`, `GET`, `DELETE E/files/{fileId}`                                                                | `.manage` / `.view`         | Only item photos can be removed.                                                          |
+| `POST E/schedules`, `PATCH …/{scheduleId}`, `POST …/{scheduleId}/stop`                                          | `.manage`                   | `EQUIPMENT_SCHEDULE_EXISTS`.                                                              |
+| `POST E/certificates`, `…/{certificateId}/renew`, `…/void`, `…/files`                                           | `.manage`                   | Add and renew answer `{ id }`; `EQUIPMENT_CERTIFICATE_CLOSED`.                            |
+| `POST E/maintenance`, `…/{recordId}/void`, `…/files`                                                            | `.manage`                   | Add answers `{ id }`; `EQUIPMENT_IN_USE` when a release relies on the record.             |
+| `POST …/{equipmentId}/report-unsafe`, `POST E/holds/{holdId}/files`                                             | `.report`                   | Reporting answers `{ id }`.                                                               |
+| `GET E/holds/{holdId}/evidence`, `POST E/holds/{holdId}/release`                                                | `.release`                  | `EQUIPMENT_EVIDENCE_REQUIRED`, `EQUIPMENT_SELF_RELEASE`, `EQUIPMENT_HOLD_CLOSED`.         |
+| `POST …/holds/{holdId}/actions`                                                                                 | `projects.actions.create`   | Source `equipment`.                                                                       |
+| `POST /projects/{id}/inspections` with `subject: { module, id }` (plan, ⚡ start); `GET …/inspections?subject=` | as before                   | `INSPECTION_SUBJECT_INVALID`; summaries carry `subject` with its label, verdict and link. |
+
+Jobs: `equipment.due` on the daily runner, after `inspections.due`.
+
 ## TODO
 
 - [ ] OpenAPI generation strategy (from Zod schemas)

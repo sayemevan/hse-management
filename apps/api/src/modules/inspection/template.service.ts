@@ -54,6 +54,14 @@ export interface TemplateDeps {
   resolver: PermissionResolver;
 }
 
+/** A published starter template of another module (O-271). */
+export interface StarterTemplate {
+  seedKey: string;
+  nameEn: string;
+  nameAr: string;
+  content: TemplateContent;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MANAGE = 'inspections.templates.manage';
 
@@ -105,7 +113,7 @@ export class TemplateService {
 
   private auditEntry(
     principal: Principal | null,
-    tenant: TenantCompany,
+    tenant: Pick<TenantCompany, 'id'>,
     action: AuditAction,
     entity: { type: string; id: string },
     values: { oldValue?: Record<string, unknown>; newValue?: Record<string, unknown> } = {},
@@ -124,7 +132,7 @@ export class TemplateService {
   // ---- Seed (O-141, O-142) -------------------------------------------------------------
 
   /** Seeds the categories and the starter template on first use; safe to call on every read. */
-  async ensureSeeded(tenant: TenantCompany): Promise<void> {
+  async ensureSeeded(tenant: Pick<TenantCompany, 'id'>): Promise<void> {
     const existing = await this.db
       .select({ id: inspectionCategory.id })
       .from(inspectionCategory)
@@ -209,6 +217,114 @@ export class TemplateService {
       const text = String((error as { message?: unknown } | null)?.message ?? error);
       if (!text.includes('UNIQUE')) throw error;
     }
+  }
+
+  /**
+   * O-271: another module's starter templates, each published once per company, also for a
+   * company that already uses inspections (`ensureSeeded` stops there). A template whose name is
+   * taken is skipped. Returns the template ids by seed key.
+   */
+  async seedTemplates(
+    tenant: Pick<TenantCompany, 'id'>,
+    category: { key: string; en: string; ar: string },
+    templates: readonly StarterTemplate[],
+  ): Promise<Map<string, string>> {
+    await this.ensureSeeded(tenant);
+    const now = this.now();
+    const [categories, existing] = await Promise.all([
+      this.categoryRows(tenant.id),
+      this.db.select().from(inspectionTemplate).where(eq(inspectionTemplate.companyId, tenant.id)).all(),
+    ]);
+    const keys = [nameKey(category.en), nameKey(category.ar)];
+    const found = categories.find(
+      (row) => row.seedKey === category.key || keys.includes(row.nameKeyEn) || keys.includes(row.nameKeyAr),
+    );
+    const categoryId = found?.id ?? generateId();
+    const statements: Statement[] = [];
+    if (!found) {
+      statements.push(
+        this.db.insert(inspectionCategory).values({
+          id: categoryId,
+          companyId: tenant.id,
+          nameEn: category.en,
+          nameAr: category.ar,
+          nameKeyEn: nameKey(category.en),
+          nameKeyAr: nameKey(category.ar),
+          position: (categories.at(-1)?.position ?? 0) + 1,
+          active: true,
+          seedKey: category.key,
+          createdAt: now,
+          createdBy: null,
+          updatedAt: now,
+          updatedBy: null,
+        }),
+      );
+    }
+    const ids = new Map<string, string>();
+    const taken = new Set(existing.flatMap((row) => [row.nameKeyEn, row.nameKeyAr]));
+    for (const template of templates) {
+      const seeded = existing.find((row) => row.seedKey === template.seedKey);
+      if (seeded) {
+        ids.set(template.seedKey, seeded.id);
+        continue;
+      }
+      if (taken.has(nameKey(template.nameEn)) || taken.has(nameKey(template.nameAr))) continue;
+      const id = generateId();
+      const versionId = generateId();
+      ids.set(template.seedKey, id);
+      statements.push(
+        this.db.insert(inspectionTemplate).values({
+          id,
+          companyId: tenant.id,
+          categoryId,
+          nameEn: template.nameEn,
+          nameAr: template.nameAr,
+          nameKeyEn: nameKey(template.nameEn),
+          nameKeyAr: nameKey(template.nameAr),
+          status: 'active',
+          currentVersionId: versionId,
+          retiredAt: null,
+          retiredBy: null,
+          seedKey: template.seedKey,
+          createdAt: now,
+          createdBy: null,
+          updatedAt: now,
+          updatedBy: null,
+        }),
+        this.db.insert(inspectionTemplateVersion).values({
+          id: versionId,
+          companyId: tenant.id,
+          templateId: id,
+          versionNo: 1,
+          state: 'published',
+          content: template.content,
+          itemCount: countItems(template.content),
+          publishedAt: now,
+          publishedBy: null,
+          supersededAt: null,
+          createdAt: now,
+          createdBy: null,
+          updatedAt: now,
+          updatedBy: null,
+        }),
+        this.auditEntry(null, tenant, 'inspection_template.seeded', { type: 'inspection_template', id }),
+      );
+    }
+    if (statements.length === 0) return ids;
+    try {
+      await new UnitOfWork(this.db).add(...statements).commit();
+    } catch (error) {
+      const text = String((error as { message?: unknown } | null)?.message ?? error);
+      if (!text.includes('UNIQUE')) throw error;
+      // Two first requests at once: the other one seeded; read its ids.
+      const rows = await this.db
+        .select({ id: inspectionTemplate.id, seedKey: inspectionTemplate.seedKey })
+        .from(inspectionTemplate)
+        .where(eq(inspectionTemplate.companyId, tenant.id))
+        .all();
+      return new Map(rows.flatMap((row) => (row.seedKey ? [[row.seedKey, row.id] as const] : [])));
+    }
+    return ids;
   }
 
   // ---- Categories ----------------------------------------------------------------------

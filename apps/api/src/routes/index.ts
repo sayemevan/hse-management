@@ -46,6 +46,7 @@ import {
   riskAssessmentSettingsRoutes,
 } from '../modules/risk-assessment';
 import { permitMeRoutes, permitSettingsRoutes, projectPermitRoutes } from '../modules/permit';
+import { equipmentRoutes, equipmentSettingsRoutes, projectEquipmentRoutes } from '../modules/equipment';
 import { ppeMeRoutes, ppeSettingsRoutes, projectPpeRoutes } from '../modules/ppe';
 import {
   projectToolboxTalkRoutes,
@@ -74,6 +75,7 @@ export { API_V1_BASE_PATH } from './paths';
  * Sprint 13: permit settings (templates), a project's permits, `/me/permits`.
  * Sprint 14: toolbox talk settings (topics), a project's toolbox talks, `/me/toolbox-talks`;
  * PPE settings (catalogue), a project's PPE, `/me/ppe`.
+ * Sprint 15: equipment settings (categories), the company register, a project's equipment.
  * Sprint 9: the offline profile and pack, the user's sync conflicts, and the sync probe
  * (development and test only, O-116).
  */
@@ -129,6 +131,10 @@ export const v1Routes = new Hono<AppEnv>()
   .use('/toolbox-talk-settings/*', resolveTenant(), requireCompanyContext())
   .use('/ppe-settings', resolveTenant(), requireCompanyContext())
   .use('/ppe-settings/*', resolveTenant(), requireCompanyContext())
+  .use('/equipment-settings', resolveTenant(), requireCompanyContext())
+  .use('/equipment-settings/*', resolveTenant(), requireCompanyContext())
+  .use('/equipment', resolveTenant(), requireCompanyContext())
+  .use('/equipment/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -163,6 +169,9 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/toolbox-talk-settings', toolboxTalkSettingsRoutes)
   .route('/projects', projectPpeRoutes)
   .route('/ppe-settings', ppeSettingsRoutes)
+  .route('/projects', projectEquipmentRoutes)
+  .route('/equipment', equipmentRoutes)
+  .route('/equipment-settings', equipmentSettingsRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)

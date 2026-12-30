@@ -23,6 +23,7 @@ import {
 } from '../../platform/notification';
 import { permissionResolverFor, userNames, validateIdentitySession } from '../identity';
 import { ActionDirectory } from '../action';
+import { EquipmentDirectory } from '../equipment';
 import { InspectionDirectory } from '../inspection';
 import { SafetyEventDirectory } from '../safety-event';
 import { RiskAssessmentDirectory } from '../risk-assessment';
@@ -77,6 +78,10 @@ type Target =
   | { kind: 'toolbox_talk' }
   /** Sprint 14 (O-258): the project PPE tab for store keepers and issuers, else My PPE. */
   | { kind: 'ppe'; suffix: string }
+  /** Sprint 15: the equipment page, on a project where the reader sees the item now (T-139). */
+  | { kind: 'equipment' }
+  /** Sprint 15 (O-279): the project Equipment tab with the digest's filter. */
+  | { kind: 'equipment_digest'; filter: string }
   | {
       kind: 'company';
       permission: 'roles.view' | 'users.view' | 'subscription.view' | 'workforce.view' | null;
@@ -197,6 +202,13 @@ const TARGETS: Record<NotificationType, Target> = {
   'ppe.expiring': { kind: 'ppe', suffix: '/ppe?view=issued&filter=expiring' },
   'ppe.expired': { kind: 'ppe', suffix: '/ppe?view=issued&filter=expired' },
   'ppe.low_stock': { kind: 'ppe', suffix: '/ppe?view=stock&filter=low' },
+  // Sprint 15 (O-279)
+  'equipment.inspection_due': { kind: 'equipment_digest', filter: 'due_soon' },
+  'equipment.inspection_overdue': { kind: 'equipment_digest', filter: 'overdue' },
+  'equipment.certificate_expiring': { kind: 'equipment_digest', filter: 'certificates' },
+  'equipment.certificate_expired': { kind: 'equipment_digest', filter: 'certificates' },
+  'equipment.unavailable': { kind: 'equipment' },
+  'equipment.released': { kind: 'equipment' },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {
@@ -252,6 +264,23 @@ async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<Not
       return granted.has('projects.view') && granted.has('projects.ppe.view')
         ? { route: `/projects/${row.projectId}${target.suffix}`, access: true }
         : { route: '/me/ppe', access: true };
+    }
+    case 'equipment': {
+      if (!row.entityId) return { route: null, access: false };
+      const route = await new EquipmentDirectory(createDatabase(c.env.DB), resolver).viewableRoute(
+        c.get('principal'),
+        company,
+        row.entityId,
+        row.projectId,
+      );
+      return { route, access: route !== null };
+    }
+    case 'equipment_digest': {
+      if (!row.projectId) return { route: null, access: false };
+      const granted = await resolver.projectPermissions(userId, company.id, row.projectId);
+      return granted.has('projects.view') && granted.has('projects.equipment.view')
+        ? { route: `/projects/${row.projectId}/equipment?filter=${target.filter}`, access: true }
+        : { route: null, access: false };
     }
     case 'my_safety_events':
       return { route: '/safety-events?tab=to_review', access: true };

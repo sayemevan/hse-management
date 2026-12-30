@@ -4,6 +4,7 @@ import {
   FINDING_STATUSES,
   INSPECTION_RESULTS,
   INSPECTION_STATUSES,
+  INSPECTION_VERDICTS,
   INSPECTION_WEATHER,
   type TemplateContent,
 } from '@hse/shared';
@@ -146,6 +147,12 @@ export const inspection = sqliteTable(
     scorePercent: real('score_percent'),
     scoreOutcome: text('score_outcome', { enum: ['pass', 'fail'] }),
     followUpOf: text('follow_up_of'),
+    /** PLT-39 (T-129): the inspected record; set at plan or start, never changed (trigger). */
+    subjectModule: text('subject_module'),
+    subjectId: text('subject_id'),
+    subjectLabel: text('subject_label'),
+    /** T-131: set by the server on submit, cleared on withdraw or return. */
+    subjectVerdict: text('subject_verdict', { enum: INSPECTION_VERDICTS }),
     offline: integer('offline', { mode: 'boolean' }).notNull().default(false),
     deviceId: text('device_id'),
     capturedAt: timestamp('captured_at'),
@@ -163,6 +170,7 @@ export const inspection = sqliteTable(
     index('inspection_template_idx').on(table.projectId, table.templateId),
     index('inspection_version_idx').on(table.templateVersionId),
     index('inspection_open_idx').on(table.status, table.plannedOn),
+    index('inspection_subject_idx').on(table.subjectModule, table.subjectId, table.submittedAt),
     index('inspection_area_idx').on(table.areaId),
     index('inspection_location_idx').on(table.locationId),
     index('inspection_work_zone_idx').on(table.workZoneId),

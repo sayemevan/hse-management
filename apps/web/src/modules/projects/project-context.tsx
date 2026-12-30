@@ -171,6 +171,13 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
       show: project.myPermissions.includes('projects.ppe.view'),
       prefix: true,
     },
+    // Sprint 15 (PLT-40)
+    {
+      href: `${base}/equipment`,
+      label: t('equipment'),
+      show: project.myPermissions.includes('projects.equipment.view'),
+      prefix: true,
+    },
     {
       href: `${base}/timeline`,
       label: t('timeline'),

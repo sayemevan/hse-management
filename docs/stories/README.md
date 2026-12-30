@@ -20,5 +20,6 @@ Status flow: **Draft** → **Approved** (by the Product Owner) → **In progress
 | 12     | [Risk assessment](sprint-12/00_SPRINT_12_OVERVIEW.md)                           | Done (accepted 2026-12-01) |
 | 13     | [Permit engine](sprint-13/00_SPRINT_13_OVERVIEW.md)                             | Done (accepted 2026-12-02) |
 | 14     | [Toolbox talk & PPE](sprint-14/00_SPRINT_14_OVERVIEW.md)                        | Done (accepted 2026-12-30) |
+| 15     | [Equipment inspection](sprint-15/00_SPRINT_15_OVERVIEW.md)                      | Done (accepted 2026-12-30) |
 
 Story IDs: `US-xxx` from the Product Book backlog (Doc 14); `PLT-xx` for platform enablers that the backlog doesn't list but the stories depend on.

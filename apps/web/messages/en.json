@@ -104,7 +104,9 @@
     "toolboxTopics": "Toolbox talk topics",
     "ppeCatalogue": "PPE catalogue",
     "myToolboxTalks": "My toolbox talks",
-    "myPpe": "My PPE"
+    "myPpe": "My PPE",
+    "equipment": "Equipment register",
+    "equipmentCategories": "Equipment categories"
   },
   "changePassword": {
     "title": "Change password",
@@ -335,7 +337,21 @@
     "PPE_ISSUE_CLOSED": "This issue is already returned, replaced or voided.",
     "PPE_DATE_OUT_OF_RANGE": "The date must be within 7 days of today and not in the future.",
     "PPE_LIMIT": "This goes past a PPE limit. Make it smaller and try again.",
-    "PPE_IN_USE": "This size or item is already stocked or issued and cannot be removed."
+    "PPE_IN_USE": "This size or item is already stocked or issued and cannot be removed.",
+    "EQUIPMENT_CODE_TAKEN": "This asset code is already used in your company. If it is the same item, choose Existing.",
+    "EQUIPMENT_RETIRED": "This equipment is retired.",
+    "EQUIPMENT_NOT_ON_PROJECT": "This equipment is not on this project.",
+    "EQUIPMENT_ALREADY_ASSIGNED": "This equipment is already on this project in that period.",
+    "EQUIPMENT_IN_USE": "This is still in use: an open inspection, or proof that the equipment is safe, depends on it.",
+    "EQUIPMENT_CATEGORY_INACTIVE": "This category is retired. Choose another.",
+    "EQUIPMENT_LIMIT": "The most allowed here is {max}.",
+    "EQUIPMENT_SCHEDULE_EXISTS": "This template is already scheduled for this equipment.",
+    "EQUIPMENT_CERTIFICATE_CLOSED": "This certificate was already replaced or voided.",
+    "EQUIPMENT_RECORD_VOIDED": "This record is voided.",
+    "EQUIPMENT_HOLD_CLOSED": "This equipment was already returned to service for this reason. Reload the page.",
+    "EQUIPMENT_EVIDENCE_REQUIRED": "A later approved inspection or a repair is needed first.",
+    "EQUIPMENT_SELF_RELEASE": "Someone else must return this equipment to service.",
+    "INSPECTION_SUBJECT_INVALID": "The equipment to inspect was not found on this project."
   },
   "legal": {
     "termsTitle": "Terms of Service",
@@ -1128,7 +1144,11 @@
       "inspections": "Inspections",
       "safety_events": "Safety events",
       "risk": "Risk",
-      "risk_assessments": "Risk assessments"
+      "risk_assessments": "Risk assessments",
+      "equipment": "Equipment",
+      "permits": "Permits",
+      "toolbox_talks": "Toolbox talks",
+      "ppe": "PPE"
     },
     "company": {
       "view": {
@@ -1308,6 +1328,96 @@
           "label": "Manage risk assessments",
           "meaning": "See and edit every draft, cancel, retire, change review dates and owners."
         }
+      },
+      "equipment": {
+        "view": {
+          "label": "View equipment",
+          "meaning": "See the project’s equipment, its state and history."
+        },
+        "report": {
+          "label": "Report equipment unsafe",
+          "meaning": "Mark equipment “Do not use” at once."
+        },
+        "manage": {
+          "label": "Manage equipment",
+          "meaning": "Add and edit equipment, schedules, certificates and maintenance."
+        },
+        "release": {
+          "label": "Return equipment to service",
+          "meaning": "Decide that unavailable equipment is safe to use again."
+        }
+      },
+      "structure": {
+        "manage": {
+          "label": "Manage the project structure",
+          "meaning": "Add, edit, move and deactivate areas, locations and work zones."
+        }
+      },
+      "members": {
+        "view": {
+          "label": "View project members",
+          "meaning": "See who is on the project and their roles."
+        },
+        "manage": {
+          "label": "Manage project members",
+          "meaning": "Add and remove members and change their project roles."
+        }
+      },
+      "timeline": {
+        "view": {
+          "label": "View the project timeline",
+          "meaning": "See what happened on the project, when and by whom."
+        }
+      },
+      "permits": {
+        "view": {
+          "label": "View permits",
+          "meaning": "See approved, active, expired and closed permits."
+        },
+        "request": {
+          "label": "Request permits",
+          "meaning": "Create and submit permits, withdraw them and request closure."
+        },
+        "approve": {
+          "label": "Review and approve permits",
+          "meaning": "Sign the steps that list their role, reject, request changes or suspend."
+        },
+        "control": {
+          "label": "Control permits on site",
+          "meaning": "Activate, suspend, resume, extend and close permits, and change the crew."
+        },
+        "manage": {
+          "label": "Manage all permits",
+          "meaning": "See and edit every draft and cancel permits that are not active."
+        }
+      },
+      "toolbox_talks": {
+        "view": {
+          "label": "View toolbox talks",
+          "meaning": "See talks in progress and completed talks."
+        },
+        "conduct": {
+          "label": "Conduct toolbox talks",
+          "meaning": "Create and run their own talks, and record attendance and signatures."
+        },
+        "manage": {
+          "label": "Manage all toolbox talks",
+          "meaning": "See every draft, edit, complete or cancel any open talk, and add to completed talks."
+        }
+      },
+      "ppe": {
+        "view": {
+          "label": "View PPE",
+          "meaning": "See the stock, the issue register and each worker’s PPE."
+        },
+        "issue": {
+          "label": "Issue PPE",
+          "meaning": "Issue PPE to workers and record returns and replacements."
+        },
+        "stock": {
+          "label": "Manage PPE stock",
+          "meaning": "Receive, adjust and write off stock, set low-stock limits and void mistaken issues."
+        }
       }
     },
     "workforce": {
@@ -1369,6 +1479,42 @@
           "meaning": "The company list of hazard types."
         }
       }
+    },
+    "equipment": {
+      "manage": {
+        "label": "Manage all equipment",
+        "meaning": "See every item of the company, retire and reactivate it."
+      },
+      "settings": {
+        "manage": {
+          "label": "Manage equipment categories",
+          "meaning": "Categories, default inspection schedules and required certificates."
+        }
+      }
+    },
+    "permits": {
+      "settings": {
+        "manage": {
+          "label": "Manage permit templates",
+          "meaning": "Create, edit, publish and retire permit templates."
+        }
+      }
+    },
+    "toolbox_talks": {
+      "settings": {
+        "manage": {
+          "label": "Manage toolbox talk topics",
+          "meaning": "Create, edit and retire topics."
+        }
+      }
+    },
+    "ppe": {
+      "settings": {
+        "manage": {
+          "label": "Manage the PPE catalogue",
+          "meaning": "PPE categories, items, sizes and service life."
+        }
+      }
     }
   },
   "projectTabs": {
@@ -1384,7 +1530,8 @@
     "riskAssessments": "Risk assessments",
     "permits": "Permits",
     "toolboxTalks": "Toolbox talks",
-    "ppe": "PPE"
+    "ppe": "PPE",
+    "equipment": "Equipment"
   },
   "switcher": {
     "choose": "Projects",
@@ -1494,7 +1641,13 @@
       "toolbox_talk_completed": "The toolbox talk {ref} ({topic}) was completed.",
       "ppe_expiring": "{count, plural, one {# PPE item expires} other {# PPE items expire}} soon on {project}.",
       "ppe_expired": "{count, plural, one {# PPE item has expired} other {# PPE items have expired}} on {project}.",
-      "ppe_low_stock": "{item} {size} is low on {project}: {onHand} left."
+      "ppe_low_stock": "{item} {size} is low on {project}: {onHand} left.",
+      "equipment_inspection_due": "{count, plural, one {# inspection is} other {# inspections are}} due soon for equipment on {project}.",
+      "equipment_inspection_overdue": "{count, plural, one {# inspection is} other {# inspections are}} overdue for equipment on {project}.",
+      "equipment_certificate_expiring": "{count, plural, one {# equipment certificate expires} other {# equipment certificates expire}} soon on {project}.",
+      "equipment_certificate_expired": "{count, plural, one {# equipment certificate has} other {# equipment certificates have}} expired on {project}.",
+      "equipment_unavailable": "Do not use {equipment} ({project}). It was taken out of service.",
+      "equipment_released": "{equipment} is back in service ({project})."
     }
   },
   "placePicker": {
@@ -1638,7 +1791,8 @@
       "risk_assessments": "Risk assessments",
       "permits": "Permits",
       "toolbox_talks": "Toolbox talks",
-      "ppe": "PPE"
+      "ppe": "PPE",
+      "equipment": "Equipment"
     },
     "empty": "Nothing has happened in this project yet.",
     "loadMore": "Load more",
@@ -1686,7 +1840,20 @@
       "locationId": "Location",
       "workZoneId": "Work zone",
       "progressPercent": "Progress",
-      "owner": "Owner"
+      "owner": "Owner",
+      "place": "Place",
+      "manufacturer": "Manufacturer",
+      "model": "Model",
+      "serial": "Serial number",
+      "year": "Year",
+      "capacity": "Capacity",
+      "ownership": "Ownership",
+      "ownerName": "Owner",
+      "categoryId": "Category",
+      "intervalUnit": "Interval unit",
+      "intervalCount": "Interval",
+      "noticeDays": "Notice (days)",
+      "nextDueOn": "Next due"
     },
     "actions": {
       "system": "The system",
@@ -1845,7 +2012,31 @@
       "ppe_returned": "{actor} recorded {worker} returning {quantity} × {item} {size}.",
       "ppe_lost": "{actor} recorded {quantity} × {item} {size} lost by {worker}.",
       "ppe_replaced": "{actor} replaced the {item} {size} of {worker}.",
-      "ppe_voided": "{actor} voided an issue of {item} {size} to {worker}."
+      "ppe_voided": "{actor} voided an issue of {item} {size} to {worker}.",
+      "equipment_registered": "{actor} registered {equipment}.",
+      "equipment_updated": "{actor} edited {equipment}.",
+      "equipment_assigned": "{actor} added {equipment} to the project from {day}.",
+      "equipment_assignment_changed": "{actor} changed the place of {equipment}.",
+      "equipment_assignment_ended": "{actor} took {equipment} off the project on {day}.",
+      "equipment_retired": "{actor} retired {equipment}.",
+      "equipment_reactivated": "{actor} reactivated {equipment}.",
+      "equipment_file_added": "{actor} added a file to {equipment}.",
+      "equipment_file_removed": "{actor} removed a photo from {equipment}.",
+      "equipment_schedule_added": "{actor} added the schedule “{template}” to {equipment}, first due {day}.",
+      "equipment_schedule_changed": "{actor} changed the schedule “{template}” of {equipment}, next due {day}.",
+      "equipment_schedule_stopped": "{actor} stopped the schedule “{template}” of {equipment}.",
+      "equipment_inspected": "{equipment} was inspected: {verdict}. {inspection}",
+      "equipment_inspection_completed": "The inspection of {equipment} was approved; next due {day}.",
+      "equipment_maintenance_added": "{actor} recorded maintenance of {equipment} on {day}: {kind}.",
+      "equipment_maintenance_voided": "{actor} voided a maintenance record of {equipment} ({kind}, {day}): {reason}",
+      "equipment_certificate_added": "{actor} added a certificate to {equipment}: {certificate}.",
+      "equipment_certificate_renewed": "{actor} renewed a certificate of {equipment}: {certificate}.",
+      "equipment_certificate_voided": "{actor} voided a certificate of {equipment} ({certificate}): {reason}",
+      "equipment_certificate_file_added": "{actor} added the file of a certificate of {equipment}: {certificate}.",
+      "equipment_hold_opened": "{equipment} was taken out of service. {hold}. {reason}",
+      "equipment_hold_corrected": "{equipment} is back in service: the approved inspection found it safe.",
+      "equipment_hold_released": "{actor} returned {equipment} to service ({hold}): {reason}",
+      "equipment_hold_action_raised": "{actor} raised the action {ref} for {equipment}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -2825,7 +3016,8 @@
         "in_progress": "No inspections in progress.",
         "to_review": "Nothing to review."
       },
-      "nothingOffline": "No inspections are kept on this device yet."
+      "nothingOffline": "No inspections are kept on this device yet.",
+      "notSentYet": "Not yet sent to others"
     },
     "startScreen": {
       "title": "Start inspection",
@@ -2850,7 +3042,10 @@
       "locationAgain": "Update my location",
       "addLocation": "Add my location",
       "accuracy": "± {metres} m",
-      "start": "Start"
+      "start": "Start",
+      "equipment": "Equipment (optional)",
+      "noEquipment": "No equipment",
+      "equipmentMissing": "This equipment isn’t on this device or no longer on this project. Connect and open the project, or choose another."
     },
     "capture": {
       "title": "Inspection",
@@ -2900,7 +3095,11 @@
       "decision": "Decision",
       "raiseAction": "Raise action",
       "noAction": "No action needed",
-      "noActionReason": "Why no action is needed"
+      "noActionReason": "Why no action is needed",
+      "unsafeMeaning": "Submitting takes it out of service on every project.",
+      "ownerRequired": "Choose the assigned person for each action.",
+      "chooseOwner": "Choose the assigned person",
+      "unsafeOffline": "Do not use. Not yet sent to others: tell people on site now."
     },
     "page": {
       "title": "Inspection",
@@ -4587,6 +4786,325 @@
       "notice": "Remind days before expiry",
       "standard": "Standard",
       "reusableLabel": "Reusable: a returned item can go back into stock"
+    }
+  },
+  "equipment": {
+    "availability": {
+      "available": "Available",
+      "unavailable": "Do not use",
+      "retired": "Retired"
+    },
+    "warnings": {
+      "inspection_overdue": "Inspection overdue",
+      "certificate_expired": "Certificate expired",
+      "certificate_missing": "Certificate missing",
+      "inspection_due_soon": "Inspection due soon",
+      "certificate_expiring": "Certificate expiring",
+      "never_inspected": "No passed inspection yet",
+      "more": "+{count}"
+    },
+    "verdict": {
+      "safe": "Safe to use",
+      "safe_with_findings": "Safe, with findings",
+      "unsafe": "Do not use"
+    },
+    "files": {
+      "open": "Open {name}",
+      "remove": "Remove {name}"
+    },
+    "list": {
+      "title": "Equipment",
+      "add": "Add equipment",
+      "show": "Show",
+      "search": "Search by asset code, name or serial number",
+      "empty": "No equipment here yet.",
+      "noMatch": "Nothing matches.",
+      "more": "Show more",
+      "noAccess": "You don’t have access to equipment on this project.",
+      "unassigned": "On no project",
+      "filters": {
+        "all": "All",
+        "unavailable": "Do not use",
+        "overdue": "Inspection overdue",
+        "due_soon": "Due soon",
+        "certificates": "Certificates"
+      }
+    },
+    "register": {
+      "title": "Equipment register",
+      "intro": "Every item of the company, on any project or none. Add equipment from a project’s Equipment tab.",
+      "category": "Category",
+      "anyCategory": "All categories",
+      "unassigned": "On no project",
+      "retired": "Retired"
+    },
+    "add": {
+      "title": "Add equipment",
+      "new": "New",
+      "existing": "Existing",
+      "save": "Save",
+      "find": "Find",
+      "assign": "Add to this project",
+      "codeMissing": "Enter the asset code.",
+      "existingHint": "The exact code of equipment your company already has.",
+      "schedules": "Inspection schedules",
+      "fromOn": "On this project from",
+      "place": "Place"
+    },
+    "form": {
+      "edit": "Edit equipment",
+      "code": "Asset code",
+      "codeHint": "For example CR-07. Unique in your company.",
+      "name": "Name",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "ownership": "Ownership",
+      "ownerships": {
+        "owned": "Owned",
+        "rented": "Rented",
+        "subcontractor": "Subcontractor’s"
+      },
+      "ownerName": "Owner",
+      "more": "More details",
+      "manufacturer": "Manufacturer",
+      "model": "Model",
+      "serial": "Serial number",
+      "year": "Year",
+      "capacity": "Capacity",
+      "description": "Description",
+      "problems": {
+        "missing": "Enter the asset code, the name and the category.",
+        "code": "The asset code can have letters, numbers and - / . _ only.",
+        "owner": "Enter who owns it."
+      }
+    },
+    "report": {
+      "title": "Report {code} unsafe",
+      "submit": "Report unsafe",
+      "meaning": "It is marked “Do not use” on every project at once.",
+      "what": "What is wrong?",
+      "photo": "Add a photo",
+      "missing": "Say what is wrong (at least 5 characters)."
+    },
+    "page": {
+      "title": "Equipment",
+      "back": "Back to equipment",
+      "menu": "More actions",
+      "sections": "Equipment sections",
+      "edit": "Edit details",
+      "changePlace": "Change place",
+      "endAssignment": "Take off this project",
+      "endMeaning": "It leaves this project’s list after its last day. Its inspections stay with the project.",
+      "lastDay": "Last day on the project",
+      "retire": "Retire",
+      "retireMeaning": "It leaves every project today and can’t be inspected or assigned. Its history stays.",
+      "reactivate": "Reactivate",
+      "reason": "Reason",
+      "note": "Note",
+      "noteMissing": "Write a note of at least 5 characters.",
+      "retireReasons": {
+        "sold": "Sold",
+        "scrapped": "Scrapped",
+        "returned": "Returned to the owner",
+        "lost": "Lost or stolen",
+        "other": "Other"
+      },
+      "inspect": "Start inspection",
+      "report": "Report unsafe",
+      "tabs": {
+        "overview": "Overview",
+        "maintenance": "Maintenance",
+        "inspections": "Inspections",
+        "history": "History"
+      },
+      "details": "Details",
+      "addPhoto": "Add photo",
+      "projects": "On projects",
+      "since": "On this project since",
+      "place": "Place",
+      "serialAlsoOn": "The same serial number is on {code}.",
+      "retiredOn": "Retired",
+      "plan": "Plan inspection"
+    },
+    "holds": {
+      "banner": "Do not use",
+      "kind": {
+        "failed_inspection": "Failed inspection",
+        "reported_unsafe": "Reported unsafe"
+      },
+      "release": "Return to service",
+      "raiseAction": "Raise action",
+      "addPhoto": "Add photo",
+      "previous": "Earlier times out of service ({count})",
+      "closed": {
+        "released": "Returned to service",
+        "corrected": "Corrected: the approved inspection found it safe"
+      },
+      "evidence": {
+        "inspection": "After a later approved inspection",
+        "maintenance": "After maintenance",
+        "mistake": "Reported by mistake"
+      }
+    },
+    "release": {
+      "title": "Return to service",
+      "submit": "Return to service",
+      "why": "What shows it is safe?",
+      "inspection": "Inspection",
+      "maintenance": "Maintenance",
+      "mistake": "It was reported by mistake",
+      "own": "You did this one, so someone else must return it to service.",
+      "someoneElse": "Someone else must return this equipment to service.",
+      "needsTemplate": "Inspect it again first with “{template}” and have the inspection approved.",
+      "needsAny": "Inspect it again first and have the inspection approved.",
+      "needsEither": "Inspect it again or record its repair first.",
+      "inspect": "Start inspection",
+      "openFindings": "{count, plural, one {# finding of the failed inspection is} other {# findings of the failed inspection are}} still open.",
+      "note": "What was checked or fixed?",
+      "missing": "Choose what shows it is safe and write a note of at least 5 characters."
+    },
+    "action": {
+      "title": "Raise action",
+      "what": "What must be done?",
+      "owner": "Owner",
+      "due": "Due date",
+      "missing": "Enter what must be done (at least 5 characters), an owner and a due date."
+    },
+    "schedules": {
+      "title": "Inspection schedules",
+      "add": "Add schedule",
+      "change": "Change schedule",
+      "stop": "Stop schedule",
+      "stopTitle": "Stop this schedule?",
+      "stopMeaning": "No more reminders for it. Past inspections stay.",
+      "menu": "Schedule actions",
+      "none": "No inspection schedule.",
+      "template": "Inspection template",
+      "chooseTemplate": "Choose a template",
+      "firstDue": "First due on",
+      "missing": "Choose a template, an interval and a notice shorter than the interval.",
+      "interval": "How often",
+      "every": "Every",
+      "unit": "Unit",
+      "days": "Days",
+      "months": "Months",
+      "notice": "Remind days before",
+      "common": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "quarterly": "3 months",
+        "halfYearly": "6 months",
+        "yearly": "Yearly"
+      },
+      "everyDays": "{count, plural, =1 {Every day} =7 {Every week} other {Every # days}}",
+      "everyMonths": "{count, plural, =1 {Every month} =12 {Every year} other {Every # months}}",
+      "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
+      "dueToday": "Due today",
+      "dueIn": "{count, plural, one {Due in # day} other {Due in # days}} ({date})",
+      "lastDone": "Last done {date}",
+      "never": "No passed inspection yet",
+      "templateRetired": "This template is retired. Stop the schedule and add another.",
+      "openInspection": "Open the inspection",
+      "start": "Start inspection"
+    },
+    "certificates": {
+      "title": "Certificates",
+      "add": "Add certificate",
+      "renew": "Renew",
+      "void": "Void",
+      "voided": "voided",
+      "replaced": "replaced",
+      "menu": "Certificate actions",
+      "none": "No certificates.",
+      "missing": "Certificate missing: {type}",
+      "previous": "Previous certificates ({count})",
+      "issued": "Issued {date}",
+      "type": {
+        "third_party": "Third-party inspection",
+        "load_test": "Load test",
+        "registration": "Registration",
+        "insurance": "Insurance",
+        "calibration": "Calibration",
+        "other": "Other"
+      },
+      "typeLabel": "Type",
+      "typeName": "Certificate name",
+      "issuer": "Issued by",
+      "number": "Certificate number",
+      "issuedOn": "Issued on",
+      "expiresOn": "Expires on",
+      "expiresHint": "Leave empty if it doesn’t expire.",
+      "addFile": "Add photo or PDF",
+      "incomplete": "Enter who issued it and the issue date.",
+      "expiryBeforeIssue": "The expiry date must be after the issue date."
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "add": "Add record",
+      "none": "No maintenance recorded.",
+      "menu": "Record actions",
+      "void": "Void",
+      "voided": "voided",
+      "kind": {
+        "preventive": "Preventive",
+        "repair": "Repair",
+        "calibration": "Calibration",
+        "modification": "Modification"
+      },
+      "kindLabel": "Kind",
+      "doneOn": "Done on",
+      "description": "What was done?",
+      "doneBy": "Done by (person or workshop)",
+      "reference": "Job card or invoice number",
+      "addFile": "Add photo or PDF",
+      "recordedBy": "recorded by {name}",
+      "incomplete": "Enter what was done (at least 5 characters), who did it and the date."
+    },
+    "void": {
+      "certificate": "Void this certificate?",
+      "maintenance": "Void this record?",
+      "meaning": "It stays in the history with your reason.",
+      "reason": "Reason",
+      "submit": "Void",
+      "missing": "Write a reason of at least 5 characters."
+    },
+    "inspections": {
+      "none": "No inspections yet.",
+      "open": "Open",
+      "findings": "{count, plural, one {# finding} other {# findings}}"
+    },
+    "history": {
+      "show": "Show",
+      "all": "Everything",
+      "none": "Nothing here yet.",
+      "more": "Show more",
+      "groups": {
+        "inspections": "Inspections and schedules",
+        "service": "Out of service and back",
+        "maintenance": "Maintenance",
+        "certificates": "Certificates",
+        "details": "Details and projects"
+      }
+    },
+    "settings": {
+      "title": "Equipment categories",
+      "intro": "New equipment takes its inspection schedules from its category. A required certificate shows as missing until it is added.",
+      "new": "New category",
+      "edit": "Edit category",
+      "retire": "Retire",
+      "reactivate": "Reactivate",
+      "retired": "Retired",
+      "count": "{count, plural, =0 {No equipment} one {# item} other {# items}}",
+      "needs": "Needs: {list}",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "schedules": "Default inspection schedules",
+      "schedulesHint": "Changes apply to equipment added from now on.",
+      "addSchedule": "Add a template",
+      "templateRetired": "Retired template",
+      "required": "Required certificates",
+      "missing": "Enter a name, and a notice shorter than each interval."
     }
   }
 }

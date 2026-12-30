@@ -18,6 +18,7 @@ import {
   writeMeta,
   writeReference,
 } from './device-store';
+import { referencePacks } from './registry';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -103,7 +104,10 @@ export async function setPinned(userId: string, projectId: string, pinned: boole
   const without = kept.pinned.filter((id) => id !== projectId);
   if (pinned && without.length >= OFFLINE_LIMITS.maxOfflineProjects) throw new OfflineProjectLimitError();
   await writeMeta(`kept:${userId}`, { ...kept, pinned: pinned ? [...without, projectId] : without });
-  if (pinned) await refreshProjectPack(userId, projectId, { force: true });
+  if (pinned) {
+    await refreshProjectPack(userId, projectId, { force: true });
+    await refreshModulePacks(userId, projectId, { force: true });
+  }
   await prunePacks(userId);
 }
 
@@ -116,13 +120,15 @@ export async function projectOpened(userId: string, projectId: string): Promise<
   );
   await writeMeta(`kept:${userId}`, { ...kept, recent });
   await refreshProjectPack(userId, projectId, {});
+  await refreshModulePacks(userId, projectId, {});
   await prunePacks(userId);
 }
 
 async function prunePacks(userId: string): Promise<void> {
   const keep = new Set(projectsToKeep(await keptProjects(userId)));
+  const perProject = new Set(['project-pack', ...projectPacks().map((pack) => pack.key)]);
   for (const row of await listReferences(userId)) {
-    if (row.packKey === 'project-pack' && !keep.has(row.scopeId)) {
+    if (perProject.has(row.packKey) && !keep.has(row.scopeId)) {
       await deleteReference(userId, row.packKey, row.scopeId);
     }
   }
@@ -169,10 +175,34 @@ export async function refreshProjectPack(
   });
 }
 
+const projectPacks = () => referencePacks().filter((pack) => pack.scope === 'project');
+
+/** T-72: the packs business modules registered for a project; the old copy stays when one fails. */
+export async function refreshModulePacks(
+  userId: string,
+  projectId: string,
+  options: { force?: boolean; now?: number },
+): Promise<void> {
+  const now = options.now ?? Date.now();
+  for (const pack of projectPacks()) {
+    const current = await readReference(userId, pack.key, projectId);
+    const maxAge = (pack.maxAgeHours ?? OFFLINE_LIMITS.packMaxAgeHours) * HOUR_MS;
+    if (current && !options.force && now - current.fetchedAt < maxAge) continue;
+    const next = await pack.load(projectId, current?.etag ?? null).catch(() => null);
+    if (next === null || (next === 'unchanged' && !current)) continue;
+    await writeReference(
+      next === 'unchanged' && current
+        ? { ...current, fetchedAt: now }
+        : { userId, packKey: pack.key, scopeId: projectId, ...(next as { data: unknown; etag: string | null }), fetchedAt: now },
+    );
+  }
+}
+
 /** Refresh offline data (sync centre): every kept project's pack. */
 export async function refreshAllPacks(userId: string): Promise<void> {
   for (const projectId of projectsToKeep(await keptProjects(userId))) {
     await refreshProjectPack(userId, projectId, { force: true });
+    await refreshModulePacks(userId, projectId, { force: true });
   }
 }
 

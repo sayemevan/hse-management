@@ -1,5 +1,6 @@
 import {
   ACTION_FILE_RULES,
+  EQUIPMENT_FILE_RULES,
   INSPECTION_FILE_RULES,
   LOGO_RULES,
   PAYMENT_PROOF_RULES,
@@ -112,6 +113,12 @@ export const FILE_CATEGORIES = {
     contentTypes: SIGNATURE_RULES.contentTypes,
     cacheControl: 'private, max-age=300',
   },
+  // Sprint 15 (O-280): equipment photos, certificates, maintenance and report files.
+  equipment_file: {
+    maxBytes: EQUIPMENT_FILE_RULES.maxBytes,
+    contentTypes: EQUIPMENT_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -142,4 +149,5 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'toolbox_talk_signature',
   'ppe_file',
   'ppe_signature',
+  'equipment_file',
 ];

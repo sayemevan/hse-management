@@ -27,6 +27,8 @@ export * from './tenancy/registration-contracts';
 export * from './tenancy/slug';
 export * from './permits/permit-contracts';
 export * from './permits/permit-seeds';
+export * from './equipment/equipment-contracts';
+export * from './equipment/equipment-seeds';
 export * from './ppe/ppe-contracts';
 export * from './ppe/ppe-seeds';
 export * from './signatures/signature-contracts';

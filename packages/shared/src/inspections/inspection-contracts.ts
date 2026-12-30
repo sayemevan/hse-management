@@ -322,6 +322,38 @@ export function scoreInspection(
   return { ...base, percent, outcome };
 }
 
+// ---- Subject and verdict (Sprint 15, PLT-39) ---------------------------------------------
+
+/** T-131: may the inspected record be used? Worked out from the answers, never chosen. */
+export const INSPECTION_VERDICTS = ['safe', 'safe_with_findings', 'unsafe'] as const;
+export type InspectionVerdict = (typeof INSPECTION_VERDICTS)[number];
+
+/**
+ * T-131: a failed critical item is always unsafe, whatever the scoring method; so is a failed
+ * score. Any other Fail is "safe with findings". Used on the device and on the server.
+ */
+export function inspectionVerdict(
+  content: Pick<TemplateContent, 'sections' | 'scoring'>,
+  results: readonly ItemResultLike[],
+): InspectionVerdict {
+  const failed = new Set(results.filter((r) => r.result === 'fail').map((r) => r.itemKey));
+  const failedItems = allItems(content).filter((item) => failed.has(item.key));
+  if (failedItems.some((item) => item.critical)) return 'unsafe';
+  if (scoreInspection(content, results).outcome === 'fail') return 'unsafe';
+  return failedItems.length > 0 ? 'safe_with_findings' : 'safe';
+}
+
+const subjectSchema = z.object({ module: z.string().min(1).max(40), id: z.uuid() }).optional();
+
+export interface InspectionSubjectDto {
+  module: string;
+  id: string;
+  label: string;
+  verdict: InspectionVerdict | null;
+  /** The record's page, when the reader may open it (detail only; null in lists). */
+  href: string | null;
+}
+
 // ---- Readiness (US-036) ------------------------------------------------------------------
 
 export interface ItemCaptureLike extends ItemResultLike {
@@ -583,6 +615,7 @@ export const createInspectionRequestSchema = z.discriminatedUnion('mode', [
     plannedOn: isoDate,
     place: placeSelectionSchema,
     note: optionalText(INSPECTION_LIMITS.notesMax),
+    subject: subjectSchema,
   }),
   z.object({
     mode: z.literal('start'),
@@ -595,6 +628,7 @@ export const createInspectionRequestSchema = z.discriminatedUnion('mode', [
     notes: optionalText(INSPECTION_LIMITS.notesMax),
     location: locationSchema,
     followUpOf: z.uuid().optional(),
+    subject: subjectSchema,
   }),
 ]);
 export type CreateInspectionRequest = z.input<typeof createInspectionRequestSchema>;
@@ -710,6 +744,11 @@ export const inspectionListQuerySchema = z.object({
     }),
   filter: z.enum(INSPECTION_FILTERS).optional(),
   template: z.uuid().optional(),
+  /** `equipment:{id}` (PLT-39). */
+  subject: z
+    .string()
+    .regex(/^[a-z_]+:[0-9a-f-]{36}$/, 'invalidFilter')
+    .optional(),
   inspector: z.uuid().optional(),
   place: z.uuid().optional(),
   from: isoDate.optional(),
@@ -889,6 +928,7 @@ export interface InspectionSummaryDto {
   overdueDays: number;
   underReview: boolean;
   offline: boolean;
+  subject: InspectionSubjectDto | null;
   updatedAt: number;
 }
 

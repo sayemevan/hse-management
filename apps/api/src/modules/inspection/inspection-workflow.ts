@@ -5,6 +5,7 @@ import {
   INSPECTION_LIMITS,
   inspectionReadiness,
   inspectionReference,
+  inspectionVerdict,
   localized,
   scoreInspection,
   type TemplateContent,
@@ -21,6 +22,7 @@ import { type ActionChange, ActionDirectory } from '../action';
 import { PermissionResolver } from '../identity';
 import { ProjectDirectory, type ProjectRow } from '../project';
 import { InspectionContext, type InspectionProject } from './inspection-context';
+import { type InspectionMove, subjectStatements } from './inspection-subjects';
 import {
   FindingOwnerRequiredError,
   InspectionIncompleteError,
@@ -46,7 +48,14 @@ type Choice = { findingId?: string | undefined; itemKey?: string | undefined; de
 
 /** Builds the statements of each workflow move (T-78); the service checks who may make it. */
 export class InspectionWorkflow {
+  /** T-130: the final state and the moves of the batch being built, for the subject module. */
+  private change: { after: InspectionRow; moves: InspectionMove[] } | null = null;
+
   constructor(private readonly service: InspectionService) {}
+
+  private moved(after: InspectionRow, ...moves: InspectionMove[]): void {
+    this.change = { after, moves: [...(this.change?.moves ?? []), ...moves] };
+  }
 
   private get ctx(): InspectionContext {
     return this.service.ctx;
@@ -68,7 +77,42 @@ export class InspectionWorkflow {
     ];
   }
 
+  /** The move's statements, then the subject module's own, once for the whole batch (T-130). */
   async statements(
+    tenant: TenantCompany,
+    loaded: Loaded,
+    principal: Principal,
+    input: TransitionInput,
+    offline: OfflineMeta | null,
+  ): Promise<Statement[]> {
+    this.change = null;
+    const statements = await this.moveStatements(tenant, loaded, principal, input, offline);
+    return [...statements, ...(await this.subjectStatements(loaded.row, loaded.project, principal.userId, this.ctx.now()))];
+  }
+
+  private async subjectStatements(
+    before: InspectionRow,
+    project: InspectionProject,
+    actorUserId: string,
+    now: number,
+  ): Promise<Statement[]> {
+    const change = this.change;
+    if (!change) return [];
+    return subjectStatements({
+      db: this.ctx.db,
+      meta: this.ctx.deps.meta,
+      companyId: before.companyId,
+      now,
+      actorUserId,
+      project,
+      before,
+      after: change.after,
+      moves: change.moves,
+      verdict: change.after.subjectVerdict,
+    });
+  }
+
+  private async moveStatements(
     tenant: TenantCompany,
     loaded: Loaded,
     principal: Principal,
@@ -141,6 +185,7 @@ export class InspectionWorkflow {
           cancelReason: input.reason,
         };
         const after = { ...row, ...values };
+        this.moved(after, 'cancel');
         return [
           ...this.statusUpdate(row, values, by, now),
           ...record(after, {
@@ -157,8 +202,9 @@ export class InspectionWorkflow {
       case 'submit':
         return this.submit(tenant, loaded, principal, input.findingChoices ?? [], offline);
       case 'withdraw': {
-        const values: Partial<InspectionRow> = { status: 'in_progress' };
+        const values: Partial<InspectionRow> = { status: 'in_progress', subjectVerdict: null };
         const after = { ...row, ...values };
+        this.moved(after, 'withdraw');
         return [
           ...this.statusUpdate(row, values, by, now),
           this.ctx.db.delete(inspectionFinding).where(eq(inspectionFinding.inspectionId, row.id)),
@@ -172,10 +218,12 @@ export class InspectionWorkflow {
       case 'return': {
         const values: Partial<InspectionRow> = {
           status: 'in_progress',
+          subjectVerdict: null,
           reviewStartedAt: null,
           reviewStartedBy: null,
         };
         const after = { ...row, ...values };
+        this.moved(after, 'return');
         return [
           ...this.statusUpdate(row, values, by, now),
           ...record(after, {
@@ -244,10 +292,13 @@ export class InspectionWorkflow {
       submitCount,
       scorePercent: score.percent,
       scoreOutcome: score.outcome,
+      // T-131: only an inspection of a record has a verdict; a client never sends one.
+      subjectVerdict: row.subjectModule ? inspectionVerdict(content, items) : null,
       reviewStartedAt: null,
       reviewStartedBy: null,
     };
     const after: InspectionRow = { ...row, ...values, version: row.version + 1 };
+    this.moved(after, 'submit');
     const statements: Statement[] = [
       ...this.statusUpdate(row, values, by, now),
       this.ctx.db
@@ -263,6 +314,7 @@ export class InspectionWorkflow {
           outcome: score.outcome,
           findings: findings.length,
           submitCount,
+          ...(after.subjectVerdict ? { verdict: after.subjectVerdict } : {}),
           ...offlineAudit(offline),
         },
         changes: { before: { status: 'in_progress' }, after: { status: 'submitted' } },
@@ -513,6 +565,7 @@ export class InspectionWorkflow {
       approvedOnSubmit: onSubmit,
     };
     const approved: InspectionRow = { ...row, ...approvedValues };
+    this.moved(approved, 'approve');
     if (onSubmit) {
       // The submit's own update already moved the version; approve on the submitted row.
       statements.push(
@@ -548,6 +601,7 @@ export class InspectionWorkflow {
     );
     if (closes) {
       const closed = { ...approved, status: 'closed' as const, closedAt: now };
+      this.moved(closed, 'close');
       statements.push(
         ...this.ctx.record(by, closed, project, template, {
           audit: 'inspection.closed',
@@ -578,6 +632,8 @@ export class InspectionWorkflow {
     if (!merged.every((f) => f.status === 'resolved' || f.status === 'no_action')) return [];
     const now = new Date(at);
     const closed: InspectionRow = { ...row, status: 'closed', closedAt: now };
+    this.change = null;
+    this.moved(closed, 'close');
     return [
       this.ctx.db
         .update(inspection)
@@ -597,6 +653,7 @@ export class InspectionWorkflow {
         actorUserId,
         [row.inspectorId, ...(row.approvedBy ? [row.approvedBy] : [])],
       )),
+      ...(await this.subjectStatements(row, project, actorUserId, at)),
     ];
   }
 }

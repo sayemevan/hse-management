@@ -146,7 +146,10 @@ export function useNotificationText(): (notification: NotificationDto) => string
         case 'inspection.comment_added':
           return t(notification.type.replace('inspection.', 'inspection_') as 'inspection_assigned', {
             ref: ltr(p.inspectionReference ?? ''),
-            template: localized({ en: p.templateNameEn ?? null, ar: p.templateNameAr ?? null }, locale),
+            // Sprint 15 (PLT-39): which equipment, when the inspection is of one.
+            template: [localized({ en: p.templateNameEn ?? null, ar: p.templateNameAr ?? null }, locale), p.subjectLabel]
+              .filter(Boolean)
+              .join(' · '),
             date: calendarDate(p.plannedOn ?? null),
             reason: p.reason ?? '',
             count: p.count ?? 1,
@@ -226,6 +229,18 @@ export function useNotificationText(): (notification: NotificationDto) => string
             item: localized({ en: p.itemNameEn ?? null, ar: p.itemNameAr ?? null }, locale),
             size: p.size ? ` (${ltr(p.size)})` : '',
             onHand: p.onHand ?? 0,
+          });
+        // Sprint 15 (O-279, US-100)
+        case 'equipment.inspection_due':
+        case 'equipment.inspection_overdue':
+        case 'equipment.certificate_expiring':
+        case 'equipment.certificate_expired':
+        case 'equipment.unavailable':
+        case 'equipment.released':
+          return t(notification.type.replace('equipment.', 'equipment_') as 'equipment_unavailable', {
+            project: ltr(p.projectCode ?? ''),
+            count: p.count ?? 1,
+            equipment: `${ltr(p.equipmentCode ?? '')} · ${p.equipmentName ?? ''}`,
           });
         // Sprint 9 (O-131)
         case 'sync.conflict':

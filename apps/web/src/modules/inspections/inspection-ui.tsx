@@ -211,6 +211,7 @@ export function InspectionCard({ item, href }: { item: InspectionSummaryDto; hre
           <ScoreBadge percent={item.scorePercent} outcome={item.scoreOutcome} />
         </div>
         <p className="font-medium">{name(item)}</p>
+        {item.subject ? <p className="text-sm font-medium"><bdi>{item.subject.label}</bdi></p> : null}
         <p className="text-sm text-muted-foreground">
           {[
             item.placeName,

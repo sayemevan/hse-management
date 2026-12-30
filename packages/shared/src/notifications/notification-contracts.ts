@@ -94,6 +94,13 @@ export const NOTIFICATION_TYPES = [
   'ppe.expiring',
   'ppe.expired',
   'ppe.low_stock',
+  // Sprint 15 (O-279)
+  'equipment.inspection_due',
+  'equipment.inspection_overdue',
+  'equipment.certificate_expiring',
+  'equipment.certificate_expired',
+  'equipment.unavailable',
+  'equipment.released',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -199,6 +206,11 @@ export interface NotificationParams {
   itemNameAr?: string | null;
   size?: string | null;
   onHand?: number;
+  // Sprint 15
+  equipmentCode?: string;
+  equipmentName?: string;
+  /** The inspected record on inspection notices (PLT-39). */
+  subjectLabel?: string | null;
 }
 
 export const notificationListQuerySchema = z.object({

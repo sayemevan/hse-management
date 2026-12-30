@@ -55,7 +55,8 @@ export type PermissionModule =
   | 'risk_assessments'
   | 'permits'
   | 'toolbox_talks'
-  | 'ppe';
+  | 'ppe'
+  | 'equipment';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -403,6 +404,33 @@ export const PERMISSIONS = [
   },
   {
     code: 'projects.ppe.stock',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 15 (D-75: O-281). Workers view and report: they are the first to see a fault.
+  { code: 'equipment.settings.manage', module: 'equipment', scope: 'company', defaults: [CA, HD, HM] },
+  { code: 'equipment.manage', module: 'equipment', scope: 'company', defaults: [CA, HD, HM] },
+  {
+    code: 'projects.equipment.view',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK, CL, CO, AU],
+  },
+  {
+    code: 'projects.equipment.report',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, SV, FM, IN, WK],
+  },
+  {
+    code: 'projects.equipment.manage',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO],
+  },
+  {
+    code: 'projects.equipment.release',
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO],
