@@ -29,6 +29,8 @@ import { useUnsavedChanges } from '@/modules/offline/unsaved-changes';
 import {
   AccessFields,
   accessIncomplete,
+  ExpiryField,
+  expiryValid,
   FolderSelect,
   OPEN_ACCESS,
   TagsField,
@@ -86,6 +88,7 @@ export function UploadDialog({
   const [ownNumber, setOwnNumber] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState<string[]>([]);
+  const [expiresOn, setExpiresOn] = useState('');
   const [access, setAccess] = useState(OPEN_ACCESS);
   const [accessOptions, setAccessOptions] = useState<DocumentAccessOptionsDto | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -145,6 +148,7 @@ export function UploadDialog({
     if (open.length === 0) return t('noFile');
     if (open.some((row) => row.title.trim().length < DOCUMENT_LIMITS.titleMin)) return t('titleMissing');
     if (!categoryId) return t('categoryMissing');
+    if (!expiryValid(expiresOn)) return td('expiry.checkDate');
     if (accessIncomplete(access)) return td('access.empty');
     return null;
   };
@@ -170,6 +174,7 @@ export function UploadDialog({
           ownNumber: rows.length === 1 ? ownNumber : null,
           description,
           tags,
+          expiresOn: expiresOn || null,
           ...access,
         });
         change(row.key, { state: 'done', saved: { id: saved.id, reference: saved.reference } });
@@ -346,6 +351,7 @@ export function UploadDialog({
           onChange={(event) => setDescription(event.target.value)}
         />
       </FormField>
+      <ExpiryField value={expiresOn} disabled={sending} onChange={setExpiresOn} />
       <TagsField tags={tags} onChange={setTags} suggestions={options.tags} />
       {manage ? <AccessFields choice={access} onChange={setAccess} options={accessOptions} /> : null}
       <ConfirmDialog

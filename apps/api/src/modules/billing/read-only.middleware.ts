@@ -28,6 +28,7 @@ export const READ_ONLY_ALLOWED_WRITES: readonly AllowedWrite[] = [
   { path: '/invitations/accept', reason: 'an invited user can still join and look' },
   { path: '/subscription/', reason: 'paying is how read-only mode ends' },
   { path: '/notifications/', reason: 'own notifications: mark read (PLT-17 FR-12)' },
+  { path: '/me/notification-preferences', reason: 'own notification settings (PLT-48)' },
   { path: '/me/last-project', reason: 'navigation memory, own account (PLT-19 FR-3)' },
   { path: '/me/saved-filters', reason: 'own saved filters (US-081)' },
   { path: '/me/saved-filters/', reason: 'own saved filters (US-081)' },

@@ -25,7 +25,11 @@ export const emailOutbox = sqliteTable(
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
     sentAt: integer('sent_at', { mode: 'timestamp_ms' }),
   },
-  (table) => [index('email_outbox_status_created_idx').on(table.status, table.createdAt)],
+  (table) => [
+    index('email_outbox_status_created_idx').on(table.status, table.createdAt),
+    // Sprint 19: how many a person got today (PLT-48 FR-7)
+    index('email_outbox_recipient_idx').on(table.recipient, table.createdAt),
+  ],
 );
 
 export type EmailOutboxRow = typeof emailOutbox.$inferSelect;

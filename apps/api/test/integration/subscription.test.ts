@@ -401,9 +401,11 @@ describe('PLT-10 / PLT-15 daily lifecycle job', () => {
       'notifications.purge',
       'workforce.expiry',
       'ppe.expiry',
+      'documents.expiry',
       'actions.due',
       'sync.maintenance',
       'inspections.due',
+      'projects.due',
       'equipment.due',
       'emergency.due',
       'safety_events.due',
@@ -411,7 +413,11 @@ describe('PLT-10 / PLT-15 daily lifecycle job', () => {
     ]);
     // Sprint 13 (T-107): the 15-minute jobs.
     const frequent = await frequentJobs.runAll(jobContext());
-    expect(frequent.map((row) => row.jobName)).toEqual(['permits.expiry', 'reports.recover']);
+    expect(frequent.map((row) => row.jobName)).toEqual([
+      'permits.expiry',
+      'reports.recover',
+      'notifications.email',
+    ]);
     expect(frequent.every((row) => row.outcome === 'succeeded')).toBe(true);
     expect(rows.every((row) => row.outcome === 'succeeded')).toBe(true);
     const runs = await owner.call<JobRunDto[]>('GET', '/platform/jobs');

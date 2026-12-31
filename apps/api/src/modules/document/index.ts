@@ -36,4 +36,5 @@ export {
 } from './document-access';
 export { DocumentDirectory } from './document-directory';
 export { documentRoutes, documentSettingsRoutes, projectDocumentRoutes } from './document.routes';
+export { documentExpiryJob } from './expiry.job';
 export { documentPurgeJob } from './purge.job';

@@ -4,7 +4,7 @@
 | -------- | ----------------------------------------------------------------------------------------------- |
 | Epic     | Platform enabler (Doc 31 — Epic 16)                                                             |
 | Priority | Must                                                                                            |
-| Status   | Approved                                                                                        |
+| Status   | Done (2026-12-31), waiting for acceptance                                                       |
 | Sources  | Doc 08 §4, Doc 31; PLT-05, PLT-15, PLT-17; O-61, O-62; T-40, T-41, T-183 – T-185; O-373 – O-377 |
 
 ## Business Goal

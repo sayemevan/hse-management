@@ -1,5 +1,5 @@
 /**
- * Runs one daily job against the LOCAL development database (PLT-09 FR-6):
+ * Runs one scheduled job against the LOCAL development database (PLT-09 FR-6):
  *   npm run job:run --workspace @hse/api -- <job-name> [--now 2026-12-01T06:00:00Z]
  *   npm run job:run --workspace @hse/api -- --list
  *
@@ -15,7 +15,7 @@ import { loadConfig } from '../src/config/config';
 import type { Bindings } from '../src/core/context/app-context';
 import { Logger } from '../src/core/logging/logger';
 import { createDatabase } from '../src/database/client';
-import { dailyJobs } from '../src/jobs';
+import { dailyJobs, frequentJobs } from '../src/jobs';
 import { LogEmailSender, processEmailJob } from '../src/platform/email';
 import { type JobMessage, jobMessageSchema } from '../src/platform/jobs';
 
@@ -37,6 +37,7 @@ async function main(): Promise<void> {
   const { name, now, list } = parseArgs(process.argv.slice(2));
   if (list || !name) {
     console.log(`Daily jobs: ${dailyJobs.names.join(', ')}`);
+    console.log(`Every 15 minutes: ${frequentJobs.names.join(', ')}`);
     if (!name) process.exitCode = list ? 0 : 1;
     return;
   }
@@ -66,7 +67,8 @@ async function main(): Promise<void> {
     const db = createDatabase(env.DB);
     const clock = now === null ? Date.now : () => now;
 
-    const row = await dailyJobs.runOne(name, {
+    const jobs = frequentJobs.names.includes(name) ? frequentJobs : dailyJobs;
+    const row = await jobs.runOne(name, {
       db,
       env,
       config,

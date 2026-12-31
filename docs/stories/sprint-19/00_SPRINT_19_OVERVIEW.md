@@ -273,15 +273,15 @@ Built: US-082, US-115, US-083, US-084, PLT-47, US-117, US-116, US-085. Accepted 
 
 ### Differences from the specs
 
-| Item                                        | As built                                                                                                  | Why                                                                                                             |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Reason of a suspended or archived user      | Shown in the audit log, not masked                                                                        | US-082 says it is visible there; the dialog tells the administrator so                                          |
-| Action filter of the audit log              | Offered after a group is chosen                                                                           | There are about 400 action names                                                                                |
-| "All entries of this record"                | Shows the last 92 days up to the period shown                                                             | One search covers at most 92 days                                                                               |
-| Risk matrix on the settings page            | Listed for those who may change it                                                                        | Everybody may read the matrix (PLT-34), so the page itself has no permission                                    |
-| Dates of a company on the platform pages    | Trial, paid and read-only dates in the company's time zone                                                | A trial ends with a day there. In the System Owner's own zone it could read as the next day                     |
-| Two states on the company page              | "Company" and "Subscription" are written in front                                                         | Both can read "Active"                                                                                          |
-| Number of devices signed out (audit entry)  | Counts what the device list shows                                                                         | Sessions that had ended by themselves were counted too                                                          |
+| Item                                       | As built                                                   | Why                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Reason of a suspended or archived user     | Shown in the audit log, not masked                         | US-082 says it is visible there; the dialog tells the administrator so                      |
+| Action filter of the audit log             | Offered after a group is chosen                            | There are about 400 action names                                                            |
+| "All entries of this record"               | Shows the last 92 days up to the period shown              | One search covers at most 92 days                                                           |
+| Risk matrix on the settings page           | Listed for those who may change it                         | Everybody may read the matrix (PLT-34), so the page itself has no permission                |
+| Dates of a company on the platform pages   | Trial, paid and read-only dates in the company's time zone | A trial ends with a day there. In the System Owner's own zone it could read as the next day |
+| Two states on the company page             | "Company" and "Subscription" are written in front          | Both can read "Active"                                                                      |
+| Number of devices signed out (audit entry) | Counts what the device list shows                          | Sessions that had ended by themselves were counted too                                      |
 
 ### Checked
 
@@ -293,3 +293,35 @@ Built: US-082, US-115, US-083, US-084, PLT-47, US-117, US-116, US-085. Accepted 
 
 - Emails were read in the log in English only. None was sent through Resend.
 - Lint can't run while `packages/config-eslint` is missing.
+
+## Implementation notes: Part 2, notifications, 2026-12-31
+
+Built: PLT-48 with T-185, US-071, US-072, US-074, US-073. Waiting for acceptance.
+
+### Differences from the specs
+
+| Item                                        | As built                                                                                                                        | Why                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Time of the daily summary                   | The 15-minute job sends it, from 03:15 UTC (06:15 in Riyadh)                                                                    | It runs after the daily reminder jobs, and a run that was missed is made up 15 minutes later |
+| Two more endpoints                          | `GET /notifications/bell` and `GET /notifications/projects`                                                                     | Urgent ones first, and the projects for the filter, without loading the whole history        |
+| Links in emails                             | Open `/notifications/open/{id}`                                                                                                 | Access is checked when the link is opened; signing in first keeps the link                   |
+| People per run                              | At most 100 every 15 minutes, the longest waiting first                                                                         | Limit of database requests in one run. The others follow in the next run                     |
+| "At once" for something that isn't urgent   | The subject is the sentence itself, without the word "Urgent"                                                                   | "Urgent" has to keep its meaning                                                             |
+| Categories the spec doesn't name one by one | A rejected permit and being added to a team or as collaborator count as My tasks; workforce assignment and suspension as Access |                                                                                              |
+| Comments grouped into one notification      | A new comment makes it wait for an email again                                                                                  | It is news                                                                                   |
+| Project reminder                            | Up to six days late when a run was missed. Without a holder of `projects.edit` on the project, the company-wide ones get it     |                                                                                              |
+| Toolbox talk reminder                       | Runs in the job `projects.due`                                                                                                  | The module had no daily job of its own                                                       |
+| Expiry date on the timeline                 | A change of the date is an entry of its own, except for restricted documents                                                    |                                                                                              |
+| Field name                                  | The date is called "Valid until" in the app                                                                                     | It is the last valid day (T-186)                                                             |
+
+### Checked
+
+- **Tests**: nothing is emailed for what was read, switched off, older than the migration, no longer accessible, or for a suspended person or company; two runs at the same moment send one email; ten "at once" emails a day; the sentences of 105 types are the same as before in both languages; days in time zones ahead of and behind UTC; every new write reviewed for read-only companies.
+- **Browser**, demo company, desktop in English and 375 px in Arabic: bell, filters, mark as unread, mark all within a filter, own settings, company defaults with their audit entry, a link from an email, a document that expires and one that has expired, a new date.
+- **Emails** read in the log in English, and as pages 320 px wide in both languages.
+
+### Not checked
+
+- No email was sent through Resend, and none was opened in a real email program.
+- The load of the job with thousands of people wasn't measured.
+- Lint can't run while `packages/config-eslint` is missing, and code formatting can't be checked: the shared Prettier config is missing too.

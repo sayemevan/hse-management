@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { PersonRefDto } from "../inspections/inspection-contracts";
 import { COMPANY_ROLES, PROJECT_ROLES } from "../access/permissions";
+import type { ExpiryState } from "../workforce/workforce-rules";
 
 /**
  * Documents (Sprint 17: PLT-43, US-075 – US-078, US-111, US-112; D-80, D-81). A document belongs
@@ -135,6 +136,27 @@ export function titleFromFileName(name: string): string {
     .slice(0, DOCUMENT_LIMITS.titleMax);
 }
 
+// ---- Expiry (Sprint 19, US-074) ---------------------------------------------------------------
+
+export const DOCUMENT_EXPIRY_FILTERS = ["expiring", "expired"] as const;
+export type DocumentExpiryFilter = (typeof DOCUMENT_EXPIRY_FILTERS)[number];
+
+/** With a new version: another date, the same date, or none. */
+export const DOCUMENT_EXPIRY_MODES = ["set", "keep", "none"] as const;
+export type DocumentExpiryMode = (typeof DOCUMENT_EXPIRY_MODES)[number];
+
+/** From 1 January 2000 to 50 years ahead: catches a wrong year, not a real date. */
+export function documentExpiryAllowed(
+  isoDate: string,
+  now: number = Date.now(),
+): boolean {
+  const last = new Date(now);
+  last.setUTCFullYear(last.getUTCFullYear() + 50);
+  return (
+    isoDate >= "2000-01-01" && isoDate <= last.toISOString().slice(0, 10)
+  );
+}
+
 // ---- Requests --------------------------------------------------------------------------------
 
 const L = DOCUMENT_LIMITS;
@@ -148,6 +170,19 @@ const optionalText = (max: number, min = 0) =>
     .nullable()
     .optional();
 const version = z.number().int().min(1);
+/** The last day the document is valid (T-186). */
+const expiryDate = z.iso
+  .date("checkDate")
+  .refine((value) => documentExpiryAllowed(value), "checkDate");
+const expiresOn = expiryDate.nullable().optional();
+/** US-074 FR-1. Left out (an app from before Sprint 19) = the document keeps its date. */
+const expiry = z
+  .object({ mode: z.enum(DOCUMENT_EXPIRY_MODES), on: expiryDate.optional() })
+  .refine((value) => value.mode !== "set" || value.on !== undefined, {
+    path: ["on"],
+    message: "required",
+  })
+  .optional();
 const title = z
   .string()
   .trim()
@@ -200,6 +235,7 @@ export const createDocumentRequestSchema = z
     ownNumber: optionalText(L.ownNumberMax),
     description: optionalText(L.descriptionMax),
     tags: tags.default([]),
+    expiresOn,
     ...accessFields,
     access: z.enum(DOCUMENT_ACCESS).default("open"),
   })
@@ -214,6 +250,7 @@ export const updateDocumentRequestSchema = z.object({
   ownNumber: optionalText(L.ownNumberMax),
   description: optionalText(L.descriptionMax),
   tags: tags.optional(),
+  expiresOn,
 });
 export type UpdateDocumentRequest = z.input<typeof updateDocumentRequestSchema>;
 
@@ -223,7 +260,7 @@ const note = z
   .min(L.noteMin, "tooShort")
   .max(L.noteMax, "tooLong");
 /** The `data` field (JSON) beside `file` in `POST L/{id}/versions`. */
-export const newVersionRequestSchema = z.object({ version, note });
+export const newVersionRequestSchema = z.object({ version, note, expiry });
 export type NewVersionRequest = z.input<typeof newVersionRequestSchema>;
 
 /** The JSON body of `POST L/{id}/versions`: use an old version again (US-111). */
@@ -231,6 +268,7 @@ export const reuseVersionRequestSchema = z.object({
   version,
   reuse: z.uuid(),
   note: optionalText(L.noteMax, L.noteMin),
+  expiry,
 });
 export type ReuseVersionRequest = z.input<typeof reuseVersionRequestSchema>;
 
@@ -300,6 +338,7 @@ export const documentListQuerySchema = z.object({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   access: z.enum(DOCUMENT_ACCESS).optional(),
+  expiry: z.enum(DOCUMENT_EXPIRY_FILTERS).optional(),
   /** US-075 FR-4: documents of the library with the same file. */
   checksum: z
     .string()
@@ -362,6 +401,9 @@ export interface DocumentSummaryDto {
   sizeBytes: number;
   versionBy: PersonRefDto | null;
   versionAt: number;
+  /** `YYYY-MM-DD`, or null; the state in the company's time zone (US-074). */
+  expiresOn: string | null;
+  expiryState: ExpiryState;
   can: { update: boolean; manage: boolean };
 }
 

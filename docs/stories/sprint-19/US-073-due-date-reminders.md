@@ -4,7 +4,7 @@
 | -------- | --------------------------------------------------------------------------------------- |
 | Epic     | Epic 11 — Notifications (Doc 14); Doc 31 "Reminder System"                              |
 | Priority | Must                                                                                    |
-| Status   | Approved                                                                                |
+| Status   | Done (2026-12-31), waiting for acceptance                                               |
 | Sources  | Doc 31; PLT-09; US-017 "Future"; US-097; O-109, O-150, O-175, O-279, O-305; T-26; O-378 |
 
 ## Business Goal

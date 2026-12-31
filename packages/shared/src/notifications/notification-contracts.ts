@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { NOTIFICATION_CATEGORIES } from './notification-registry';
+
 /**
  * In-app notification types (PLT-17, O-64). Every module adds its types here; the API stores
  * the type and its parameters, and the web app writes the sentence in the reader's language
@@ -125,6 +127,13 @@ export const NOTIFICATION_TYPES = [
   'user.archived',
   // Sprint 19 (US-116)
   'subscription.trial_extended',
+  // Sprint 19 (US-073)
+  'inspection.planned_tomorrow',
+  'toolbox_talk.tomorrow',
+  'project.end_date_passed',
+  // Sprint 19 (US-074)
+  'document.expiring',
+  'document.expired',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -256,18 +265,56 @@ export interface NotificationParams {
   reportFormat?: string;
 }
 
+const isoDay = z.iso.date();
+const YEAR_MS = 366 * 24 * 60 * 60 * 1000;
+const withinAYear = ({ from, to }: { from?: string; to?: string }) =>
+  !from || !to || (from <= to && Date.parse(to) - Date.parse(from) <= YEAR_MS);
+const flag = z
+  .enum(['true', 'false'])
+  .optional()
+  .transform((value) => value === 'true');
+
+/** US-071: the days are the company's. */
+const filterFields = {
+  project: z.uuid().optional(),
+  from: isoDay.optional(),
+  to: isoDay.optional(),
+};
+
 export const notificationListQuerySchema = z.object({
-  unread: z
-    .enum(['true', 'false'])
+  unread: flag,
+  /** One or more categories, separated by commas. */
+  category: z
+    .string()
     .optional()
-    .transform((value) => value === 'true'),
+    .transform((value) => (value ? value.split(',') : undefined))
+    .pipe(z.array(z.enum(NOTIFICATION_CATEGORIES)).optional()),
+  /** Also those of a category the reader has switched off (PLT-48 FR-3). */
+  hidden: flag,
+  ...filterFields,
   /** Cursor: `<createdAt>_<id>` of the last row of the previous page. */
   before: z
     .string()
     .regex(/^\d+_[0-9a-f-]{36}$/)
     .optional(),
   limit: z.coerce.number().int().min(1).max(50).default(25),
-});
+}).refine(withinAYear, { path: ['to'], message: 'period' });
+
+/** US-071 FR-5: marks what the filter shows. An empty body marks everything. */
+export const notificationReadAllSchema = z
+  .object({
+    category: z.array(z.enum(NOTIFICATION_CATEGORIES)).max(NOTIFICATION_CATEGORIES.length).optional(),
+    hidden: z.boolean().optional(),
+    ...filterFields,
+  })
+  .refine(withinAYear, { path: ['to'], message: 'period' });
+export type NotificationReadAllRequest = z.input<typeof notificationReadAllSchema>;
+
+export interface NotificationProjectDto {
+  id: string;
+  code: string;
+  name: string;
+}
 
 export interface NotificationDto {
   id: string;

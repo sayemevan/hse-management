@@ -81,6 +81,8 @@ export const document = sqliteTable(
     ownNumber: text('own_number'),
     ownNumberKey: text('own_number_key'),
     title: text('title').notNull(),
+    /** T-186: of the document, not of a version. The last day it is valid. */
+    expiresOn: text('expires_on'),
     description: text('description'),
     tags: text('tags', { mode: 'json' }).$type<string[]>().notNull(),
     categoryId: text('category_id')
@@ -116,6 +118,7 @@ export const document = sqliteTable(
     index('document_library_idx').on(table.companyId, table.projectId, table.folderId),
     index('document_category_idx').on(table.companyId, table.categoryId),
     index('document_deleted_idx').on(table.deletedAt),
+    index('document_expires_idx').on(table.expiresOn),
   ],
 );
 export type DocumentRow = typeof document.$inferSelect;

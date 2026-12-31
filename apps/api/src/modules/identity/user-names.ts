@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import { inJson } from '../../platform/search';
@@ -55,6 +55,20 @@ export async function userSummaries(
       },
     ]),
   );
+}
+
+/** Whom an email goes to, in which language (US-072). Undefined unless the account is active. */
+export async function activeContact(db: Database, userId: string) {
+  return db
+    .select({
+      id: user.id,
+      companyId: user.companyId,
+      email: user.email,
+      preferredLanguage: user.preferredLanguage,
+    })
+    .from(user)
+    .where(and(eq(user.id, userId), eq(user.status, 'active'), isNull(user.deletedAt)))
+    .get();
 }
 
 /** The name behind a filter; null for someone who isn't in this company, whatever id is sent. */

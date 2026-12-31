@@ -5,6 +5,7 @@ export {
   processEmailJob,
 } from './email.consumer';
 export { escapeHtml } from './email-layout';
+export { NOTIFICATION_LINES_MAX } from './notification-email-templates';
 export { emailOutbox } from './email-outbox.schema';
 export {
   EmailSendError,

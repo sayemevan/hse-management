@@ -4,7 +4,7 @@
 | -------- | ------------------------------------------------------------ |
 | Epic     | Epic 11 — Notifications (Doc 14); Doc 31 — Epic 16           |
 | Priority | Must                                                         |
-| Status   | Approved                                                     |
+| Status   | Done (2026-12-31), waiting for acceptance                    |
 | Sources  | Doc 31 "Notification Center"; PLT-17; T-40, T-41, T-42; O-63 |
 
 ## Business Goal

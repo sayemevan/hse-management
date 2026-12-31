@@ -249,6 +249,8 @@ export const ACTIVITY_ACTIONS = {
   // Sprint 17 (PLT-43); entries of restricted documents aren't shown
   'document.created': 'documents',
   'document.version_added': 'documents',
+  // Sprint 19 (US-074)
+  'document.expiry_changed': 'documents',
   'document.deleted': 'documents',
   'document.restored': 'documents',
   // Sprint 18 (US-066, US-068): in the record's history only
@@ -365,6 +367,7 @@ export interface ActivitySnapshot {
   documentReference?: string;
   documentTitle?: string;
   documentVersion?: number;
+  documentExpiresOn?: string;
 }
 
 export const timelineQuerySchema = z.object({

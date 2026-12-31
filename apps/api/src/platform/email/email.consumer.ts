@@ -3,6 +3,7 @@ import { and, eq, lt } from 'drizzle-orm';
 import type { Logger } from '../../core/logging/logger';
 import type { Database } from '../../database/client';
 import type { JobMessage, JobOutcome } from '../jobs';
+import { senderWithName } from './email-layout';
 import { emailOutbox, type EmailOutboxRow } from './email-outbox.schema';
 import { EmailSendError, type EmailSender } from './email-senders';
 import { isEmailTemplateName, renderEmail } from './email-templates';
@@ -65,9 +66,9 @@ export async function processEmailJob(deps: EmailConsumerDeps, job: EmailJob): P
 
   try {
     const data: unknown = JSON.parse(row.data);
-    const rendered = renderEmail(row.template, row.language, data, job.secrets);
+    const { fromName, ...rendered } = renderEmail(row.template, row.language, data, job.secrets);
     const { messageId } = await deps.sender.send({
-      from: deps.from,
+      from: senderWithName(deps.from, fromName),
       to: row.recipient,
       ...rendered,
     });

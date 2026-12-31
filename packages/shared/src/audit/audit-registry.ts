@@ -94,6 +94,7 @@ const RULES = {
       'defaultLanguage',
     ],
     'company.settings.updated': OPEN,
+    'company.notification_defaults.updated': OPEN,
     'company.logo.updated': [],
     'company.logo.removed': [],
     'workforce.list_item.created': ['list', 'name'],
@@ -541,9 +542,9 @@ const RULES = {
   },
   documents: {
     // Shown only while the reader may open the document (see `readerMustSeeRecord`).
-    'document.created': ['reference', 'title', 'ownNumber', 'tags', 'access', 'fileName'],
-    'document.updated': ['title', 'ownNumber', 'tags'],
-    'document.version_added': ['number', 'fileName'],
+    'document.created': ['reference', 'title', 'ownNumber', 'tags', 'access', 'fileName', 'expiresOn'],
+    'document.updated': ['title', 'ownNumber', 'tags', 'expiresOn'],
+    'document.version_added': ['number', 'fileName', 'expiresOn'],
     'document.access_changed': ['access', 'roles'],
     'document.deleted': ['reference', 'title'],
     'document.restored': ['ownNumber', 'movedToTop'],

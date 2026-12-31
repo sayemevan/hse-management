@@ -6,6 +6,7 @@ import {
   inspectionHasReport,
   LIST_EXPORT_KEYS,
   LIST_REPORTS,
+  NOTIFICATION_TEXTS,
   permitHasReport,
   RECORD_REPORTS,
   REPORT_FAILURES,
@@ -59,8 +60,6 @@ describe('PLT-45 the report pages', () => {
         `reports.modules.${key.split('.')[0] ?? ''}`,
       ]),
       ...DATE_PERIODS.map((period) => `filters.period.${period}`),
-      'notifications.types.report_ready',
-      'notifications.types.report_failed',
     ];
     for (const path of paths) expect(typeof at(tree, path), path).toBe('string');
   });
@@ -157,8 +156,8 @@ describe('O-336 the address of a report', () => {
 
 describe('US-070: the notification of a file', () => {
   it.each(['en', 'ar'] as const)('says which file is ready (%s)', (language) => {
-    for (const path of ['notifications.types.report_ready', 'notifications.types.report_failed']) {
-      const text = at(messages(language), path) as string;
+    for (const key of ['report_ready', 'report_failed'] as const) {
+      const text = NOTIFICATION_TEXTS[key][language];
       expect(text).toMatch(/xlsx \{[^{}]*Excel/);
       expect(text).toMatch(/other \{[^{}]*PDF/);
     }

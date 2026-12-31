@@ -31,7 +31,13 @@ export {
 export { currentAccount, identityContextFor, validateIdentitySession } from './identity.factory';
 export { invitationRoutes, userRoutes } from './users.routes';
 export { UserCounter } from './user-counter';
-export { companyUserName, userNames, type UserSummary, userSummaries } from './user-names';
+export {
+  activeContact,
+  companyUserName,
+  userNames,
+  type UserSummary,
+  userSummaries,
+} from './user-names';
 export { type MemberRow, ProjectMembership } from './project-membership';
 export { requirePlatformPermission } from './platform-permission';
 export {

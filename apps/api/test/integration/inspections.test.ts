@@ -160,9 +160,14 @@ function base(t: Team) {
   return `/projects/${t.projectId}/inspections`;
 }
 
-async function plan(t: Team, template: TemplateDetailDto, inspectorId = t.inspector.id): Promise<InspectionDto> {
+async function plan(
+  t: Team,
+  template: TemplateDetailDto,
+  inspectorId = t.inspector.id,
+  plannedOn = today(),
+): Promise<InspectionDto> {
   const result = await t.officer.client.call<InspectionDto>('POST', base(t), {
-    body: { mode: 'plan', templateId: template.id, inspectorId, plannedOn: today() },
+    body: { mode: 'plan', templateId: template.id, inspectorId, plannedOn },
   });
   expect(result.status, JSON.stringify(result.body.error)).toBe(201);
   return result.body.data;
@@ -736,5 +741,46 @@ describe('PLT-32 platform rules', () => {
         planned.id,
       ),
     ).toBe(2);
+  });
+  it('reminds the inspector the day before, once per date (US-073)', async () => {
+    const t = await team();
+    const template = await publishedTemplate(t);
+    const on = (days: number) => zonedIsoDate(Date.now() + days * DAY_MS, 'Asia/Riyadh');
+    const planned = await plan(t, template, t.inspector.id, on(3));
+    const told = () =>
+      count(
+        "SELECT count(*) AS n FROM notification WHERE type = 'inspection.planned_tomorrow' AND entity_id = ? AND recipient_user_id = ?",
+        planned.id,
+        t.inspector.id,
+      );
+    const at = (days: number) => inspectionDueJob.run(jobContext(() => Date.now() + days * DAY_MS));
+    await at(1);
+    expect(await told()).toBe(0);
+    await at(2);
+    await at(2);
+    expect(await told()).toBe(1);
+    // Moved: it reminds again; on the day itself it is too late.
+    const set = (column: string, value: string | number) =>
+      harness.env.DB.prepare(`UPDATE inspection SET ${column} = ? WHERE id = ?`)
+        .bind(value, planned.id)
+        .run();
+    await set('planned_on', on(5));
+    await at(5);
+    expect(await told()).toBe(1);
+    await at(4);
+    expect(await told()).toBe(2);
+    await set('planned_on', on(8));
+    await set('cancelled_at', 1);
+    await at(7);
+    expect(await told()).toBe(2);
+    // Planned today for tomorrow: they have just been told.
+    const next = await plan(t, template, t.inspector.id, on(1));
+    await at(0);
+    expect(
+      await count(
+        "SELECT count(*) AS n FROM notification WHERE type = 'inspection.planned_tomorrow' AND entity_id = ?",
+        next.id,
+      ),
+    ).toBe(0);
   });
 });

@@ -27,6 +27,22 @@ export class DocumentDirectory {
     return row ? documentHref(row.projectId, row.id) : null;
   }
 
+  /** The page of a library this person may open, or null (US-074). */
+  async libraryRoute(
+    principal: Principal,
+    companyId: string,
+    projectId: string | null,
+  ): Promise<string | null> {
+    const { scopes } = documentReach(
+      await accessOverview(this.resolver, principal.userId, companyId),
+    );
+    const opens = scopes.some(({ projectId: scope }) =>
+      projectId ? scope === projectId || scope === '*' : scope === '',
+    );
+    if (!opens) return null;
+    return projectId ? `/projects/${projectId}/documents` : '/documents';
+  }
+
   /** The documents of a project that this person sees. */
   async countForProject(userId: string, companyId: string, projectId: string): Promise<number> {
     const reach = documentReach(await accessOverview(this.resolver, userId, companyId));

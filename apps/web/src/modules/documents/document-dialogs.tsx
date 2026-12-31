@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  DOCUMENT_EXPIRY_MODES,
   type DocumentAccessOptionsDto,
+  type DocumentExpiryMode,
   type DocumentDto,
   DOCUMENT_LIMITS,
   type DocumentOptionsDto,
@@ -24,7 +26,7 @@ import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLocalized } from '@/modules/inspections/inspection-ui';
 import { FormDialog } from '@/modules/workforce/workforce-ui';
 
-import { type AccessChoice, AccessFields, accessIncomplete, FolderSelect, TagsField } from './document-ui';
+import { type AccessChoice, AccessFields, accessIncomplete, ExpiryField, expiryValid, FolderSelect, TagsField } from './document-ui';
 import { DOCUMENT_ACCEPT } from './document-upload';
 import { documentsService } from './documents.service';
 
@@ -48,6 +50,7 @@ export function EditDocumentDialog({ document, onClose, onSaved }: DialogProps) 
   const [ownNumber, setOwnNumber] = useState(document.ownNumber ?? '');
   const [description, setDescription] = useState(document.description ?? '');
   const [tags, setTags] = useState(document.tags);
+  const [expiresOn, setExpiresOn] = useState(document.expiresOn ?? '');
   const { error, saving, setError, run } = useSave();
   useEffect(() => {
     documentsService
@@ -69,6 +72,10 @@ export function EditDocumentDialog({ document, onClose, onSaved }: DialogProps) 
           setError(t('upload.titleMissing'));
           return;
         }
+        if (!expiryValid(expiresOn)) {
+          setError(t('expiry.checkDate'));
+          return;
+        }
         run(
           documentsService.update(document.projectId, document.id, {
             version: document.version,
@@ -79,6 +86,7 @@ export function EditDocumentDialog({ document, onClose, onSaved }: DialogProps) 
             ownNumber,
             description,
             tags,
+            expiresOn: expiresOn || null,
           }),
           onSaved,
         );
@@ -135,6 +143,7 @@ export function EditDocumentDialog({ document, onClose, onSaved }: DialogProps) 
           onChange={(event) => setDescription(event.target.value)}
         />
       </FormField>
+      <ExpiryField value={expiresOn} onChange={setExpiresOn} />
       <TagsField tags={tags} onChange={setTags} suggestions={options?.tags ?? []} />
     </FormDialog>
   );
@@ -150,7 +159,12 @@ export function NewVersionDialog({
   const t = useTranslations('documents.versions');
   const tc = useTranslations('common');
   const ids = useId();
+  const te = useTranslations('documents.expiry');
+  const { calendarDate } = useDateFormat();
   const [file, setFile] = useState<File | null>(null);
+  // US-074: with a date on the document, somebody has to say what holds for the new version.
+  const [mode, setMode] = useState<DocumentExpiryMode | null>(null);
+  const [expiresOn, setExpiresOn] = useState('');
   const [note, setNote] = useState('');
   const { error, saving, setError, run } = useSave();
   const submit = () => {
@@ -163,12 +177,31 @@ export function NewVersionDialog({
       setError(t('noteMissing', { min: DOCUMENT_LIMITS.noteMin }));
       return;
     }
+    if (document.expiresOn && !mode) {
+      setError(te('choose'));
+      return;
+    }
+    if (mode === 'set' && !expiresOn) {
+      setError(te('missing'));
+      return;
+    }
+    if (!expiryValid(expiresOn)) {
+      setError(te('checkDate'));
+      return;
+    }
+    const expiry =
+      mode === 'keep' || mode === 'none'
+        ? { mode }
+        : expiresOn
+          ? { mode: 'set' as const, on: expiresOn }
+          : undefined;
     if (reuse)
       run(
         documentsService.reuseVersion(document.projectId, document.id, {
           version: document.version,
           reuse: reuse.id,
           note: text || null,
+          ...(expiry ? { expiry } : {}),
         }),
         onSaved,
       );
@@ -177,6 +210,7 @@ export function NewVersionDialog({
         documentsService.addVersion(document.projectId, document.id, file, {
           version: document.version,
           note: text,
+          ...(expiry ? { expiry } : {}),
         }),
         onSaved,
       );
@@ -205,6 +239,26 @@ export function NewVersionDialog({
           {file ? <bdi className="break-all text-sm text-muted-foreground">{file.name}</bdi> : null}
         </div>
       )}
+      {document.expiresOn ? (
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-1 text-sm font-medium">{te('field')}</legend>
+          {DOCUMENT_EXPIRY_MODES.map((option) => (
+            <label key={option} className="flex min-h-12 items-center gap-3">
+              <input
+                type="radio"
+                name={`${ids}-expiry`}
+                checked={mode === option}
+                onChange={() => setMode(option)}
+                className="size-5 accent-primary"
+              />
+              {te(`modes.${option}`, { date: calendarDate(document.expiresOn) })}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      {!document.expiresOn || mode === 'set' ? (
+        <ExpiryField value={expiresOn} onChange={setExpiresOn} required={mode === 'set'} />
+      ) : null}
       <FormField id={`${ids}-note`} label={reuse ? t('noteOptional') : t('note')} required={!reuse}>
         <Textarea
           id={`${ids}-note`}

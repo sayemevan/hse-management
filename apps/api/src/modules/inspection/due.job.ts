@@ -1,5 +1,12 @@
-import { daysBetween, INSPECTION_LIMITS, inspectionReference, zonedIsoDate } from '@hse/shared';
-import { and, eq, inArray, isNull, lt } from 'drizzle-orm';
+import {
+  addIsoDays,
+  daysBetween,
+  INSPECTION_LIMITS,
+  inspectionReference,
+  zonedDayStart,
+  zonedIsoDate,
+} from '@hse/shared';
+import { and, between, eq, inArray, isNull, lt } from 'drizzle-orm';
 
 import type { JobContext, JobResult, ScheduledJob } from '../../platform/jobs';
 import { NotificationService } from '../../platform/notification';
@@ -20,6 +27,7 @@ const LATE_DAYS = 2;
  * PLT-32 § Daily job (O-150, O-152). `inspection.overdue` once per inspection and planned date
  * (inspector and planner), and one `inspection.review_waiting` digest per reviewer per day while
  * submitted inspections wait longer than two days.
+ * US-073 (O-378): `inspection.planned_tomorrow` the day before, to the inspector.
  */
 export const inspectionDueJob: ScheduledJob = {
   name: 'inspections.due',
@@ -49,6 +57,19 @@ export const inspectionDueJob: ScheduledJob = {
         ),
       )
       .all();
+    // "Tomorrow" of every time zone.
+    const utcToday = zonedIsoDate(now, 'UTC');
+    const upcoming = await db
+      .select()
+      .from(inspection)
+      .where(
+        and(
+          inArray(inspection.status, ['draft', 'in_progress']),
+          isNull(inspection.cancelledAt),
+          between(inspection.plannedOn, utcToday, addIsoDays(utcToday, 2)),
+        ),
+      )
+      .all();
     const waiting = await db
       .select()
       .from(inspection)
@@ -59,18 +80,20 @@ export const inspectionDueJob: ScheduledJob = {
         ),
       )
       .all();
-    const companyIds = [...new Set([...overdue, ...waiting].map((row) => row.companyId))];
+    const companyIds = [...new Set([...overdue, ...upcoming, ...waiting].map((row) => row.companyId))];
     const companies = await new CompanyRepository(db).findOperatingByIds(companyIds);
 
     for (const company of companies) {
       try {
         const today = zonedIsoDate(now, company.timeZone);
         const rows = overdue.filter((r) => r.companyId === company.id);
+        const tomorrow = addIsoDays(today, 1);
+        const soon = upcoming.filter((r) => r.companyId === company.id && r.plannedOn === tomorrow);
         const waits = waiting.filter((r) => r.companyId === company.id);
         const projects = await new ProjectDirectory(db).getMany(company.id, [
-          ...new Set([...rows, ...waits].map((r) => r.projectId)),
+          ...new Set([...rows, ...soon, ...waits].map((r) => r.projectId)),
         ]);
-        const templateIds = [...new Set(rows.map((r) => r.templateId))];
+        const templateIds = [...new Set([...rows, ...soon].map((r) => r.templateId))];
         const templates = new Map(
           (templateIds.length > 0
             ? await db.select().from(inspectionTemplate).where(inArray(inspectionTemplate.id, templateIds)).all()
@@ -98,6 +121,36 @@ export const inspectionDueJob: ScheduledJob = {
             key: `inspection:${row.id}:overdue:${row.plannedOn}`,
             companyId: company.id,
             template: 'inspection.overdue',
+            emails: [],
+            statements,
+          });
+          if (outcome === 'sent') result.changed += 1;
+        }
+
+        const dayStart = zonedDayStart(today, company.timeZone);
+        for (const row of soon) {
+          const project = projects.get(row.projectId);
+          if (!project || project.status === 'archived') continue;
+          // FR-3: planned or assigned today for tomorrow needs no reminder.
+          if (row.createdAt.getTime() >= dayStart) continue;
+          if (
+            await notifications.wasTold(row.inspectorId, 'inspection.assigned', row.id, dayStart)
+          )
+            continue;
+          result.processed += 1;
+          const statements = await ctx.notify(
+            'inspection.planned_tomorrow',
+            row,
+            { id: project.id, code: project.code, status: project.status },
+            templates.get(row.templateId) ?? null,
+            null,
+            [row.inspectorId],
+          );
+          if (statements.length === 0) continue;
+          const outcome = await reminders.sendOnce({
+            key: `inspection:${row.id}:tomorrow:${tomorrow}:${row.inspectorId}`,
+            companyId: company.id,
+            template: 'inspection.planned_tomorrow',
             emails: [],
             statements,
           });

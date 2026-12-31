@@ -18,6 +18,10 @@ import type { TestClient } from '../support/http';
 import { signatureForm, signaturePng } from '../support/png';
 import { projectHelpers } from '../support/projects';
 import type { SeededCompany } from '../support/seed';
+import { createDatabase } from '../../src/database/client';
+import { loadConfig } from '../../src/config/config';
+import { Logger } from '../../src/core/logging/logger';
+import { remindTalksTomorrow } from '../../src/modules/toolbox-talk';
 import { type IntegrationEnv, startIntegrationEnv } from '../support/test-env';
 
 let harness: IntegrationEnv;
@@ -498,5 +502,35 @@ describe('US-087 – US-090 attendance, signatures and closing', () => {
       harness.env.DB.prepare('delete from toolbox_talk_signature where talk_id = ?').bind(talk.id).run(),
     ).rejects.toThrow();
     await expect(harness.env.DB.prepare('delete from toolbox_talk where id = ?').bind(talk.id).run()).rejects.toThrow();
+  });
+});
+
+describe('US-073 the day before a talk', () => {
+  it('reminds the conductor once, and nobody about a cancelled talk', async () => {
+    const t = await team();
+    const talk = await newTalk(t, t.supervisor, { date: addIsoDays(today(), 3) });
+    const gone = await newTalk(t, t.supervisor, { date: addIsoDays(today(), 3) });
+    await harness.env.DB.prepare('UPDATE toolbox_talk SET cancelled_at = 1 WHERE id = ?').bind(gone.id).run();
+    const at = (days: number) =>
+      remindTalksTomorrow({
+        db: createDatabase(harness.env.DB),
+        env: harness.env,
+        config: loadConfig(harness.env),
+        logger: new Logger('error'),
+        clock: () => Date.now() + days * 86_400_000,
+        runId: 'test-run',
+      });
+    await at(1);
+    expect(await count("SELECT count(*) AS n FROM notification WHERE type = 'toolbox_talk.tomorrow' AND entity_id = ?", talk.id)).toBe(0);
+    await at(2);
+    await at(2);
+    expect(
+      await count(
+        "SELECT count(*) AS n FROM notification WHERE type = 'toolbox_talk.tomorrow' AND entity_id = ? AND recipient_user_id = ?",
+        talk.id,
+        t.supervisor.id,
+      ),
+    ).toBe(1);
+    expect(await count("SELECT count(*) AS n FROM notification WHERE type = 'toolbox_talk.tomorrow' AND entity_id = ?", gone.id)).toBe(0);
   });
 });

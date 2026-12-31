@@ -9,7 +9,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Spinner } from '@/components/ui/spinner';
 
 import { NotificationList } from './notification-list';
-import { notificationsService } from './notifications.service';
+import { notificationsService, onNotificationsChanged } from './notifications.service';
 
 /**
  * PLT-17: the bell with the unread count, polled every minute while the tab is visible and
@@ -17,6 +17,7 @@ import { notificationsService } from './notifications.service';
  */
 export function NotificationBell() {
   const t = useTranslations('notifications');
+  const ts = useTranslations('notificationSettings');
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationDto[] | null>(null);
@@ -35,20 +36,20 @@ export function NotificationBell() {
     const timer = window.setInterval(refresh, NOTIFICATION_POLL_MS);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('focus', refresh);
+    const stop = onNotificationsChanged(refresh);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('focus', refresh);
+      stop();
     };
   }, [refresh]);
 
   const loadPanel = useCallback(() => {
     setItems(null);
-    notificationsService.list({ limit: 10 }).then(
-      (page) => {
-        setItems(page.items);
-      },
+    notificationsService.bell().then(
+      setItems,
       () => {
         setItems([]);
       },
@@ -136,7 +137,7 @@ export function NotificationBell() {
               }}
             />
           )}
-          <div className="border-t border-border p-2 text-center">
+          <div className="flex flex-wrap justify-center gap-1 border-t border-border p-2">
             <Link
               href="/notifications"
               className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-primary hover:bg-muted"
@@ -145,6 +146,15 @@ export function NotificationBell() {
               }}
             >
               {t('seeAll')}
+            </Link>
+            <Link
+              href="/profile/notifications"
+              className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-primary hover:bg-muted"
+              onClick={() => {
+                setOpen(false);
+              }}
+            >
+              {ts('link')}
             </Link>
           </div>
         </div>

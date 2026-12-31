@@ -135,7 +135,13 @@ export class DocumentContext {
   }
 
   /** Everyone who may open the library, by user id (US-112, notifications of US-111). */
-  async members({ tenant, project }: Pick<Library, 'tenant' | 'project'>) {
+  async members({
+    tenant,
+    project,
+  }: {
+    tenant: Pick<Library['tenant'], 'id'>;
+    project: { id: string } | null;
+  }) {
     const [company, own] = await Promise.all([
       this.audience.companyRoles(tenant.id),
       project ? this.audience.projectRoles(tenant.id, project.id) : [],
@@ -280,7 +286,10 @@ export class DocumentContext {
     details: {
       oldValue?: Record<string, unknown>;
       newValue?: Record<string, unknown>;
-      timeline?: { action: Extract<ActivityAction, `document.${string}`>; version?: number };
+      timeline?: {
+        action: Extract<ActivityAction, `document.${string}`>; version?: number;
+        expiresOn?: string | null;
+      };
     },
   ): Statement[] {
     const statements = [
@@ -308,6 +317,9 @@ export class DocumentContext {
             documentReference: documentReference(project.code, row.number),
             documentTitle: row.title,
             ...(details.timeline.version ? { documentVersion: details.timeline.version } : {}),
+            ...(details.timeline.expiresOn
+              ? { documentExpiresOn: details.timeline.expiresOn }
+              : {}),
           },
         }),
       );

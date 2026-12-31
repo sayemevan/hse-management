@@ -1,8 +1,8 @@
 'use client';
 
-import type { ReportRunDto, ReportRunState } from '@hse/shared';
+import { reportDisplayName, type ReportRunDto, type ReportRunState } from '@hse/shared';
 import { CircleAlert, CircleCheck, Clock, LoaderCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAuth } from '@/modules/auth/auth-provider';
@@ -13,16 +13,10 @@ import { reportsService } from './reports.service';
 
 /** `Inspection RMX-02-INS-0044`; a report this app doesn't know yet is "Report". */
 export function useReportName(): (key: string, recordReference: string | null) => string {
-  const t = useTranslations('reports');
+  const locale = useLocale();
   return useCallback(
-    (key, recordReference) => {
-      const id = `names.${key.replace('.', '_')}` as 'names.inspections_record';
-      const name = t.has(id) ? t(id) : t('otherReport');
-      return recordReference
-        ? t('nameWithReference', { name, reference: `\u2066${recordReference}\u2069` })
-        : name;
-    },
-    [t],
+    (key, recordReference) => reportDisplayName(key, recordReference, locale),
+    [locale],
   );
 }
 

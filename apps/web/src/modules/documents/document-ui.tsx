@@ -2,6 +2,7 @@
 
 import {
   type DocumentAccessOptionsDto,
+  documentExpiryAllowed,
   type DocumentFileType,
   type DocumentFolderDto,
   type DocumentSummaryDto,
@@ -20,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { SmallChip, useLocalized } from '@/modules/inspections/inspection-ui';
+import { ExpiryBadge, todayIso } from '@/modules/workforce/workforce-ui';
 
 import { documentHref, documentsService, type Library } from './documents.service';
 
@@ -137,6 +139,9 @@ export function DocumentCard({
             </bdi>
             {item.ownNumber ? <bdi>{item.ownNumber}</bdi> : null}
             {item.access === 'restricted' ? <RestrictedChip /> : null}
+            {item.expiresOn ? (
+              <ExpiryBadge state={item.expiryState} expiresOn={item.expiresOn} />
+            ) : null}
           </span>
           <bdi className="break-words font-medium">{item.title}</bdi>
           <span className="text-sm text-muted-foreground">
@@ -160,6 +165,48 @@ export function DocumentCard({
       </Link>
       {menu}
     </li>
+  );
+}
+
+/** US-074: complete, and not a wrong year; empty is fine. */
+export const expiryValid = (value: string) => value === '' || documentExpiryAllowed(value);
+
+/** The last day the document is valid; a date that has passed is allowed, with a warning. */
+export function ExpiryField({
+  value,
+  onChange,
+  required = false,
+  disabled = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  disabled?: boolean;
+}) {
+  const t = useTranslations('documents.expiry');
+  const id = useId();
+  const [today] = useState(todayIso);
+  return (
+    <FormField
+      id={id}
+      label={t('field')}
+      required={required}
+      hint={<p className="text-sm text-muted-foreground">{t('hint')}</p>}
+    >
+      <Input
+        id={id}
+        type="date"
+        dir="ltr"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {value && expiryValid(value) && value < today ? (
+        <p role="status" className="text-sm text-warning-foreground">
+          {t('past')}
+        </p>
+      ) : null}
+    </FormField>
   );
 }
 

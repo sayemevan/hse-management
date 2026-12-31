@@ -1,7 +1,7 @@
 'use client';
 
-import type { AuditValue } from '@hse/shared';
-import { useTranslations } from 'next-intl';
+import { type AuditValue, NOTIFICATION_CATEGORIES, notificationCategoryName } from '@hse/shared';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
 import { usePermissionName } from '@/modules/access/use-permission-name';
@@ -16,6 +16,7 @@ const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 /** The words of the audit log: actions, records, field names and values in the reader's language. */
 export function useAuditText() {
   const t = useTranslations('auditLog');
+  const locale = useLocale();
   const roles = useTranslations('roles');
   const permission = usePermissionName();
   const money = useMoney();
@@ -38,10 +39,18 @@ export function useAuditText() {
   /** An unknown field by its key. */
   const field = useCallback(
     (name: string) => {
+      // Notification defaults: "updates.email" (PLT-48).
+      const [first, second] = name.split('.');
+      const category = NOTIFICATION_CATEGORIES.find((item) => item === first);
+      if (category && (second === 'email' || second === 'inApp'))
+        return t('ofCategory', {
+          category: notificationCategoryName(category, locale),
+          field: t(`fields.${second}`),
+        });
       const key = `fields.${name}` as 'fields.name';
       return t.has(key) ? t(key) : name;
     },
-    [t],
+    [t, locale],
   );
   const value = useCallback(
     (name: string, content: AuditValue, ofRole: boolean): string => {

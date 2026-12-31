@@ -85,6 +85,7 @@ registerActionSource({
 // T-100: a talk keeps the revision it was briefed on; nothing changes when it is superseded.
 registerRiskAssessmentUsage({ module: 'toolbox_talk' });
 
+export { remindTalksTomorrow } from './due.job';
 export { ToolboxTalkDirectory } from './toolbox-talk-directory';
 export { projectToolboxTalkRoutes, toolboxTalkMeRoutes, toolboxTalkSettingsRoutes } from './toolbox-talk.routes';
 export { toolboxTalk } from './toolbox-talk.schema';

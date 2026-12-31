@@ -2,6 +2,7 @@
 
 import {
   DOCUMENT_ACCESS,
+  DOCUMENT_EXPIRY_FILTERS,
   DOCUMENT_FILE_TYPES,
   DOCUMENT_LIMITS,
   DOCUMENT_SORTS,
@@ -160,6 +161,15 @@ function LibraryContent({ library, heading }: { library: Library; heading: 1 | 2
         name: 'access',
         label: t('fields.access'),
         options: DOCUMENT_ACCESS.map((access) => ({ value: access, label: t(`accessShort.${access}`) })),
+      },
+      {
+        kind: 'select',
+        name: 'expiry',
+        label: t('expiry.label'),
+        options: DOCUMENT_EXPIRY_FILTERS.map((expiry) => ({
+          value: expiry,
+          label: t(`expiry.${expiry}`),
+        })),
       },
     ];
   }, [options, pick, t]);

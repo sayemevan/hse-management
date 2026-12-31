@@ -1,7 +1,7 @@
 'use client';
 
 import { type Language, LANGUAGES, normalizePhone, updateMeRequestSchema } from '@hse/shared';
-import { ChevronRight, KeyRound, MonitorSmartphone, Pencil } from 'lucide-react';
+import { Bell, ChevronRight, KeyRound, type LucideIcon, MonitorSmartphone, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, type SyntheticEvent, useMemo, useState } from 'react';
@@ -33,6 +33,7 @@ interface Errors {
 export function ProfileScreen() {
   const t = useTranslations('profile');
   const tc = useTranslations('common');
+  const tn = useTranslations('notificationSettings');
   const tl = useTranslations('language');
   const troles = useTranslations('roles');
   const errorMessage = useErrorMessage();
@@ -271,15 +272,37 @@ export function ProfileScreen() {
         </Card>
       )}
 
-      <Card className="max-w-2xl p-2">
-        <h2 className="px-3 pb-1 pt-2 text-sm font-semibold text-muted-foreground">
-          {t('securityTitle')}
-        </h2>
-        <ul>
-          {[
+      {hasCompany ? (
+        <LinkCard
+          title={tn('title')}
+          links={[{ href: '/profile/notifications', label: tn('link'), Icon: Bell }]}
+        />
+      ) : null}
+      <LinkCard
+        title={t('securityTitle')}
+        links={[
             { href: '/profile/change-password', label: t('changePassword'), Icon: KeyRound },
             { href: '/profile/sessions', label: t('sessions'), Icon: MonitorSmartphone },
-          ].map(({ href, label, Icon }) => (
+        ]}
+      />
+    </div>
+  );
+}
+
+function LinkCard({
+  title,
+  links,
+}: {
+  title: string;
+  links: { href: string; label: string; Icon: LucideIcon }[];
+}) {
+  return (
+      <Card className="max-w-2xl p-2">
+        <h2 className="px-3 pb-1 pt-2 text-sm font-semibold text-muted-foreground">
+          {title}
+        </h2>
+        <ul>
+          {links.map(({ href, label, Icon }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -296,7 +319,6 @@ export function ProfileScreen() {
           ))}
         </ul>
       </Card>
-    </div>
   );
 }
 

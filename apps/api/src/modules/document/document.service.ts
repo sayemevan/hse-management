@@ -22,6 +22,8 @@ import {
   type DocumentPageDto,
   documentReference,
   documentRecoveryEnds,
+  EXPIRY_WARNING_DAYS,
+  expiryState,
   type DocumentSummaryDto,
   type DocumentVersionDto,
   generateId,
@@ -33,6 +35,7 @@ import {
   type reuseVersionRequestSchema,
   type updateDocumentRequestSchema,
   zonedDayStart,
+  zonedIsoDate,
 } from '@hse/shared';
 import {
   and,
@@ -44,6 +47,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  lte,
   or,
   type SQL,
   sql,
@@ -142,6 +146,22 @@ export class DocumentService {
     ];
   }
 
+  private today({ tenant }: Pick<Library, 'tenant'>): string {
+    return zonedIsoDate(this.ctx.deps.clock(), tenant.timeZone);
+  }
+
+  /** US-074 FR-3: the same days as the badges. */
+  private expiryCondition(library: Library, expiry: DocumentListQuery['expiry']) {
+    const today = this.today(library);
+    if (expiry === 'expired') return lt(document.expiresOn, today);
+    if (expiry === 'expiring')
+      return and(
+        gte(document.expiresOn, today),
+        lte(document.expiresOn, addIsoDays(today, EXPIRY_WARNING_DAYS)),
+      );
+    return undefined;
+  }
+
   private libraryAccess({ viewer, project }: Library): DocumentLibraryAccessDto {
     const open = project?.status !== 'archived';
     return {
@@ -186,6 +206,8 @@ export class DocumentService {
           sizeBytes: version.sizeBytes,
           versionBy: person(version.createdBy),
           versionAt: ms(version.createdAt),
+          expiresOn: row.expiresOn,
+          expiryState: expiryState(row.expiresOn, this.today(library)),
           can: {
             update:
               open && (manage || (upload && row.createdBy === library.principal.userId)),
@@ -214,6 +236,7 @@ export class DocumentService {
         ? lt(documentVersion.createdAt, new Date(zonedDayStart(addIsoDays(query.to, 1), timeZone)))
         : undefined,
       query.access ? eq(document.access, query.access) : undefined,
+      this.expiryCondition(library, query.expiry),
       query.checksum
         ? sql`exists (select 1 from document_version v where v.document_id = ${document}.id and v.checksum = ${query.checksum})`
         : undefined,
@@ -516,6 +539,7 @@ export class DocumentService {
       ownNumber: input.ownNumber ?? null,
       description: input.description ?? null,
       tags: input.tags,
+      expiresOn: input.expiresOn ?? null,
     };
     await withRecordNumber(
       project ? 'document.project_id, document.number' : 'document.company_id, document.number',
@@ -562,7 +586,7 @@ export class DocumentService {
               fileName: first.fileName,
               checksum: first.checksum,
             },
-            timeline: { action: 'document.created' },
+            timeline: { action: 'document.created', expiresOn: text.expiresOn },
           }),
         );
       },
@@ -579,6 +603,7 @@ export class DocumentService {
       tags: input.tags ?? row.tags,
       categoryId: input.categoryId ?? row.categoryId,
       folderId: input.folderId === undefined ? row.folderId : input.folderId,
+      expiresOn: input.expiresOn === undefined ? row.expiresOn : input.expiresOn,
     };
     if (next.categoryId !== row.categoryId) await this.requireCategory(library, next.categoryId);
     if (next.folderId && next.folderId !== row.folderId)
@@ -602,6 +627,9 @@ export class DocumentService {
         ...this.ctx.record(library, row, 'document.updated', {
           oldValue: Object.fromEntries(fields.map((key) => [key, row[key]])),
           newValue: Object.fromEntries(fields.map((key) => [key, next[key]])),
+          ...(fields.includes('expiresOn')
+            ? { timeline: { action: 'document.expiry_changed', expiresOn: next.expiresOn } }
+            : {}),
         }),
       );
     }
@@ -664,7 +692,9 @@ export class DocumentService {
       ...this.versionValues(id, (versions[0]?.number ?? 0) + 1, stored.row, library),
       note: input.note,
     };
-    await this.saveVersion(library, { row, facts }, versions, next, [stored.statement]);
+    await this.saveVersion(library, { row, facts }, versions, next, input.expiry, [
+      stored.statement,
+    ]);
     return this.detail(library, id);
   }
 
@@ -687,7 +717,7 @@ export class DocumentService {
       note: input.note ?? null,
       reusedFrom: source.number,
     };
-    await this.saveVersion(library, { row, facts }, versions, next, []);
+    await this.saveVersion(library, { row, facts }, versions, next, input.expiry, []);
     return this.detail(library, id);
   }
 
@@ -700,9 +730,17 @@ export class DocumentService {
     { row, facts }: Pick<LoadedDocument, 'row' | 'facts'>,
     earlier: readonly DocumentVersionRow[],
     next: DocumentVersionRow,
+    expiry: VersionInput['expiry'],
     before: Statement[],
   ): Promise<void> {
     const { tenant, project, principal } = library;
+    const expiresOn =
+      !expiry || expiry.mode === 'keep'
+        ? row.expiresOn
+        : expiry.mode === 'set'
+          ? (expiry.on ?? null)
+          : null;
+    const moved = expiresOn !== row.expiresOn;
     const followers = await this.ctx.db
       .select({ userId: documentFollower.userId })
       .from(documentFollower)
@@ -728,19 +766,22 @@ export class DocumentService {
         .update(document)
         .set({
           currentVersionId: next.id,
+          expiresOn,
           searchKey: searchKeyOf(row, next.fileName),
           ...this.touched(library, row),
         })
         .where(eq(document.id, row.id)),
       ...this.ctx.record(library, row, 'document.version_added', {
+        ...(moved ? { oldValue: { expiresOn: row.expiresOn } } : {}),
         newValue: {
           number: next.number,
           note: next.note,
           reusedFrom: next.reusedFrom,
           fileName: next.fileName,
           checksum: next.checksum,
+          ...(moved ? { expiresOn } : {}),
         },
-        timeline: { action: 'document.version_added', version: next.number },
+        timeline: { action: 'document.version_added', version: next.number, expiresOn },
       }),
       ...this.ctx.notifications.entries({
         type: 'document.version_added',

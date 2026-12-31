@@ -19,7 +19,11 @@ import {
 import { companyRoutes, fileRoutes } from '../modules/company-admin';
 import { authRoutes, invitationRoutes, userRoutes } from '../modules/identity';
 import { platformRegistrationRoutes, registrationRoutes } from '../modules/registration';
-import { notificationRoutes } from '../modules/notifications';
+import {
+  notificationDefaultRoutes,
+  notificationPreferenceRoutes,
+  notificationRoutes,
+} from '../modules/notifications';
 import {
   meRoutes,
   offlinePackRoutes,
@@ -218,6 +222,8 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/projects', projectDashboardRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
+  .route('/me', notificationPreferenceRoutes)
+  .route('/company', notificationDefaultRoutes)
   .route('/me', meRoutes)
   .route('/me', workforceMeRoutes)
   .route('/me', actionMeRoutes)

@@ -18,11 +18,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '../../src/database/client';
 import { documentAccess, documentReach, visibleCondition } from '../../src/modules/document';
 import { document } from '../../src/modules/document/document.schema';
+import { documentExpiryJob } from '../../src/modules/document/expiry.job';
 import { documentPurgeJob } from '../../src/modules/document/purge.job';
 import { accessOverview, PermissionResolver, type RoleCode } from '../../src/modules/identity';
 import { DOCM, DOCX, PDF, PNG, XLSX, zip } from '../support/files';
 import type { ApiResult, TestBody } from '../support/http';
-import { must, type Person, refused, type Team, teamHelpers } from '../support/team';
+import { day, must, type Person, refused, type Team, teamHelpers } from '../support/team';
 import { type IntegrationEnv, startIntegrationEnv } from '../support/test-env';
 
 let harness: IntegrationEnv;
@@ -572,5 +573,131 @@ describe('US-112 delete and recover', () => {
       ).status,
     ).toBe(409);
     refused(await get(t.officer, `/documents/${generateId()}`), 404);
+  });
+});
+
+describe('US-074 expiry', () => {
+  const told = async (who: Person, type: string) =>
+    must(await who.client.call<NotificationPageDto>('GET', '/notifications?limit=50')).items.filter(
+      (item) => item.type === type,
+    );
+  const at = async (days: number) => {
+    const result = await documentExpiryJob.run(jobContext(() => Date.now() + days * DAY_MS));
+    expect(result.failed).toBe(0);
+  };
+
+  it('keeps a date, shows its state, filters by it and records changes', async () => {
+    const t = await team();
+    const soon = await add(t.officer, inProject(t), { title: 'Crane licence', expiresOn: day(20) });
+    expect(soon).toMatchObject({ expiresOn: day(20), expiryState: 'expiring' });
+    const past = await add(t.officer, inProject(t), { title: 'Old permit', expiresOn: day(-1) }, PNG, 'a.png');
+    expect(past.expiryState).toBe('expired');
+    const last = await add(t.officer, inProject(t), { title: 'Last day', expiresOn: day(0) }, DOCX(), 'a.docx');
+    expect(last.expiryState).toBe('expiring');
+    await add(t.officer, inProject(t), { title: 'No date' }, XLSX(), 'a.xlsx');
+    const titles = async (expiry: string) =>
+      (await list(t.worker, inProject(t, `?expiry=${expiry}`))).items.map((d) => d.title).sort();
+    expect(await titles('expiring')).toEqual(['Crane licence', 'Last day']);
+    expect(await titles('expired')).toEqual(['Old permit']);
+    for (const expiresOn of ['1999-12-31', '2126-01-01', '2027-02-30'])
+      refused(
+        await t.officer.client.call('PATCH', inProject(t, `/${soon.id}`), {
+          body: { version: soon.version, expiresOn },
+        }),
+        422,
+      );
+
+    const cleared = must(
+      await t.officer.client.call<DocumentDto>('PATCH', inProject(t, `/${soon.id}`), {
+        body: { version: soon.version, expiresOn: null },
+      }),
+    );
+    expect(cleared).toMatchObject({ expiresOn: null, expiryState: 'none' });
+  });
+
+  it('a new version sets, keeps or removes the date; an older app keeps it', async () => {
+    const t = await team();
+    let doc = await add(t.officer, inProject(t), { expiresOn: day(20) });
+    const next = async (n: number, expiry?: Record<string, unknown>) => {
+      const bytes = new Uint8Array([...PDF(), n]);
+      doc = must(
+        await send(t.officer, inProject(t, `/${doc.id}/versions`), {
+          version: doc.version,
+          note: 'Renewed',
+          ...(expiry ? { expiry } : {}),
+        }, bytes),
+        201,
+      );
+      return doc.expiresOn;
+    };
+    expect(await next(1)).toBe(day(20));
+    expect(await next(2, { mode: 'keep' })).toBe(day(20));
+    expect(await next(3, { mode: 'set', on: day(400) })).toBe(day(400));
+    expect(await next(4, { mode: 'none' })).toBeNull();
+    refused(
+      await send(t.officer, inProject(t, `/${doc.id}/versions`), {
+        version: doc.version, note: 'Renewed', expiry: { mode: 'set' },
+      }, new Uint8Array([...PDF(), 9])),
+      422,
+    );
+  });
+
+  it('reminds the uploader, followers and managers at 30 and 7 days and on the day, once', async () => {
+    const t = await team();
+    const doc = await add(t.officer, inProject(t), { title: 'Crane licence', expiresOn: day(30) });
+    must(await t.worker.client.call('PUT', inProject(t, `/${doc.id}/follow`)), 204);
+    await at(0);
+    await at(0);
+    await at(3);
+    expect(await told(t.officer, 'document.expiring')).toMatchObject([
+      { params: { documentTitle: 'Crane licence', expiresOn: day(30), daysLeft: 30, count: 1 } },
+    ]);
+    expect(await told(t.worker, 'document.expiring')).toHaveLength(1);
+    expect(await told(t.client, 'document.expiring')).toEqual([]);
+    await at(23);
+    await at(30);
+    expect(await told(t.officer, 'document.expiring')).toHaveLength(3);
+    await at(31);
+    expect(await told(t.officer, 'document.expiring')).toHaveLength(3);
+    // A new date starts again.
+    await sql('UPDATE document SET expires_on = ? WHERE id = ?', day(60), doc.id);
+    await at(30);
+    expect(await told(t.officer, 'document.expiring')).toHaveLength(4);
+  });
+
+  it('one notification for several, which opens the filtered library', async () => {
+    const t = await team();
+    await add(t.officer, inProject(t), { title: 'One', expiresOn: day(5) });
+    await add(t.officer, inProject(t), { title: 'Two', expiresOn: day(6) }, PNG, 'b.png');
+    await at(0);
+    const [item, ...rest] = await told(t.officer, 'document.expiring');
+    expect(rest).toEqual([]);
+    expect(item?.params.count).toBe(2);
+    expect(
+      must(
+        await t.officer.client.call<NotificationOpenDto>('GET', `/notifications/${item?.id ?? ''}/open`),
+      ),
+    ).toEqual({ route: `/projects/${t.projectId}/documents?expiry=expiring`, access: true });
+  });
+
+  it('says nothing of a restricted document to a follower without access, nor of deleted ones or archived projects', async () => {
+    const t = await team();
+    const doc = await add(t.officer, inProject(t), {
+      title: 'Secret', expiresOn: day(7), access: 'restricted', managersOnly: true,
+    });
+    await sql('INSERT INTO document_follower (document_id, user_id, created_at) VALUES (?, ?, 0)', doc.id, t.worker.id);
+    await at(0);
+    expect(await told(t.officer, 'document.expiring')).toHaveLength(1);
+    expect(await told(t.worker, 'document.expiring')).toEqual([]);
+
+    const gone = await team();
+    const deleted = await add(gone.officer, inProject(gone), { expiresOn: day(7) });
+    await sql('UPDATE document SET deleted_at = 1 WHERE id = ?', deleted.id);
+    const archived = await team();
+    await add(archived.officer, inProject(archived), { expiresOn: day(7) });
+    await sql(`UPDATE project SET status = 'archived', archived_at = 1 WHERE id = ?`, archived.projectId);
+    await at(0);
+    expect(await told(gone.officer, 'document.expiring')).toEqual([]);
+    expect(await told(archived.officer, 'document.expiring')).toEqual([]);
   });
 });

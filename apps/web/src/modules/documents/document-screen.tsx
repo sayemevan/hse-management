@@ -18,6 +18,7 @@ import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLocalized } from '@/modules/inspections/inspection-ui';
 import { useSync } from '@/modules/offline/sync-provider';
+import { ExpiryBadge } from '@/modules/workforce/workforce-ui';
 import { ApiClientError } from '@/services/api-client';
 import { cn } from '@/utils/cn';
 
@@ -102,7 +103,7 @@ function Loaded({
   const pathname = usePathname();
   const params = useSearchParams();
   const readOnly = useReadOnly();
-  const { dateTime } = useDateFormat();
+  const { dateTime, calendarDate } = useDateFormat();
   const [task, setTask] = useState<Task | null>(null);
   const [old, setOld] = useState<DocumentVersionDto | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -146,6 +147,9 @@ function Loaded({
           </bdi>
           {document.ownNumber ? <bdi>{document.ownNumber}</bdi> : null}
           {document.access === 'restricted' ? <RestrictedChip /> : null}
+          {document.expiresOn ? (
+            <ExpiryBadge state={document.expiryState} expiresOn={document.expiresOn} />
+          ) : null}
         </span>
         <Heading className={cn('break-words font-semibold', heading === 1 ? 'text-2xl' : 'text-xl')}>
           <bdi>{document.title}</bdi>
@@ -209,6 +213,11 @@ function Loaded({
           </button>
         </Alert>
       ) : null}
+      {document.expiryState === 'expired' ? (
+        <Alert tone="danger">
+          {t('expiry.expiredOn', { date: calendarDate(document.expiresOn) })}
+        </Alert>
+      ) : null}
       <DocumentPreview key={shown.id} document={document} version={shown} />
 
       <dl className="grid gap-x-6 gap-y-3 rounded-xl border border-border p-4 sm:grid-cols-2">
@@ -231,6 +240,11 @@ function Loaded({
         <Fact label={t('fields.uploaded')}>
           <bdi>{person(document.createdBy)}</bdi> · <bdi>{dateTime(document.createdAt)}</bdi>
         </Fact>
+        {document.expiresOn ? (
+          <Fact label={t('expiry.field')}>
+            <bdi>{calendarDate(document.expiresOn)}</bdi>
+          </Fact>
+        ) : null}
         {document.tags.length > 0 ? (
           <Fact label={t('fields.tags')}>
             <span className="flex flex-wrap gap-2">

@@ -135,6 +135,8 @@ export function useActivitySentence() {
         // Sprint 17
         document: s.documentReference ? `${ltr(s.documentReference)} · ${s.documentTitle ?? ''}` : '',
         documentVersion: s.documentVersion ?? 0,
+        hasExpiry: s.documentExpiresOn ? 'yes' : 'no',
+        expiry: s.documentExpiresOn ? ltr(s.documentExpiresOn) : '',
         entry: s.entryKind ? emergency(`responses.entry.${s.entryKind as 'note'}`) : '',
       };
       if (entry.action === 'action.owner_changed') {

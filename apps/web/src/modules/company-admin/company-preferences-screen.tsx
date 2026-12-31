@@ -4,6 +4,7 @@ import {
   type CompanySettingsDto,
   DATE_FORMATS,
   type DateFormat,
+  formatDateParts,
   LANGUAGES,
   TIME_FORMATS,
   type TimeFormat,
@@ -23,7 +24,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useLoad } from '@/modules/app/use-load';
 import { authService } from '@/modules/auth/auth.service';
 import { useAuth } from '@/modules/auth/auth-provider';
-import { formatDateParts } from '@/modules/i18n/use-date-format';
+
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLanguage } from '@/modules/i18n/use-language';
 import { useCompany, useReloadTenant } from '@/modules/tenant/tenant-provider';
@@ -31,6 +32,8 @@ import { ApiClientError } from '@/services/api-client';
 import { cn } from '@/utils/cn';
 import { ReadOnlyHint } from '@/modules/billing/read-only-hint';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
+
+import { NotificationPreferences } from '@/modules/notifications/notification-preferences';
 
 import { companyService } from './company.service';
 
@@ -44,6 +47,7 @@ const loadSettings = () => companyService.settings();
 
 /** Settings → Preferences (US-013, O-28). */
 export function CompanyPreferencesScreen() {
+  const t = useTranslations('notificationSettings');
   const settings = useLoad(loadSettings, 'company-settings');
   if (settings.status !== 'ready') {
     return (
@@ -54,11 +58,18 @@ export function CompanyPreferencesScreen() {
     );
   }
   return (
-    <PreferencesForm
-      key={settings.value.updatedAt}
-      initial={settings.value}
-      onReload={settings.reload}
-    />
+    <div className="flex flex-col gap-8">
+      <PreferencesForm
+        key={settings.value.updatedAt}
+        initial={settings.value}
+        onReload={settings.reload}
+      />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold">{t('defaultsTitle')}</h2>
+        <p className="max-w-2xl text-muted-foreground">{t('defaultsIntro')}</p>
+        <NotificationPreferences scope="company" />
+      </section>
+    </div>
   );
 }
 

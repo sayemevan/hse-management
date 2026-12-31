@@ -292,9 +292,9 @@ The dashboards have no table: they count with the conditions of the module lists
 
 Migration `0032_sprint18_seed_dashboard_report_permissions.sql` adds `dashboard.company.view`, `reports.workforce.create` and `projects.reports.create` with their default rows, and moves the platform permissions down three places.
 
-| Table        | Module | Purpose                       | Notes                                                                                                                                                                                                                        |
-| ------------ | ------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `report_run` | report | One requested file (PLT-45)   | Report, format, language, projects, period, filters; state `queued`, `building`, `ready`, `failed`; the file. Triggers: what was asked for never changes, and a finished run never changes, except that its file is removed |
+| Table        | Module | Purpose                     | Notes                                                                                                                                                                                                                       |
+| ------------ | ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `report_run` | report | One requested file (PLT-45) | Report, format, language, projects, period, filters; state `queued`, `building`, `ready`, `failed`; the file. Triggers: what was asked for never changes, and a finished run never changes, except that its file is removed |
 
 Migration `0033_sprint18_report_run.sql` adds the table, its indexes and triggers. Migration `0034_sprint18_report_needs.sql` adds `needs` (JSON): permissions the content depends on beside the report's own, such as `workforce.personal.view` for medical dates. They are checked again when the file is built and downloaded, and can't be changed after the request.
 
@@ -302,14 +302,25 @@ Migration `0033_sprint18_report_run.sql` adds the table, its indexes and trigger
 
 Part 1, administration:
 
-| Table                    | Module       | Purpose                              | Notes                                                                                                                                                                    |
-| ------------------------ | ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Table                    | Module       | Purpose                               | Notes                                                                                                                                                                                              |
+| ------------------------ | ------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `company_suspension`     | company      | Each suspension of a company (US-117) | Reason, whether it was emailed, who and when; then who lifted it, when and a note. One open row per company (unique index). Triggers: only the "lifted" columns can be filled, once; never deleted |
-| `subscription_extension` | subscription | Each extension of a trial (US-116)   | Previous end, new end, days, reason. Unique per subscription and previous end, so two requests at the same time give one extension. Append-only (triggers)                |
+| `subscription_extension` | subscription | Each extension of a trial (US-116)    | Previous end, new end, days, reason. Unique per subscription and previous end, so two requests at the same time give one extension. Append-only (triggers)                                         |
 
 `user` gained `status_reason`, `status_changed_at`, `status_changed_by` and `archived_email`: an archived user's address moves there, so that it is free for a new invitation. `audit_log` has an index on company, actor and time; its rows are untouched.
 
 Migrations: `0035_sprint19_administration.sql` (tables, columns, indexes) and `0036_sprint19_seed_permissions_triggers.sql` (the permissions with their default rows, triggers).
+
+Part 2, notifications:
+
+| Table                          | Module                | Purpose                                     | Notes                                                                                            |
+| ------------------------------ | --------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `notification_preference`      | platform/notification | A person's choice for one category (PLT-48) | `in_app`, `email`; `null` = no choice. Only what differs is stored. Unique per user and category |
+| `company_notification_default` | platform/notification | The company's default for one category      | The same columns, with audit columns. Unique per company and category                            |
+
+`notification` gained `email_state` (`waiting`, `for_summary`, `sent`, `skipped`) with an index on state and time; rows from before are `skipped`. A notification of a category that is switched off in the app has `read_at` = `created_at`: nobody has seen it, so it may still be emailed. `document` gained `expires_on`, the last valid day, with an index. `email_outbox` has an index on recipient and time, for the ten "at once" emails a day.
+
+Migration: `0037_sprint19_notifications.sql`.
 
 A change that must fail when the data changed meanwhile ends its batch with a guard (`src/database/guard.ts`, T-176, T-179): D1 has no transaction that could read first.
 

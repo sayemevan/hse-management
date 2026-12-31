@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { renderLayout, type RenderedEmail } from './email-layout';
 
+import { NOTIFICATION_EMAIL_TEMPLATES } from './notification-email-templates';
 import { SUBSCRIPTION_EMAIL_TEMPLATES } from './subscription-email-templates';
 import { define, footer, formatDate, type TemplateDefinition } from './template-kit';
 
@@ -340,6 +341,8 @@ export const EMAIL_TEMPLATES = {
     },
   }),
   ...SUBSCRIPTION_EMAIL_TEMPLATES,
+  // Sprint 19 (US-072)
+  ...NOTIFICATION_EMAIL_TEMPLATES,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

@@ -130,6 +130,9 @@ const REVIEWED_ALLOWED = [
   // Sprint 6
   'POST /notifications/read-all',
   'POST /notifications/:id/read',
+  // Sprint 19: personal settings, not safety records (US-071, PLT-48)
+  'POST /notifications/:id/unread',
+  'PUT /me/notification-preferences',
   'PUT /me/last-project',
   // Sprint 17: a personal setting, not a safety record (US-081)
   'POST /me/saved-filters',
@@ -157,6 +160,7 @@ const REVIEWED_BLOCKED = [
   'DELETE /users/:id/invitation',
   'PATCH /company',
   'PUT /company/settings',
+  'PUT /company/notification-defaults',
   'PUT /company/logo',
   'DELETE /company/logo',
   // Sprint 5

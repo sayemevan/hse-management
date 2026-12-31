@@ -18,6 +18,7 @@ registerReport(projectListExport);
 // PLT-44: one source of global search.
 registerSearchSource(projectSearchSource);
 
+export { remindEndDatesPassed } from './due.job';
 export { ProjectArchivedError } from './project.errors';
 export { RecordNumbers, withRecordNumber } from './record-numbers';
 export { recordCounter } from './record-counter.schema';

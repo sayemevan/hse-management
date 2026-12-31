@@ -39,6 +39,7 @@ export const AUDIT_ACTIONS = [
   // Company (US-012 – US-014)
   'company.updated',
   'company.settings.updated',
+  'company.notification_defaults.updated',
   'company.logo.updated',
   'company.logo.removed',
   'company.suspended',

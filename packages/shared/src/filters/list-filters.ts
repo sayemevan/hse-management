@@ -8,6 +8,7 @@ import {
 } from "../actions/action-contracts";
 import {
   DOCUMENT_ACCESS,
+  DOCUMENT_EXPIRY_FILTERS,
   DOCUMENT_FILE_TYPES,
   DOCUMENT_LIMITS,
   DOCUMENT_SORTS,
@@ -231,6 +232,7 @@ const FIELDS = {
     type: z.enum(DOCUMENT_FILE_TYPES),
     uploader: id,
     access: z.enum(DOCUMENT_ACCESS),
+    expiry: z.enum(DOCUMENT_EXPIRY_FILTERS),
     sort: z.enum(DOCUMENT_SORTS),
     ...dates,
   },
