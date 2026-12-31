@@ -103,16 +103,16 @@ export function dashboardSources(): DashboardSource[] {
 }
 
 /** One question to a source: `use` gets the answer when it could be read. */
-export interface Ask {
-  module: DashboardModule;
+export interface Ask<M extends string = DashboardModule> {
+  module: M;
   build: () => DashboardPart<unknown> | null;
   use: (value: unknown) => void;
 }
-export function ask<T>(
-  module: DashboardModule,
+export function ask<T, M extends string = DashboardModule>(
+  module: M,
   build: () => DashboardPart<T> | null,
   use: (value: T) => void,
-): Ask {
+): Ask<M> {
   return { module, build, use: use as (value: unknown) => void };
 }
 
@@ -120,13 +120,13 @@ export function ask<T>(
  * All statements go in one D1 batch. If it fails, they run one by one: the others still answer,
  * and the modules that failed are returned.
  */
-export async function runDashboard(
+export async function runDashboard<M extends string = DashboardModule>(
   db: Database,
-  asks: readonly Ask[],
-  onError: (module: DashboardModule, error: unknown) => void,
-): Promise<DashboardModule[]> {
-  const unavailable = new Set<DashboardModule>();
-  const failed = (module: DashboardModule, error: unknown) => {
+  asks: readonly Ask<M>[],
+  onError: (module: M, error: unknown) => void,
+): Promise<M[]> {
+  const unavailable = new Set<M>();
+  const failed = (module: M, error: unknown) => {
     onError(module, error);
     unavailable.add(module);
   };

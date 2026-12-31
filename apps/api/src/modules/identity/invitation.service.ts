@@ -12,6 +12,7 @@ import type { Principal } from '../../core/auth/principal';
 import type { TenantCompany } from '../../core/context/tenant';
 import { NotFoundError } from '../../core/errors/app-error';
 import { UnitOfWork } from '../../database/unit-of-work';
+import { ActivityService } from '../../platform/activity';
 import type { OneTimeTokenRow } from '../../platform/one-time-token';
 import { CompanyReadOnlyError } from '../company';
 import { PlanLimitService } from '../subscription';
@@ -41,12 +42,14 @@ export interface UserListResult {
 /** Inviting users and accepting invitations (US-006, T-15, T-16, T-17). */
 export class InvitationService {
   private readonly hasher: PasswordHasher;
+  private readonly activity: ActivityService;
 
   constructor(
     private readonly ctx: IdentityContext,
     private readonly auth: AuthService,
   ) {
     this.hasher = new PasswordHasher(ctx.deps.config.security.passwordHashIterations);
+    this.activity = new ActivityService(ctx.deps.db, ctx.deps.clock);
   }
 
   /** FR-9: the company's users with their invitation state. */
@@ -128,6 +131,14 @@ export class InvitationService {
           entityType: 'user',
           entityId: userId,
           newValue: { roleCode: input.roleCode, language: input.language },
+        }),
+        this.activity.entry({
+          action: 'user.invited',
+          companyId: company.id,
+          entityType: 'user',
+          entityId: userId,
+          actorUserId: principal.userId,
+          snapshot: { memberName: input.fullName, roleCode: input.roleCode },
         }),
       )
       .commit();
@@ -233,6 +244,14 @@ export class InvitationService {
         companyId: account.companyId,
         entityType: 'user',
         entityId: account.id,
+      }),
+      this.activity.entry({
+        action: 'user.joined',
+        companyId: this.company().id,
+        entityType: 'user',
+        entityId: account.id,
+        actorUserId: account.id,
+        snapshot: { memberName: account.fullName, roleCode: invitation.roleCode },
       }),
     ];
 

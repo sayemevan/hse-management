@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
+import { daysBetween } from '../workforce/workforce-rules';
+
 /**
  * Activity timeline actions (PLT-18, T-43). Each belongs to one filter group. Later modules add
  * their actions here. The web app writes the sentence in the reader's language.
  */
-export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment', 'environment', 'emergency', 'documents'] as const;
+export const ACTIVITY_GROUPS = ['project', 'members', 'structure', 'workforce', 'actions', 'inspections', 'safety_events', 'risk_assessments', 'permits', 'toolbox_talks', 'ppe', 'equipment', 'environment', 'emergency', 'documents', 'users'] as const;
 export type ActivityGroup = (typeof ACTIVITY_GROUPS)[number];
+/** Entries about the company's users have no project: only the activity center has them (US-119). */
+export const PROJECT_ACTIVITY_GROUPS = ACTIVITY_GROUPS.filter(
+  (group): group is Exclude<ActivityGroup, 'users'> => group !== 'users',
+);
 
 export const ACTIVITY_ACTIONS = {
   'project.created': 'project',
@@ -253,6 +259,13 @@ export const ACTIVITY_ACTIONS = {
   'document.expiry_changed': 'documents',
   'document.deleted': 'documents',
   'document.restored': 'documents',
+  // Sprint 19 (US-119, T-190): the only entries without a project that are ever listed
+  'user.invited': 'users',
+  'user.joined': 'users',
+  'user.suspended': 'users',
+  'user.reactivated': 'users',
+  'user.archived': 'users',
+  'user.restored': 'users',
   // Sprint 18 (US-066, US-068): in the record's history only
   'inspection.pdf_made': 'inspections',
   'safety_event.pdf_made': 'safety_events',
@@ -370,12 +383,11 @@ export interface ActivitySnapshot {
   documentExpiresOn?: string;
 }
 
+const activityCursor = z.string().regex(/^\d+_[0-9a-f-]{36}$/);
+
 export const timelineQuerySchema = z.object({
-  type: z.enum(ACTIVITY_GROUPS).optional(),
-  before: z
-    .string()
-    .regex(/^\d+_[0-9a-f-]{36}$/)
-    .optional(),
+  type: z.enum(PROJECT_ACTIVITY_GROUPS).optional(),
+  before: activityCursor.optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
 
@@ -394,4 +406,69 @@ export interface ActivityEntryDto {
 export interface TimelinePageDto {
   items: ActivityEntryDto[];
   nextBefore: string | null;
+}
+
+/** US-119: the period of the activity center. */
+export const ACTIVITY_PERIOD_DAYS = 366;
+
+export const activityCenterQuerySchema = z
+  .object({
+    project: z.uuid().optional(),
+    group: z.enum(ACTIVITY_GROUPS).optional(),
+    person: z.uuid().optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    before: activityCursor.optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+  })
+  .refine(({ from, to }) => !from || !to || daysBetween(from, to) < ACTIVITY_PERIOD_DAYS, {
+    path: ['to'],
+    message: 'period',
+  });
+export type ActivityCenterQuery = z.infer<typeof activityCenterQuerySchema>;
+
+export interface ActivityCenterEntryDto extends ActivityEntryDto {
+  /** Null for an entry about one of the company's users. */
+  project: { id: string; code: string; name: string } | null;
+  /** `{type}:{id}` of the record, to put entries about the same one together. */
+  record: string;
+  actorId: string | null;
+  /** Where the record opens; null when it is gone or isn't this reader's. */
+  href: string | null;
+}
+
+export interface ActivityCenterPageDto {
+  items: ActivityCenterEntryDto[];
+  nextBefore: string | null;
+}
+
+/** What this reader's activity center can show; without any group there is no page. */
+export interface ActivityCenterOptionsDto {
+  groups: ActivityGroup[];
+  projects: { id: string; code: string; name: string; archived: boolean }[];
+}
+
+/** One person, one record, at most ten minutes apart (US-119 FR-7). */
+const TOGETHER_MS = 10 * 60_000;
+
+/** Consecutive entries that stand under one line; the newest is first. Nothing is left out. */
+export function groupActivity<T extends Pick<ActivityCenterEntryDto, 'record' | 'actorId' | 'occurredAt'>>(
+  items: readonly T[],
+): T[][] {
+  const groups: T[][] = [];
+  for (const item of items) {
+    const group = groups.at(-1);
+    const first = group?.[0];
+    if (
+      group &&
+      first &&
+      item.actorId !== null &&
+      first.actorId === item.actorId &&
+      first.record === item.record &&
+      first.occurredAt - item.occurredAt <= TOGETHER_MS
+    )
+      group.push(item);
+    else groups.push([item]);
+  }
+  return groups;
 }

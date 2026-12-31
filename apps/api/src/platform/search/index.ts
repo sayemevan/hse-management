@@ -7,6 +7,7 @@ export {
   missingFilter,
   registerSearchSource,
   runSearch,
+  SEARCH_TYPE_OF,
   type SearchFilters,
   type SearchHit,
   type SearchInput,

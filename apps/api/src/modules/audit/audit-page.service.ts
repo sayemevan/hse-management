@@ -15,7 +15,6 @@ import {
   type PlatformAuditLogQuery,
   platformAuditValueRule,
   readerMustSeeRecord,
-  type SearchType,
   zonedDayStart,
   zonedIsoDate,
 } from '@hse/shared';
@@ -32,28 +31,13 @@ import {
   type AuditRow,
   type AuditScope,
 } from '../../platform/audit-log';
-import { describeRecords, type SearchViewer } from '../../platform/search';
+import { describeRecords, SEARCH_TYPE_OF, type SearchViewer } from '../../platform/search';
 import { CompanyRepository } from '../company';
 import { accessOverview, type PermissionResolver, userSummaries } from '../identity';
 import { ProjectDirectory } from '../project';
 import { personIdsIn, shownValues } from './audit-values';
 
 const HOUR_MS = 3_600_000;
-
-/** Records that global search knows: their visibility rule, reference and address (T-158). */
-const SEARCH_TYPE_OF: Record<string, SearchType> = {
-  action: 'action',
-  inspection: 'inspection',
-  safety_event: 'safety_event',
-  risk_assessment: 'risk_assessment',
-  permit: 'permit',
-  toolbox_talk: 'toolbox_talk',
-  document: 'document',
-  equipment: 'equipment',
-  waste_record: 'waste',
-  emergency_drill: 'drill',
-  workforce_member: 'workforce',
-};
 
 export interface AuditPageDeps {
   db: Database;

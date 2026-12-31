@@ -29,7 +29,8 @@ const FILTERS = ['category', 'project', 'from', 'to', 'hidden'] as const;
 const VIEW = ['unread'] as const;
 const YEAR_DAYS = 366;
 
-const projectOptions = async () =>
+/** The projects this person may view (also the calendar). */
+export const projectOptions = async () =>
   (await notificationsService.projects()).map(({ id, code, name }) => ({
     value: id,
     label: `${code} · ${name}`,

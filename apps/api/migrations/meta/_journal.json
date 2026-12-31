@@ -267,6 +267,13 @@
       "when": 1798710842404,
       "tag": "0037_sprint19_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1798712420874,
+      "tag": "0038_sprint19_activity_calendar",
+      "breakpoints": true
     }
   ]
 }

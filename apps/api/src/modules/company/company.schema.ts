@@ -58,6 +58,8 @@ export const companySettings = sqliteTable('company_settings', {
   weekStart: integer('week_start').notNull().default(0),
   /** Bit n set = day n is a working day. Default Sunday–Thursday (0b0011111 = 31). */
   workingDaysMask: integer('working_days_mask').notNull().default(31),
+  /** US-118 (O-382): for display in the calendar only. */
+  showHijriDates: integer('show_hijri_dates', { mode: 'boolean' }).notNull().default(false),
   ...auditColumns(),
 });
 

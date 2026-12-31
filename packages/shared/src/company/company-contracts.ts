@@ -24,6 +24,7 @@ export const DEFAULT_COMPANY_SETTINGS = {
   timeFormat: '24h',
   weekStart: 0,
   workingDays: [0, 1, 2, 3, 4],
+  showHijriDates: false,
 } as const satisfies Omit<CompanySettingsDto, 'defaultLanguage' | 'updatedAt'>;
 
 export const COMPANY_LIMITS = {
@@ -88,6 +89,8 @@ export const companySettingsRequestSchema = z.object({
     .min(1, 'noWorkingDay')
     .max(7)
     .transform((days) => [...new Set(days)].sort((a, b) => a - b)),
+  /** Left out: stays as it is. */
+  showHijriDates: z.boolean().optional(),
   updatedAt: z.number().int(),
 });
 export type CompanySettingsRequest = z.input<typeof companySettingsRequestSchema>;
@@ -135,6 +138,8 @@ export interface CompanySettingsDto {
   timeFormat: TimeFormat;
   weekStart: WeekStart;
   workingDays: WeekDay[];
+  /** A small Umm al-Qura date beside each day of the calendar (US-118, O-382). */
+  showHijriDates: boolean;
   updatedAt: number;
 }
 

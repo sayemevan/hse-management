@@ -28,13 +28,17 @@ import { onFindingActionChanged } from './inspection-workflow';
 import { registerDashboardSource } from '../../platform/dashboard';
 import { inspectionFindingsReport, inspectionSummaryReport } from './inspection-list-reports';
 import { registerReport } from '../../platform/reporting';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { inspectionCalendarSource } from './inspection-calendar';
 import { inspectionRecordReport } from './inspection-report';
 import { inspectionSearchSource } from './inspection-search';
 import { inspectionDashboardSource } from './inspection-dashboard';
 
 // PLT-44: one source of global search.
 registerSearchSource(inspectionSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(inspectionCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(inspectionDashboardSource);
 // US-070: its list as an Excel file.

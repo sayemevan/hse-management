@@ -25,13 +25,17 @@ import { riskAssessmentChanged } from "./permit-usage";
 import { registerDashboardSource } from "../../platform/dashboard";
 import { permitRegisterReport, permitSummaryReport } from "./permit-list-reports";
 import { registerReport } from "../../platform/reporting";
+import { registerCalendarSource } from "../../platform/calendar";
 import { registerSearchSource } from "../../platform/search";
+import { permitCalendarSource } from "./permit-calendar";
 import { permitRecordReport } from "./permit-report";
 import { permitSearchSource } from "./permit-search";
 import { permitDashboardSource } from "./permit-dashboard";
 
 // PLT-44: one source of global search.
 registerSearchSource(permitSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(permitCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(permitDashboardSource);
 // US-070: its list as an Excel file.

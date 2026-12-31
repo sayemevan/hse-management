@@ -15,12 +15,16 @@ import { workforceListExport } from './workforce-list-export';
 import { registerDashboardSource } from '../../platform/dashboard';
 import { registerReport } from '../../platform/reporting';
 import { workforceComplianceReport, workforceSummaryReport } from './workforce-list-reports';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { workforceCalendarSource } from './workforce-calendar';
 import { workforceSearchSource } from './workforce-search';
 import { workforceDashboardSource } from './workforce-dashboard';
 
 // PLT-44: one source of global search.
 registerSearchSource(workforceSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(workforceCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(workforceDashboardSource);
 // US-070: its list as an Excel file.

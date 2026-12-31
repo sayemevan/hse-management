@@ -20,6 +20,7 @@ import { LoadStatus } from '@/components/layout/load-status';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
 import { useLoad } from '@/modules/app/use-load';
 import { authService } from '@/modules/auth/auth.service';
@@ -303,6 +304,22 @@ function PreferencesForm({
               </p>
             ) : null}
           </fieldset>
+
+          {/* Sprint 19 (O-382) */}
+          <div className="flex flex-col">
+            <Checkbox
+              id="show-hijri-dates"
+              label={t('showHijriDates')}
+              checked={values.showHijriDates}
+              aria-describedby="show-hijri-dates-hint"
+              onChange={(event) => {
+                update({ showHijriDates: event.target.checked });
+              }}
+            />
+            <p id="show-hijri-dates-hint" className="text-sm text-muted-foreground">
+              {t('showHijriDatesHint')}
+            </p>
+          </div>
 
           <Button
             type="submit"

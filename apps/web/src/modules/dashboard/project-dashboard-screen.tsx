@@ -134,7 +134,17 @@ function Content({ data, projectId }: { data: ProjectDashboardDto; projectId: st
           <Tiles tiles={data.now} />
         </Section>
       ) : null}
-      <Section title={t('upcoming')}>
+      <Section
+        title={t('upcoming')}
+        action={
+          <Link
+            href={`/calendar?scope=projects&project=${projectId}`}
+            className="inline-flex min-h-12 items-center font-medium text-primary underline-offset-4 hover:underline print:hidden"
+          >
+            {t('calendar')}
+          </Link>
+        }
+      >
         {data.upcoming.length > 0 ? (
           <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
             {data.upcoming.map((line) => (

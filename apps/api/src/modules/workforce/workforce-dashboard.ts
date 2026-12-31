@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 
 import { countIf } from '../../database/count-if';
 import {
@@ -9,7 +9,8 @@ import {
   upcomingDays,
   WAITING_LIMIT,
 } from '../../platform/dashboard';
-import { attentionCondition, countedKinds, currentAssignment } from './workforce.repository';
+import { expiringKinds, runningRecords } from './workforce-calendar';
+import { attentionCondition, currentAssignment } from './workforce.repository';
 import { workforceAssignment, workforceMember, workforceRecord } from './workforce.schema';
 
 const VIEW = 'projects.workforce.view';
@@ -55,7 +56,7 @@ export const workforceDashboardSource: DashboardSource = {
     // US-065 FR-4: a name only for readers who may open the profile. O-339: a medical check only
     // for readers of personal data.
     const named = input.viewer.company.has('workforce.view');
-    const kinds = countedKinds(personal).filter((kind) => personal || kind !== 'medical');
+    const kinds = expiringKinds(personal);
     return [
       {
         statement: input.db
@@ -77,16 +78,10 @@ export const workforceDashboardSource: DashboardSource = {
               eq(workforceAssignment.companyId, input.viewer.companyId),
               currentAssignment(input.today),
               seen,
-              isNull(workforceMember.archivedAt),
-              isNull(workforceRecord.voidedAt),
-              isNull(workforceRecord.replacedAt),
+              // The same records as in the calendar (US-118).
+              runningRecords(),
               sql`${workforceRecord.kind} in (select value from json_each(${JSON.stringify(kinds)}))`,
               sql`${workforceRecord.expiresOn} between ${first} and ${last}`,
-              // Of the medical checks only the latest counts (US-028 FR-2).
-              sql`(${workforceRecord.kind} <> 'medical' or not exists (
-                select 1 from workforce_record later
-                where later.workforce_member_id = ${workforceMember.id} and later.kind = 'medical'
-                  and later.voided_at is null and later.issued_on > ${workforceRecord.issuedOn}))`,
             ),
           )
           .orderBy(asc(workforceRecord.expiresOn), asc(workforceMember.fullName))

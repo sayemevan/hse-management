@@ -24,7 +24,7 @@ A sprint starts only when the previous one is done and its specs are approved (`
 - `docs/03_DATABASE.md`, `docs/04_API.md` — add a "Tables / Endpoints (Sprint N)" section each sprint.
 - `docs/01_PRODUCT_BOOK.md` (7,400 lines) — never read whole. Document start lines: Doc 04 DB 1291 · Doc 05 Design 1581 · Doc 06 Org 2062 · Doc 07 Roles 2368 · Doc 08 Company/Project 2697 · Doc 09 Workforce 3022 · Doc 10 Inspection 3344 · Doc 11 Safety Event 3744 · Doc 12 Permit 4104 · Doc 13 Action 4461 · Doc 14 Backlog 4786 · Doc 15 Template 5297 · Doc 16–31 Epics 5594–7081 (`grep -n "^# Document"` for exact lines). `docs/02_MASTER_RULES.md` — grep the topic.
 
-**Next IDs** (update this line at the end of every stage): last `D-89`, `T-191`, `O-387`, `PLT-48`, `US-119` (O-233 numbers new stories after Doc 14's US-085). Sprint 18 accepted 2026-12-31 (D-86); Sprint 19 specs approved (D-87, D-88), Part 1 accepted (D-89), Part 2 built and shown to the PO.
+**Next IDs** (update this line at the end of every stage): last `D-91`, `T-191`, `O-387`, `PLT-48`, `US-119` (O-233 numbers new stories after Doc 14's US-085). Sprint 18 accepted 2026-12-31 (D-86); Sprint 19 accepted 2026-12-31 in three parts (D-89, D-90, D-91).
 
 **Code** (npm workspaces)
 

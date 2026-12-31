@@ -315,6 +315,21 @@ export async function runSearch(
   return { hits, unavailable };
 }
 
+/** Records that global search knows: their visibility rule, reference and address (T-158). */
+export const SEARCH_TYPE_OF: Partial<Record<string, SearchType>> = {
+  action: 'action',
+  inspection: 'inspection',
+  safety_event: 'safety_event',
+  risk_assessment: 'risk_assessment',
+  permit: 'permit',
+  toolbox_talk: 'toolbox_talk',
+  document: 'document',
+  equipment: 'equipment',
+  waste_record: 'waste',
+  emergency_drill: 'drill',
+  workforce_member: 'workforce',
+};
+
 /** A record as this reader may see it now: its number or name, and where it opens. */
 export interface DescribedRecord {
   projectId: string | null;

@@ -6,4 +6,5 @@ export {
   changedFields,
   parseActivityCursor,
   registerHiddenActivity,
+  withAction,
 } from './activity.service';

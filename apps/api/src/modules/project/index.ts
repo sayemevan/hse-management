@@ -10,13 +10,17 @@
  */
 import { registerReport } from '../../platform/reporting';
 import { projectListExport } from './project-list-export';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { projectCalendarSource } from './project-calendar';
 import { projectSearchSource } from './project-search';
 
 // US-070: its list as an Excel file.
 registerReport(projectListExport);
 // PLT-44: one source of global search.
 registerSearchSource(projectSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(projectCalendarSource);
 
 export { remindEndDatesPassed } from './due.job';
 export { ProjectArchivedError } from './project.errors';
@@ -25,7 +29,8 @@ export { recordCounter } from './record-counter.schema';
 export { ProjectCounter, ProjectDirectory, type ProjectFacts } from './project-directory';
 export { currentProject, requireProjectPermission } from './project-permission';
 export { projectRoutes } from './project.routes';
-export { meRoutes, projectTimeline } from './project-structure.routes';
+export { meRoutes } from './project-structure.routes';
+export { activityEntries, projectTimeline, visibleActions } from './timeline';
 export { offlinePackRoutes, offlineProfileRoutes } from './project-offline.routes';
 export { PlaceDirectory, type ResolvedPlace } from './place-directory';
 export { placeName, placeNames } from './place-names';

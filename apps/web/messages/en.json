@@ -119,7 +119,9 @@
     "auditLog": "Audit log",
     "allSettings": "All settings",
     "companies": "Companies",
-    "plans": "Plans and prices"
+    "plans": "Plans and prices",
+    "activity": "Activity",
+    "calendar": "Calendar"
   },
   "changePassword": {
     "title": "Change password",
@@ -841,7 +843,9 @@
     "workingDays": "Working days",
     "noWorkingDay": "Choose at least one working day.",
     "save": "Save preferences",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "showHijriDates": "Show Hijri dates",
+    "showHijriDatesHint": "A second date on each day of the calendar, from the Umm al-Qura calendar."
   },
   "companyInfo": {
     "pageTitle": "Company",
@@ -2027,7 +2031,8 @@
       "equipment": "Equipment",
       "environment": "Environment",
       "emergency": "Emergency",
-      "documents": "Documents"
+      "documents": "Documents",
+      "users": "Users"
     },
     "empty": "Nothing has happened in this project yet.",
     "loadMore": "Load more",
@@ -2326,7 +2331,13 @@
       "document_restored": "{actor} restored the document {document}.",
       "inspection_pdf_made": "{actor} made a PDF of the inspection {inspection}.",
       "safety_event_pdf_made": "{actor} made a PDF of the safety event {event}.",
-      "document_expiry_changed": "{hasExpiry, select, yes {{actor} set the expiry date of {document} to {expiry}.} other {{actor} removed the expiry date of {document}.}}"
+      "document_expiry_changed": "{hasExpiry, select, yes {{actor} set the expiry date of {document} to {expiry}.} other {{actor} removed the expiry date of {document}.}}",
+      "user_invited": "{actor} invited {member} ({role}).",
+      "user_joined": "{member} accepted the invitation.",
+      "user_suspended": "{actor} suspended {member}.",
+      "user_reactivated": "{actor} reactivated {member}.",
+      "user_archived": "{actor} archived {member}.",
+      "user_restored": "{actor} restored {member}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -6690,8 +6701,10 @@
       "includedMine": "{count, plural, one {# project you can view} other {# projects you can view}}",
       "byProject": "By project",
       "project": "Project",
-      "none": "No projects with this status."
-    }
+      "none": "No projects with this status.",
+      "activity": "Recent activity"
+    },
+    "calendar": "Open the calendar"
   },
   "reports": {
     "names": {
@@ -7254,7 +7267,8 @@
       "contactEmail": "Contact email",
       "verdict": "Verdict",
       "verifiedInSameStep": "Verified in the same step",
-      "inApp": "In the app"
+      "inApp": "In the app",
+      "showHijriDates": "Hijri dates"
     },
     "actions": {
       "auth_login_succeeded": "Signed in",
@@ -7697,5 +7711,105 @@
       "subscription": "The company’s plan and payments.",
       "reports": "Reports you asked for are ready, or failed."
     }
+  },
+  "activity": {
+    "title": "Activity",
+    "intro": "What happened in your projects, newest first.",
+    "group": "About",
+    "project": "Project",
+    "person": "Person",
+    "period": "Period",
+    "archived": "archived",
+    "empty": "Nothing has happened yet.",
+    "noTimeline": "You don’t have a project with a timeline.",
+    "noMatch": "Nothing matches these filters.",
+    "clearFilters": "Clear filters",
+    "periodTooLong": "Choose a period of at most one year.",
+    "together": "{count, plural, one {# more change} other {# more changes}}"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "intro": "What is planned, due or expiring.",
+    "scopeLabel": "Whose entries",
+    "scope": {
+      "mine": "Mine",
+      "projects": "All my projects"
+    },
+    "viewLabel": "View",
+    "view": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "today": "Today",
+    "goTo": "Go to a date",
+    "previous": {
+      "day": "Previous day",
+      "week": "Previous week",
+      "month": "Previous month"
+    },
+    "next": {
+      "day": "Next day",
+      "week": "Next week",
+      "month": "Next month"
+    },
+    "weekOf": "{from} – {to} {year}",
+    "typeFilter": "Type",
+    "project": "Project",
+    "type": {
+      "inspections": "Inspections",
+      "permits": "Permits",
+      "risk_assessments": "Risk assessments",
+      "toolbox_talks": "Toolbox talks",
+      "drills": "Emergency drills",
+      "actions": "Actions",
+      "investigations": "Investigations",
+      "worker_records": "Training and certificates",
+      "equipment_inspections": "Equipment inspections",
+      "equipment_certificates": "Equipment certificates",
+      "documents": "Documents",
+      "projects": "Projects and emergency plans"
+    },
+    "kind": {
+      "inspection": "Inspection",
+      "permit": "Permit",
+      "risk_assessment_review": "Risk assessment review",
+      "toolbox_talk": "Toolbox talk",
+      "drill": "Emergency drill",
+      "action_due": "Action due",
+      "investigation_due": "Investigation due",
+      "worker_record": "A worker’s record expires",
+      "equipment_inspection": "Equipment inspection due",
+      "equipment_certificate": "Equipment certificate expires",
+      "document_expiry": "Document expires",
+      "project_end": "Expected completion",
+      "emergency_plan_review": "Emergency plan review"
+    },
+    "recordKind": {
+      "training": "Training expires",
+      "certificate": "Certificate expires",
+      "medical": "Medical check expires",
+      "document": "Personal document expires"
+    },
+    "state": {
+      "overdue": "Overdue",
+      "done": "Done",
+      "expired": "Expired"
+    },
+    "allDay": "All day",
+    "from": "From {time}",
+    "until": "Until {time}",
+    "between": "{from} – {to}",
+    "dayWithCount": "{day}, {count, plural, =0 {no entries} one {# entry} other {# entries}}",
+    "dayOff": "Not a working day",
+    "more": "+{count} more",
+    "emptyDay": "Nothing on this day.",
+    "emptyWeek": "Nothing in this week.",
+    "loadMore": "Load more",
+    "refresh": "Refresh",
+    "offline": "The calendar needs a connection.",
+    "failed": "The calendar couldn’t be loaded.",
+    "unavailable": "{parts} couldn’t be loaded.",
+    "separator": ", "
   }
 }

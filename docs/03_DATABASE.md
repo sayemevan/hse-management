@@ -322,6 +322,10 @@ Part 2, notifications:
 
 Migration: `0037_sprint19_notifications.sql`.
 
+Part 3, activity center and calendar: no new table. `company_settings` gained `show_hijri_dates` (off), and `activity_entry` an index on company and time. Both read what the modules already store.
+
+Migration: `0038_sprint19_activity_calendar.sql`.
+
 A change that must fail when the data changed meanwhile ends its batch with a guard (`src/database/guard.ts`, T-176, T-179): D1 has no transaction that could read first.
 
 ## TODO

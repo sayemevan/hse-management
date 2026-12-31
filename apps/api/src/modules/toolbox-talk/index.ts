@@ -23,7 +23,9 @@ import { registerRiskAssessmentUsage } from '../risk-assessment';
 import { toolboxTalk, toolboxTalkAttendee } from './toolbox-talk.schema';
 import { mayViewTalk, toolboxTalkAccess } from './toolbox-talk.service';
 import { registerDashboardSource } from '../../platform/dashboard';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { toolboxTalkCalendarSource } from './toolbox-talk-calendar';
 import { toolboxTalkSearchSource } from './toolbox-talk-search';
 import { toolboxTalkDashboardSource } from './toolbox-talk-dashboard';
 
@@ -31,6 +33,8 @@ import { toolboxTalkDashboardSource } from './toolbox-talk-dashboard';
 registerReport(toolboxTalkListExport);
 // PLT-44: one source of global search.
 registerSearchSource(toolboxTalkSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(toolboxTalkCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(toolboxTalkDashboardSource);
 

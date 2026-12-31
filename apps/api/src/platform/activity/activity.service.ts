@@ -6,7 +6,7 @@ import {
   type ActivitySnapshot,
   generateId,
 } from '@hse/shared';
-import { and, desc, eq, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
@@ -47,6 +47,24 @@ const hiddenRules = new Map<string, SQL>();
  */
 export function registerHiddenActivity(module: string, rule: SQL): void {
   hiddenRules.set(module, rule);
+}
+
+/**
+ * Entries with one of these actions. Action names are code constants: inlined, so the list never
+ * hits D1's 100-variable limit.
+ */
+export function withAction(actions: readonly string[]): SQL {
+  const names = actions.filter((name) => ACTION_NAME.test(name)).map((name) => `'${name}'`);
+  return sql`${activityEntry.action} in (${sql.raw(names.join(', ') || "''")})`;
+}
+
+function olderThan(before: ActivityCursor | null): SQL | undefined {
+  if (!before) return undefined;
+  const at = new Date(before.occurredAt);
+  return or(
+    lt(activityEntry.occurredAt, at),
+    and(eq(activityEntry.occurredAt, at), lt(activityEntry.id, before.id)),
+  );
 }
 
 export interface ActivityCursor {
@@ -97,25 +115,40 @@ export class ActivityService {
     query: { actions: readonly string[]; before: ActivityCursor | null; limit: number },
   ): Promise<{ rows: ActivityEntryRow[]; next: string | null }> {
     if (query.actions.length === 0) return { rows: [], next: null };
-    const conditions = [
-      eq(activityEntry.companyId, companyId),
-      eq(activityEntry.projectId, projectId),
-      // Action names are code constants: inlined, so the list never hits D1's 100-variable limit.
-      sql`${activityEntry.action} in (${sql.raw(query.actions.filter((name) => ACTION_NAME.test(name)).map((name) => `'${name}'`).join(', ') || "''")})`,
-    ];
-    for (const rule of hiddenRules.values()) conditions.push(sql`not (${rule})`);
-    if (query.before) {
-      const at = new Date(query.before.occurredAt);
-      const older = or(
-        lt(activityEntry.occurredAt, at),
-        and(eq(activityEntry.occurredAt, at), lt(activityEntry.id, query.before.id)),
-      );
-      if (older) conditions.push(older);
-    }
+    return this.listWhere(companyId, {
+      visible: sql`(${eq(activityEntry.projectId, projectId)} and ${withAction(query.actions)})`,
+      before: query.before,
+      limit: query.limit,
+    });
+  }
+
+  /** US-119: entries across projects, newest first. `visible` is the reader's whole rule. */
+  async listWhere(
+    companyId: string,
+    query: {
+      visible: SQL;
+      actorUserId?: string | undefined;
+      /** Epoch ms: from the first, until before the second. */
+      from?: number | undefined;
+      until?: number | undefined;
+      before: ActivityCursor | null;
+      limit: number;
+    },
+  ): Promise<{ rows: ActivityEntryRow[]; next: string | null }> {
     const rows = await this.db
       .select()
       .from(activityEntry)
-      .where(and(...conditions))
+      .where(
+        and(
+          eq(activityEntry.companyId, companyId),
+          query.visible,
+          query.actorUserId ? eq(activityEntry.actorUserId, query.actorUserId) : undefined,
+          query.from === undefined ? undefined : gte(activityEntry.occurredAt, new Date(query.from)),
+          query.until === undefined ? undefined : lt(activityEntry.occurredAt, new Date(query.until)),
+          ...[...hiddenRules.values()].map((rule) => sql`not (${rule})`),
+          olderThan(query.before),
+        ),
+      )
       .orderBy(desc(activityEntry.occurredAt), desc(activityEntry.id))
       .limit(query.limit + 1)
       .all();
@@ -134,14 +167,8 @@ export class ActivityService {
       eq(activityEntry.entityId, entity.id),
     ];
     if (query.actions) conditions.push(inArray(activityEntry.action, [...query.actions]));
-    if (query.before) {
-      const at = new Date(query.before.occurredAt);
-      const older = or(
-        lt(activityEntry.occurredAt, at),
-        and(eq(activityEntry.occurredAt, at), lt(activityEntry.id, query.before.id)),
-      );
-      if (older) conditions.push(older);
-    }
+    const older = olderThan(query.before);
+    if (older) conditions.push(older);
     const rows = await this.db
       .select()
       .from(activityEntry)

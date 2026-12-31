@@ -4,7 +4,7 @@
 | -------- | ----------------------------------------------------------------------------- |
 | Epic     | Doc 31 — Epic 16 "Activity Center" (new story, O-353)                         |
 | Priority | Should                                                                        |
-| Status   | Approved                                                                      |
+| Status   | Done (accepted 2026-12-31)                                                    |
 | Sources  | Doc 31; Master Rules 03 "Activity Timeline"; PLT-18; T-43, T-190; O-65, O-384 |
 
 ## Business Goal

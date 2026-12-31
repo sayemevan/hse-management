@@ -529,6 +529,17 @@ Part 2, notifications. All of them the reader's own, and allowed in read-only mo
 
 New jobs: `notifications.email` every 15 minutes (emails at once, and the daily summary from 03:15 UTC), `documents.expiry` and `projects.due` daily. New notification types: `inspection.planned_tomorrow`, `toolbox_talk.tomorrow`, `project.end_date_passed`, `document.expiring`, `document.expired`.
 
+Part 3, activity center and calendar. No permission of their own: everyone gets what the project timelines and the modules' lists show them.
+
+| Method and path         | Who       | Notes                                                                                                                                                                              |
+| ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /activity`         | signed in | `project`, `group`, `person`, `from`, `to`, `before` → `items`, `nextBefore`. Entries of all readable timelines, newest first.                                                     |
+| `GET /activity/options` | signed in | Projects and groups this reader can filter by. No groups = nothing to read, and the link is hidden.                                                                                |
+| `GET /calendar/days`    | signed in | `from`, `to` (at most 42 days), `scope` (`mine`, `projects`), `type`, `project`, `lines` (0 to 3) → counts per day and type, the first `lines` entries of each day, `unavailable`. |
+| `GET /calendar/entries` | signed in | The same filters, at most 7 days, `page` with 100 entries → `items`, `more`, `unavailable`. `href` only when this reader may open the record.                                      |
+
+`GET`, `PUT /company/settings` have `showHijriDates`.
+
 ## TODO
 
 - [ ] OpenAPI generation strategy (from Zod schemas)

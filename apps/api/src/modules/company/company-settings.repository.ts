@@ -17,6 +17,7 @@ export interface CompanySettingsValues {
   timeFormat: CompanySettingsDto['timeFormat'];
   weekStart: WeekStart;
   workingDays: readonly WeekDay[];
+  showHijriDates: boolean;
 }
 
 export function toWorkingDaysMask(days: readonly WeekDay[]): number {
@@ -62,6 +63,7 @@ export class CompanySettingsRepository {
       timeFormat: values.timeFormat,
       weekStart: values.weekStart,
       workingDaysMask: toWorkingDaysMask(values.workingDays),
+      showHijriDates: values.showHijriDates,
       updatedAt: at,
       updatedBy: actorId,
     };
@@ -98,6 +100,7 @@ export function toSettingsDto(
     workingDays: row
       ? fromWorkingDaysMask(row.workingDaysMask)
       : [...DEFAULT_COMPANY_SETTINGS.workingDays],
+    showHijriDates: row?.showHijriDates ?? DEFAULT_COMPANY_SETTINGS.showHijriDates,
     updatedAt: Math.max(row?.updatedAt.getTime() ?? 0, companyUpdatedAt),
   };
 }

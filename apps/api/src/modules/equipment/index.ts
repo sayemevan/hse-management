@@ -24,7 +24,9 @@ import { EquipmentDirectory } from './equipment-directory';
 import { equipmentInspectionSubject } from './equipment-subject';
 import { equipment, equipmentAssignment, equipmentHold } from './equipment.schema';
 import { registerDashboardSource } from '../../platform/dashboard';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { equipmentCertificateCalendarSource, equipmentInspectionCalendarSource } from './equipment-calendar';
 import { equipmentSearchSource } from './equipment-search';
 import { equipmentDashboardSource } from './equipment-dashboard';
 
@@ -33,6 +35,9 @@ registerReport(equipmentListExport);
 registerReport(equipmentRegisterExport);
 // PLT-44: one source of global search.
 registerSearchSource(equipmentSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(equipmentInspectionCalendarSource);
+registerCalendarSource(equipmentCertificateCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(equipmentDashboardSource);
 

@@ -33,6 +33,8 @@ import {
 import { planRoutes } from '../modules/subscription';
 import { projectWorkforceRoutes, workforceMeRoutes, workforceRoutes } from '../modules/workforce';
 import { actionMeRoutes, projectActionRoutes } from '../modules/action';
+import { activityRoutes } from '../modules/activity';
+import { calendarRoutes } from '../modules/calendar';
 import { syncMeRoutes } from '../modules/sync';
 import {
   inspectionCategoryRoutes,
@@ -172,6 +174,9 @@ export const v1Routes = new Hono<AppEnv>()
   // Sprint 19
   .use('/audit-log', resolveTenant(), requireCompanyContext())
   .use('/audit-log/*', resolveTenant(), requireCompanyContext())
+  .use('/activity', resolveTenant(), requireCompanyContext())
+  .use('/activity/*', resolveTenant(), requireCompanyContext())
+  .use('/calendar/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -241,6 +246,8 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/platform/payments', platformPaymentRoutes)
   .route('/platform/subscriptions', platformSubscriptionRoutes)
   .route('/audit-log', auditLogRoutes)
+  .route('/activity', activityRoutes)
+  .route('/calendar', calendarRoutes)
   .route('/platform/audit-log', platformAuditLogRoutes)
   .route('/platform/companies', platformCompanyRoutes)
   .route('/platform/plans', platformPlanRoutes)

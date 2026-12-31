@@ -23,12 +23,16 @@ import { ActionService } from './action.service';
 import { registerDashboardSource } from '../../platform/dashboard';
 import { registerReport } from '../../platform/reporting';
 import { actionRegisterReport, actionSummaryReport } from './action-list-reports';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { actionCalendarSource } from './action-calendar';
 import { actionSearchSource } from './action-search';
 import { actionDashboardSource } from './action-dashboard';
 
 // PLT-44: one source of global search.
 registerSearchSource(actionSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(actionCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(actionDashboardSource);
 // US-070: its list as an Excel file.

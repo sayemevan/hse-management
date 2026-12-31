@@ -1,0 +1,2 @@
+ALTER TABLE `company_settings` ADD `show_hijri_dates` integer DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE INDEX `activity_entry_company_idx` ON `activity_entry` (`company_id`,`occurred_at`);

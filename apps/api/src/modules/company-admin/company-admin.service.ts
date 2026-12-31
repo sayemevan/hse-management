@@ -169,7 +169,7 @@ export class CompanyAdminService {
     );
     if (current.updatedAt !== input.updatedAt) throw new CompanyChangedError();
 
-    const next = input;
+    const next = { ...input, showHijriDates: input.showHijriDates ?? current.showHijriDates };
     const now = this.deps.clock();
     const work = new UnitOfWork(this.deps.db).add(
       this.settings.upsert(row.id, next, principal.userId, now),
@@ -186,6 +186,7 @@ export class CompanyAdminService {
           timeFormat: next.timeFormat,
           weekStart: next.weekStart,
           workingDays: next.workingDays,
+          showHijriDates: next.showHijriDates,
         },
       }),
     );
@@ -209,6 +210,7 @@ export class CompanyAdminService {
       timeFormat: next.timeFormat,
       weekStart: next.weekStart,
       workingDays: [...next.workingDays],
+      showHijriDates: next.showHijriDates,
       updatedAt: now,
     };
   }

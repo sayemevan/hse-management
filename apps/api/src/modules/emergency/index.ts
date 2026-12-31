@@ -24,7 +24,9 @@ import {
 } from './emergency.schema';
 import { improvementLabel } from './record.service';
 import { registerDashboardSource } from '../../platform/dashboard';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { drillCalendarSource, planReviewCalendarSource } from './emergency-calendar';
 import { drillSearchSource } from './drill-search';
 import { drillDashboardSource } from './drill-dashboard';
 
@@ -32,6 +34,9 @@ import { drillDashboardSource } from './drill-dashboard';
 registerReport(drillListExport);
 // PLT-44: one source of global search.
 registerSearchSource(drillSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(drillCalendarSource);
+registerCalendarSource(planReviewCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(drillDashboardSource);
 

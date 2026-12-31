@@ -1,6 +1,6 @@
 # Sprint 19 — Administration, Notifications & Calendar
 
-**Status: IN PROGRESS.** Specs approved by the Product Owner on 2026-12-31 (D-87), with technical decisions T-175 to T-191 and the proposed answers to open points O-352 to O-387 (D-88). O-382 answers **Q-30** (Hijri calendar).
+**Status: DONE — accepted by the Product Owner on 2026-12-31**, in three parts (D-89, D-90, D-91). The first email through Resend is sent at the first deployment. Specs approved by the Product Owner on 2026-12-31 (D-87), with technical decisions T-175 to T-191 and the proposed answers to open points O-352 to O-387 (D-88). O-382 answers **Q-30** (Hijri calendar).
 
 ## Goal
 
@@ -296,7 +296,7 @@ Built: US-082, US-115, US-083, US-084, PLT-47, US-117, US-116, US-085. Accepted 
 
 ## Implementation notes: Part 2, notifications, 2026-12-31
 
-Built: PLT-48 with T-185, US-071, US-072, US-074, US-073. Waiting for acceptance.
+Built: PLT-48 with T-185, US-071, US-072, US-074, US-073. Accepted by the PO on 2026-12-31 (D-90).
 
 ### Differences from the specs
 
@@ -325,3 +325,33 @@ Built: PLT-48 with T-185, US-071, US-072, US-074, US-073. Waiting for acceptance
 - No email was sent through Resend, and none was opened in a real email program.
 - The load of the job with thousands of people wasn't measured.
 - Lint can't run while `packages/config-eslint` is missing, and code formatting can't be checked: the shared Prettier config is missing too.
+
+## Implementation notes: Part 3, activity center and calendar, 2026-12-31
+
+Built: US-119, US-118. Accepted by the PO on 2026-12-31 (D-91).
+
+### Differences from the specs
+
+| Item                                    | As built                                                                      | Why                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| One more endpoint                       | `GET /activity/options`                                                       | Projects and groups for the filters, and whether the link is shown   |
+| Entries per day in the month            | `GET /calendar/days` has `lines`, 0 to 3                                      | The desktop month shows three lines per day without a second request |
+| Links                                   | An entry links to its record only if this reader may open it                  | Otherwise the link would end on "not found"                          |
+| Investigations                          | Not shown to someone who only reported the event                              | They don't see the investigation in the app either (O-167)           |
+| Own medical check                       | A person sees the expiry of their own, also without `workforce.personal.view` | It is their own record (O-85)                                        |
+| Workers and equipment without a project | Shown to those with the company-wide right when no project is chosen          | They stand in the same lists                                         |
+| "Next 7 days" on the project dashboard  | Leaves out inactive workers, and cancelled and rejected permits               | It uses the calendar's conditions now (T-188)                        |
+| This week on the phone                  | Starts with today; the earlier days follow                                    | "Today first"                                                        |
+| Go to a date                            | A date field next to **Today**                                                | Five years back is too far for the arrows                            |
+
+### Checked
+
+- **Tests**: for the 13 roles the calendar equals the modules' lists and the activity center equals the timelines; the numbers per day equal the entries; permits over midnight; daylight saving; a day with 150 entries; a source that fails; another company and archived projects; Hijri dates of 2026 and 2027.
+- **Speed**, local runtime, 50 projects, 10,000 records of each main type and 200,000 activities: month 132 ms, entries 71 to 92 ms, activity center 31 ms.
+- **Browser**, demo company, desktop in English and 375 px in both languages: day, week, month, filters, Back, arrow keys and Enter, Hijri dates on and off, links from the home screen and the project, the message when loading fails, activity with grouped entries and user entries.
+
+### Not checked
+
+- The message "The calendar needs a connection." wasn't seen in the browser: the test browser can't be taken offline.
+- No reading with a screen reader program.
+- Lint and code formatting, for the same reason as in Part 2.

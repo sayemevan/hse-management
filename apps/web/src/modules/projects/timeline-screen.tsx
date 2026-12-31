@@ -1,15 +1,16 @@
 'use client';
 
 import {
-  ACTIVITY_GROUPS,
+  PROJECT_ACTIVITY_GROUPS,
   ACTIVITY_LONG_VALUE,
   type ActivityEntryDto,
   type ActivityGroup,
   localized,
 } from '@hse/shared';
-import { ClipboardCheck, ClipboardList, Files, Flame, FolderKanban, HardHat, Leaf, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Siren, Truck, Users } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Files, Flame, FolderKanban, HardHat, Leaf, ListChecks, MapPin, MessagesSquare, ShieldAlert, Shirt, Siren, Truck, UserCog, Users } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ const GROUP_ICONS = {
   environment: Leaf,
   emergency: Siren,
   documents: Files,
+  users: UserCog,
 } as const;
 
 /** The sentence of a timeline entry in the reader's language (PLT-18 FR-6; Sprint 8 History). */
@@ -223,7 +225,7 @@ export function TimelineScreen() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('filter')}>
         {chip(null, t('all'))}
-        {ACTIVITY_GROUPS.filter(
+        {PROJECT_ACTIVITY_GROUPS.filter(
           (value) =>
             (value !== 'members' || project.myPermissions.includes('projects.members.view')) &&
             (value !== 'workforce' || project.myPermissions.includes('projects.workforce.view')) &&
@@ -259,6 +261,71 @@ export function TimelineScreen() {
   );
 }
 
+/** The entries under "Today", "Yesterday" and then the date. */
+export function useEntriesByDay<T extends ActivityEntryDto>(
+  items: readonly T[],
+): { label: string; entries: T[] }[] {
+  const t = useTranslations('timeline');
+  const { date } = useDateFormat();
+  const [now] = useState(() => Date.now());
+  const today = date(now);
+  const yesterday = date(now - 24 * 60 * 60 * 1000);
+  const days: { label: string; entries: T[] }[] = [];
+  for (const item of items) {
+    const day = date(item.occurredAt);
+    const label = day === today ? t('today') : day === yesterday ? t('yesterday') : day;
+    const last = days.at(-1);
+    if (last?.label === label) last.entries.push(item);
+    else days.push({ label, entries: [item] });
+  }
+  return days;
+}
+
+/** One line of a timeline. The activity center adds the project and opens the record (US-119). */
+export function TimelineEntry({
+  entry,
+  href,
+  aside,
+  children,
+}: {
+  entry: ActivityEntryDto;
+  href?: string | null;
+  /** Beside the time. */
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
+  const t = useTranslations('timeline');
+  const { dateTime } = useDateFormat();
+  const sentence = useActivitySentence();
+  const Icon = GROUP_ICONS[entry.group];
+  return (
+    <li className="flex gap-3 rounded-xl border border-border p-4">
+      <Icon aria-hidden className="mt-1 size-5 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="break-words">
+          <span className="sr-only">{t('groupLabel', { group: t(`group.${entry.group}`) })}</span>
+          {href ? (
+            <Link href={href} className="font-medium underline-offset-4 hover:underline">
+              {sentence(entry)}
+            </Link>
+          ) : (
+            sentence(entry)
+          )}
+          {entry.actorFormer ? ` ${t('formerUser')}` : ''}
+        </span>
+        <span className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+          {aside}
+          <time dateTime={new Date(entry.occurredAt).toISOString()}>
+            {dateTime(entry.occurredAt)}
+          </time>
+        </span>
+        <Changes entry={entry} />
+        {children}
+      </div>
+    </li>
+  );
+}
+
 /** Entries grouped by day (also the workforce profile History tab, T-56). */
 export function TimelineDays({
   items,
@@ -267,50 +334,16 @@ export function TimelineDays({
   items: ActivityEntryDto[];
   heading?: 'h2' | 'h3';
 }) {
-  const t = useTranslations('timeline');
-  const { date, dateTime } = useDateFormat();
-  const sentence = useActivitySentence();
-  const [now] = useState(() => Date.now());
-  const today = date(now);
-  const yesterday = date(now - 24 * 60 * 60 * 1000);
-  const days: { label: string; entries: ActivityEntryDto[] }[] = [];
-  for (const item of items) {
-    const day = date(item.occurredAt);
-    const label = day === today ? t('today') : day === yesterday ? t('yesterday') : day;
-    const last = days.at(-1);
-    if (last?.label === label) last.entries.push(item);
-    else days.push({ label, entries: [item] });
-  }
+  const days = useEntriesByDay(items);
   return (
     <div className="flex flex-col gap-6">
       {days.map((day) => (
         <section key={day.label} className="flex flex-col gap-2">
           <Heading className="text-sm font-semibold text-muted-foreground">{day.label}</Heading>
           <ol className="flex flex-col gap-2">
-            {day.entries.map((entry) => {
-              const Icon = GROUP_ICONS[entry.group];
-              return (
-                <li key={entry.id} className="flex gap-3 rounded-xl border border-border p-4">
-                  <Icon aria-hidden className="mt-1 size-5 shrink-0 text-muted-foreground" />
-                  <div className="flex flex-1 flex-col gap-1">
-                    <span>
-                      <span className="sr-only">
-                        {t('groupLabel', { group: t(`group.${entry.group}`) })}
-                      </span>
-                      {sentence(entry)}
-                      {entry.actorFormer ? ` ${t('formerUser')}` : ''}
-                    </span>
-                    <time
-                      className="text-sm text-muted-foreground"
-                      dateTime={new Date(entry.occurredAt).toISOString()}
-                    >
-                      {dateTime(entry.occurredAt)}
-                    </time>
-                    <Changes entry={entry} />
-                  </div>
-                </li>
-              );
-            })}
+            {day.entries.map((entry) => (
+              <TimelineEntry key={entry.id} entry={entry} />
+            ))}
           </ol>
         </section>
       ))}

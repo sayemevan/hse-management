@@ -108,6 +108,7 @@ export class UserAdministrationService {
         oldValue: { status: account.status },
         newValue: { status: 'suspended', reason: input.reason, sessionsEnded },
       }),
+      this.told('user.suspended', account),
       ...(await this.tellAdministrators('user.suspended', account)),
     ]);
     return sessionsEnded;
@@ -124,6 +125,7 @@ export class UserAdministrationService {
         oldValue: { status: account.status },
         newValue: { status: 'active' },
       }),
+      this.told('user.reactivated', account),
     ]);
   }
 
@@ -185,6 +187,7 @@ export class UserAdministrationService {
           projectRolesEnded: roles.length,
         },
       }),
+      this.told('user.archived', account),
       ...(await this.tellAdministrators('user.archived', account)),
     ]);
     return sessionsEnded;
@@ -213,6 +216,7 @@ export class UserAdministrationService {
           oldValue: { status: 'archived' },
           newValue: { status: 'active' },
         }),
+        this.told('user.restored', account),
       ]);
     } catch (error) {
       // The unique index on the address decides when two requests arrive together.
@@ -245,6 +249,21 @@ export class UserAdministrationService {
         }),
       )
       .commit();
+  }
+
+  /** US-119 (T-190): the entry for the activity center, never with the reason. */
+  private told(
+    action: 'user.suspended' | 'user.reactivated' | 'user.archived' | 'user.restored',
+    account: UserRow,
+  ): Statement {
+    return new ActivityService(this.ctx.deps.db, this.ctx.deps.clock).entry({
+      action,
+      companyId: this.company.id,
+      entityType: 'user',
+      entityId: account.id,
+      actorUserId: this.principal.userId,
+      snapshot: { memberName: account.fullName },
+    });
   }
 
   /** US-115 FR-2. A lock that has already ended counts as success. */

@@ -119,7 +119,9 @@
     "auditLog": "سجل التدقيق",
     "allSettings": "كل الإعدادات",
     "companies": "الشركات",
-    "plans": "الباقات والأسعار"
+    "plans": "الباقات والأسعار",
+    "activity": "النشاط",
+    "calendar": "التقويم"
   },
   "changePassword": {
     "title": "تغيير كلمة المرور",
@@ -841,7 +843,9 @@
     "workingDays": "أيام العمل",
     "noWorkingDay": "اختر يوم عمل واحدًا على الأقل.",
     "save": "حفظ التفضيلات",
-    "saving": "جارٍ الحفظ…"
+    "saving": "جارٍ الحفظ…",
+    "showHijriDates": "إظهار التواريخ الهجرية",
+    "showHijriDatesHint": "تاريخ ثانٍ على كل يوم في التقويم، بحسب تقويم أم القرى."
   },
   "companyInfo": {
     "pageTitle": "الشركة",
@@ -2027,7 +2031,8 @@
       "equipment": "المعدات",
       "environment": "البيئة",
       "emergency": "الطوارئ",
-      "documents": "المستندات"
+      "documents": "المستندات",
+      "users": "المستخدمون"
     },
     "empty": "لم يحدث شيء في هذا المشروع بعد.",
     "loadMore": "عرض المزيد",
@@ -2326,7 +2331,13 @@
       "document_restored": "استعاد {actor} المستند {document}.",
       "inspection_pdf_made": "أعدّ {actor} ملف PDF للتفتيش {inspection}.",
       "safety_event_pdf_made": "أعدّ {actor} ملف PDF لحدث السلامة {event}.",
-      "document_expiry_changed": "{hasExpiry, select, yes {حدّد {actor} تاريخ انتهاء {document} في {expiry}.} other {أزال {actor} تاريخ انتهاء {document}.}}"
+      "document_expiry_changed": "{hasExpiry, select, yes {حدّد {actor} تاريخ انتهاء {document} في {expiry}.} other {أزال {actor} تاريخ انتهاء {document}.}}",
+      "user_invited": "دعا {actor} {member} ({role}).",
+      "user_joined": "قبل {member} الدعوة.",
+      "user_suspended": "أوقف {actor} حساب {member}.",
+      "user_reactivated": "أعاد {actor} تفعيل حساب {member}.",
+      "user_archived": "أرشف {actor} حساب {member}.",
+      "user_restored": "استعاد {actor} حساب {member}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -6690,8 +6701,10 @@
       "includedMine": "{count, plural, one {مشروع واحد يمكنك عرضه} two {مشروعان يمكنك عرضهما} few {# مشاريع يمكنك عرضها} many {# مشروعًا يمكنك عرضها} other {# مشروع يمكنك عرضها}}",
       "byProject": "حسب المشروع",
       "project": "المشروع",
-      "none": "لا توجد مشاريع بهذه الحالة."
-    }
+      "none": "لا توجد مشاريع بهذه الحالة.",
+      "activity": "آخر النشاطات"
+    },
+    "calendar": "فتح التقويم"
   },
   "reports": {
     "names": {
@@ -7254,7 +7267,8 @@
       "contactEmail": "بريد جهة الاتصال",
       "verdict": "الحكم",
       "verifiedInSameStep": "التحقق في الخطوة نفسها",
-      "inApp": "في التطبيق"
+      "inApp": "في التطبيق",
+      "showHijriDates": "التواريخ الهجرية"
     },
     "actions": {
       "auth_login_succeeded": "تسجيل دخول",
@@ -7697,5 +7711,105 @@
       "subscription": "خطة الشركة ومدفوعاتها.",
       "reports": "التقارير التي طلبتها جاهزة أو تعذر إنشاؤها."
     }
+  },
+  "activity": {
+    "title": "النشاط",
+    "intro": "ما حدث في مشاريعك، الأحدث أولًا.",
+    "group": "الموضوع",
+    "project": "المشروع",
+    "person": "الشخص",
+    "period": "الفترة",
+    "archived": "مؤرشف",
+    "empty": "لم يحدث شيء بعد.",
+    "noTimeline": "ليس لديك مشروع له سجل زمني.",
+    "noMatch": "لا شيء يطابق عوامل التصفية هذه.",
+    "clearFilters": "مسح عوامل التصفية",
+    "periodTooLong": "اختر فترة لا تتجاوز سنة واحدة.",
+    "together": "{count, plural, one {تغيير آخر} two {تغييران آخران} few {# تغييرات أخرى} many {# تغييرًا آخر} other {# تغيير آخر}}"
+  },
+  "calendar": {
+    "title": "التقويم",
+    "intro": "ما هو مخطط أو مستحق أو قارب على الانتهاء.",
+    "scopeLabel": "لمن البنود",
+    "scope": {
+      "mine": "الخاصة بي",
+      "projects": "كل مشاريعي"
+    },
+    "viewLabel": "العرض",
+    "view": {
+      "day": "يوم",
+      "week": "أسبوع",
+      "month": "شهر"
+    },
+    "today": "اليوم",
+    "goTo": "الانتقال إلى تاريخ",
+    "previous": {
+      "day": "اليوم السابق",
+      "week": "الأسبوع السابق",
+      "month": "الشهر السابق"
+    },
+    "next": {
+      "day": "اليوم التالي",
+      "week": "الأسبوع التالي",
+      "month": "الشهر التالي"
+    },
+    "weekOf": "{from} – {to} {year}",
+    "typeFilter": "النوع",
+    "project": "المشروع",
+    "type": {
+      "inspections": "التفتيش",
+      "permits": "التصاريح",
+      "risk_assessments": "تقييمات المخاطر",
+      "toolbox_talks": "الأحاديث التوعوية",
+      "drills": "تمارين الطوارئ",
+      "actions": "الإجراءات",
+      "investigations": "التحقيقات",
+      "worker_records": "التدريب والشهادات",
+      "equipment_inspections": "عمليات فحص المعدات",
+      "equipment_certificates": "شهادات المعدات",
+      "documents": "المستندات",
+      "projects": "المشاريع وخطط الطوارئ"
+    },
+    "kind": {
+      "inspection": "تفتيش",
+      "permit": "تصريح",
+      "risk_assessment_review": "مراجعة تقييم مخاطر",
+      "toolbox_talk": "حديث توعوي",
+      "drill": "تمرين طوارئ",
+      "action_due": "إجراء مستحق",
+      "investigation_due": "تحقيق مستحق",
+      "worker_record": "انتهاء سجل عامل",
+      "equipment_inspection": "فحص معدة مستحق",
+      "equipment_certificate": "انتهاء شهادة معدة",
+      "document_expiry": "انتهاء مستند",
+      "project_end": "الانتهاء المتوقع",
+      "emergency_plan_review": "مراجعة خطة الطوارئ"
+    },
+    "recordKind": {
+      "training": "انتهاء تدريب",
+      "certificate": "انتهاء شهادة",
+      "medical": "انتهاء فحص طبي",
+      "document": "انتهاء مستند شخصي"
+    },
+    "state": {
+      "overdue": "متأخر",
+      "done": "منجز",
+      "expired": "منتهٍ"
+    },
+    "allDay": "طوال اليوم",
+    "from": "من {time}",
+    "until": "حتى {time}",
+    "between": "{from} – {to}",
+    "dayWithCount": "{day}، {count, plural, =0 {لا بنود} one {بند واحد} two {بندان} few {# بنود} many {# بندًا} other {# بند}}",
+    "dayOff": "ليس يوم عمل",
+    "more": "+{count} أخرى",
+    "emptyDay": "لا شيء في هذا اليوم.",
+    "emptyWeek": "لا شيء في هذا الأسبوع.",
+    "loadMore": "تحميل المزيد",
+    "refresh": "تحديث",
+    "offline": "يحتاج التقويم إلى اتصال بالإنترنت.",
+    "failed": "تعذّر تحميل التقويم.",
+    "unavailable": "تعذّر تحميل: {parts}.",
+    "separator": "، "
   }
 }

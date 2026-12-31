@@ -4,7 +4,7 @@
 | -------- | ------------------------------------------------------------------------------------------- |
 | Epic     | Doc 31 — Epic 16 "Calendar" (new story, O-353)                                              |
 | Priority | Should                                                                                      |
-| Status   | Approved                                                                                    |
+| Status   | Done (accepted 2026-12-31)                                                                  |
 | Sources  | Doc 01 §7, Doc 31; US-013; US-097, US-109; T-158, T-171, T-187 – T-189; O-380 – O-383, Q-30 |
 
 ## Business Goal

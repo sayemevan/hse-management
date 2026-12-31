@@ -43,6 +43,7 @@ export * from './emergency/emergency-contracts';
 export * from './emergency/emergency-seeds';
 export * from './environment/environment-contracts';
 export * from './environment/environment-seeds';
+export * from './calendar/calendar-contracts';
 export * from './documents/document-contracts';
 export * from './documents/document-seeds';
 export * from './equipment/equipment-contracts';

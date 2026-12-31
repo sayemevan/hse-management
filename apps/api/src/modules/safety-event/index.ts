@@ -30,13 +30,17 @@ import { onRecommendationActionChanged } from "./safety-event-workflow";
 import { registerDashboardSource } from "../../platform/dashboard";
 import { safetyEventRegisterReport, safetyEventSummaryReport } from "./safety-event-list-reports";
 import { registerReport } from "../../platform/reporting";
+import { registerCalendarSource } from "../../platform/calendar";
 import { registerSearchSource } from "../../platform/search";
+import { investigationCalendarSource } from "./investigation-calendar";
 import { safetyEventRecordReport } from "./safety-event-report";
 import { safetyEventSearchSource } from "./safety-event-search";
 import { safetyEventDashboardSource } from "./safety-event-dashboard";
 
 // PLT-44: one source of global search.
 registerSearchSource(safetyEventSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(investigationCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(safetyEventDashboardSource);
 // US-070: its list as an Excel file.

@@ -33,12 +33,16 @@ import { controlLabel } from "./risk-assessment-workflow";
 import { registerDashboardSource } from "../../platform/dashboard";
 import { registerReport } from "../../platform/reporting";
 import { riskAssessmentRegisterReport } from "./risk-assessment-list-report";
+import { registerCalendarSource } from "../../platform/calendar";
 import { registerSearchSource } from "../../platform/search";
+import { riskAssessmentCalendarSource } from "./risk-assessment-calendar";
 import { riskAssessmentSearchSource } from "./risk-assessment-search";
 import { riskAssessmentDashboardSource } from "./risk-assessment-dashboard";
 
 // PLT-44: one source of global search.
 registerSearchSource(riskAssessmentSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(riskAssessmentCalendarSource);
 // PLT-46: its figures on the dashboards.
 registerDashboardSource(riskAssessmentDashboardSource);
 // US-070: its list as an Excel file.

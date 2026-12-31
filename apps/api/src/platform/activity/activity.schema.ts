@@ -22,6 +22,8 @@ export const activityEntry = sqliteTable(
   },
   (table) => [
     index('activity_entry_project_idx').on(table.projectId, table.occurredAt),
+    // US-119: the activity center reads across projects.
+    index('activity_entry_company_idx').on(table.companyId, table.occurredAt),
     index('activity_entry_entity_idx').on(table.entityType, table.entityId, table.occurredAt),
   ],
 );

@@ -6,7 +6,7 @@ import { equipment } from './equipment.schema';
 const onProjectColumn = sql.raw('a.project_id');
 
 /** The current assignments this reader may see, narrowed to some projects. */
-function assigned(viewer: SearchViewer, projectIds?: readonly string[]): SQL | null {
+export function assigned(viewer: SearchViewer, projectIds?: readonly string[]): SQL | null {
   const allowed = viewer.company.has('equipment.manage')
     ? sql`1`
     : acrossProjects(viewer, onProjectColumn, (granted) => granted.has('projects.equipment.view'));

@@ -4,7 +4,7 @@
 | -------- | ----------------------------------------------------------------------------- |
 | Epic     | Epic 11 — Notifications (Doc 14); Doc 31 — Epic 16                            |
 | Priority | Must                                                                          |
-| Status   | Done (2026-12-31), waiting for acceptance                                     |
+| Status   | Done (accepted 2026-12-31)                                                    |
 | Sources  | D-10, D-21, D-33; ADR-002; Doc 31; PLT-05, PLT-48; O-61, O-114; O-374 – O-376 |
 
 ## Business Goal

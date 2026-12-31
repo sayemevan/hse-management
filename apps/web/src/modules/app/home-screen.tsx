@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  Activity,
   Building2,
+  CalendarDays,
   ChartColumn,
   ChevronDown,
   ChevronRight,
@@ -36,6 +38,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/modules/auth/auth-provider';
 import { hasPermission } from '@/modules/auth/require-permission';
+import { useHasActivity } from '@/modules/activity/activity.service';
 import { MyDay } from '@/modules/dashboard/my-day';
 import { useMayReport } from '@/modules/reports/report-ui';
 import { isSystemOwner } from '@/modules/platform/require-system-owner';
@@ -81,9 +84,13 @@ export function HomeScreen() {
 
   // Sprint 5: every company user has a projects list (filtered by the API, PLT-16).
   const mayReport = useMayReport();
+  const hasActivity = useHasActivity();
   const workLinks = company
     ? [
         { href: '/projects', label: t('home.projects'), Icon: FolderKanban },
+        // Sprint 19 (US-118, US-119)
+        { href: '/calendar', label: t('home.calendar'), Icon: CalendarDays },
+        ...(hasActivity ? [{ href: '/activity', label: t('home.activity'), Icon: Activity }] : []),
         // Sprint 10 (US-033): works offline too.
         { href: '/inspections', label: t('home.myInspections'), Icon: ClipboardCheck },
         { href: '/safety-events', label: t('home.myReports'), Icon: ShieldAlert },

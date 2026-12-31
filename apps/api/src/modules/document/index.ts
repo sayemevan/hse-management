@@ -11,11 +11,15 @@
 import { sql } from 'drizzle-orm';
 
 import { registerHiddenActivity } from '../../platform/activity';
+import { registerCalendarSource } from '../../platform/calendar';
 import { registerSearchSource } from '../../platform/search';
+import { documentCalendarSource } from './document-calendar';
 import { documentSearchSource } from './document-search';
 
 // PLT-44: one source of global search.
 registerSearchSource(documentSearchSource);
+// US-118: its entries in the calendar.
+registerCalendarSource(documentCalendarSource);
 
 // PLT-43: nothing about a restricted document on the timeline, entries from before included.
 registerHiddenActivity(

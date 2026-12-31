@@ -17,6 +17,7 @@ import { useCallback } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
+import { useHasActivity } from '@/modules/activity/activity.service';
 import { ProjectStatusBadge } from '@/modules/projects/project-status-badge';
 
 import { Chart } from './chart';
@@ -39,6 +40,7 @@ export function OverviewScreen() {
     `company:${status}:${sort}`,
   );
   const { value } = state;
+  const hasActivity = useHasActivity();
 
   const set = (next: { statuses?: readonly ProjectStatus[]; sort?: string }) => {
     const query = new URLSearchParams();
@@ -54,7 +56,17 @@ export function OverviewScreen() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h1 className="text-2xl font-semibold">{t('overview.title')}</h1>
-        <Freshness state={state} />
+        <div className="flex flex-wrap items-center gap-x-4">
+          {hasActivity ? (
+            <Link
+              href="/activity"
+              className="inline-flex min-h-12 items-center font-medium text-primary underline-offset-4 hover:underline print:hidden"
+            >
+              {t('overview.activity')}
+            </Link>
+          ) : null}
+          <Freshness state={state} />
+        </div>
       </div>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2 print:hidden">
         <fieldset className="flex flex-wrap gap-x-4">

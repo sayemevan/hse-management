@@ -14,6 +14,7 @@ import {
   waitingOf,
 } from '../../platform/dashboard';
 import { inJson } from '../../platform/search';
+import { standingPermits } from './permit-calendar';
 import { permit } from './permit.schema';
 import { permitFilter, permitsToSign, permitVisibility } from './permit.service';
 
@@ -87,6 +88,7 @@ export const permitDashboardSource: DashboardSource = {
             and(
               eq(permit.companyId, input.viewer.companyId),
               eq(permit.status, 'active'),
+              standingPermits(),
               sql`${permit.endsAt} > ${input.now} and ${permit.endsAt} < ${end}`,
               seen,
             ),
