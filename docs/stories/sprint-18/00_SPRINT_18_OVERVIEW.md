@@ -1,6 +1,6 @@
 # Sprint 18 — Dashboards & Reports
 
-**Status: IN PROGRESS.** Approved by the Product Owner on 2026-12-31 (D-83), including technical decisions T-164 to T-174 and the proposed answers to open points O-328 to O-351 (D-84). O-330 answers **Q-33** (report look) and O-331 answers **Q-34** (scheduled reports).
+**Status: DONE — accepted by the Product Owner on 2026-12-31 (D-86).** The PDF test at Cloudflare is made at the first deployment. Approved by the Product Owner on 2026-12-31 (D-83), including technical decisions T-164 to T-174 and the proposed answers to open points O-328 to O-351 (D-84). O-330 answers **Q-33** (report look) and O-331 answers **Q-34** (scheduled reports).
 
 ## Goal
 
