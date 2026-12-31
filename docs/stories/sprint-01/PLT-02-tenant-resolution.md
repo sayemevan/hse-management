@@ -41,6 +41,8 @@ The system shall:
 4. Check that an authenticated user belongs to the resolved company (D-08: one company per user). A token issued on one subdomain is rejected on another.
 5. Cache slug lookups in KV for at most 5 minutes; changing a company's status clears the cache entry.
 
+6. Read the company address in the configured form (D-85): `<slug>.<base-domain>` or `<slug>-<base-domain>` (`acme-hse.example.com` for the base domain `hse.example.com`). Only the configured form resolves. Links in emails and the registration form use the same setting.
+
 ## Validation Rules
 
 - Slug format per D-16: 3–30 characters, lowercase letters, digits and hyphens, not starting or ending with a hyphen.

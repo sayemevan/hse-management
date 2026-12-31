@@ -1,20 +1,25 @@
-import { isValidSlug } from '@hse/shared';
+import { type CompanyHostSeparator, isValidSlug } from '@hse/shared';
 
 export type HostResolution =
   { kind: 'platform' } | { kind: 'company'; slug: string } | { kind: 'unknown' };
 
 /**
  * Maps a request host to its context (PLT-02):
- * `<base>` and `www.<base>` → platform; `<slug>.<base>` → company; anything else → unknown.
+ * `<base>` and `www.<base>` → platform; `<slug><separator><base>` → company (D-85);
+ * anything else → unknown.
  * Ports are ignored. Only one subdomain level is allowed.
  */
-export function resolveHost(host: string | undefined, baseDomain: string): HostResolution {
+export function resolveHost(
+  host: string | undefined,
+  baseDomain: string,
+  separator: CompanyHostSeparator,
+): HostResolution {
   if (!host) return { kind: 'unknown' };
 
   const hostname = stripPort(host.trim().toLowerCase());
   if (hostname === baseDomain || hostname === `www.${baseDomain}`) return { kind: 'platform' };
 
-  const suffix = `.${baseDomain}`;
+  const suffix = `${separator}${baseDomain}`;
   if (!hostname.endsWith(suffix)) return { kind: 'unknown' };
 
   const slug = hostname.slice(0, -suffix.length);

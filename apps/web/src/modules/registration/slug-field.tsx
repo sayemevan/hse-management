@@ -1,6 +1,12 @@
 'use client';
 
-import { isValidSlug, RESERVED_SLUGS, SLUG_RULES, type SlugAvailabilityDto } from '@hse/shared';
+import {
+  companyHost,
+  isValidSlug,
+  RESERVED_SLUGS,
+  SLUG_RULES,
+  type SlugAvailabilityDto,
+} from '@hse/shared';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -8,6 +14,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { FormField } from '@/components/form/form-field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { useTenant } from '@/modules/tenant/tenant-provider';
 import { cn } from '@/utils/cn';
 
 import { registrationService } from './registration.service';
@@ -56,6 +63,9 @@ export function SlugField({
     () => window.location.host,
     () => '',
   );
+  const tenantState = useTenant();
+  const separator =
+    (tenantState.status === 'ready' ? tenantState.tenant.companyHostSeparator : undefined) ?? '.';
   const [availability, setAvailability] = useState<Availability>({ state: 'idle' });
 
   useEffect(() => {
@@ -97,7 +107,7 @@ export function SlugField({
     return { tone: 'busy', text: t('slugStatus.checking') };
   })();
 
-  const address = `${slug || t('slugPlaceholder')}.${baseHost}`;
+  const address = companyHost(slug || t('slugPlaceholder'), baseHost, separator);
 
   return (
     <FormField

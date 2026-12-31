@@ -1,6 +1,8 @@
 import { type TenantDto } from '@hse/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { loadConfig } from '../../src/config/config';
+import { companyUrl } from '../../src/core/http/public-urls';
 import { resolveHost } from '../../src/modules/company/tenant-host';
 import { TestClient } from '../support/http';
 import { seedCompany, seedUser } from '../support/seed';
@@ -24,7 +26,7 @@ describe('resolveHost (PLT-02)', () => {
     ['abc.localhost', { kind: 'company', slug: 'abc' }],
     [`${'x'.repeat(30)}.localhost`, { kind: 'company', slug: 'x'.repeat(30) }],
   ])('%s', (host, expected) => {
-    expect(resolveHost(host, 'localhost')).toEqual(expected);
+    expect(resolveHost(host, 'localhost', '.')).toEqual(expected);
   });
 
   it.each([
@@ -37,7 +39,26 @@ describe('resolveHost (PLT-02)', () => {
     '-acme.localhost',
     undefined,
   ])('rejects %s', (host) => {
-    expect(resolveHost(host, 'localhost')).toEqual({ kind: 'unknown' });
+    expect(resolveHost(host, 'localhost', '.')).toEqual({ kind: 'unknown' });
+  });
+
+  it.each([
+    ['hse.example.com', { kind: 'platform' }],
+    ['acme-hse.example.com', { kind: 'company', slug: 'acme' }],
+    ['ACME-hse.example.com:443', { kind: 'company', slug: 'acme' }],
+    ['al-noor-hse.example.com', { kind: 'company', slug: 'al-noor' }],
+    // A slug that itself ends in "-hse" keeps it: only the last suffix is the base domain.
+    ['acme-hse-hse.example.com', { kind: 'company', slug: 'acme-hse' }],
+    // Other sites on the same parent domain, reserved slugs and the "." form are not companies.
+    ['example.com', { kind: 'unknown' }],
+    ['shop.example.com', { kind: 'unknown' }],
+    ['acmehse.example.com', { kind: 'unknown' }],
+    ['-hse.example.com', { kind: 'unknown' }],
+    ['admin-hse.example.com', { kind: 'unknown' }],
+    ['acme.hse.example.com', { kind: 'unknown' }],
+    ['a.acme-hse.example.com', { kind: 'unknown' }],
+  ])('with "-" as separator: %s', (host, expected) => {
+    expect(resolveHost(host, 'hse.example.com', '-')).toEqual(expected);
   });
 });
 
@@ -67,7 +88,7 @@ describe('GET /tenant', () => {
       'GET',
       '/tenant',
     );
-    expect(result.body.data).toEqual({ context: 'platform' });
+    expect(result.body.data).toEqual({ context: 'platform', companyHostSeparator: '.' });
   });
 
   it.each(['pending_verification', 'suspended'] as const)(
@@ -94,6 +115,45 @@ describe('GET /tenant', () => {
     // Without trust, the API falls back to the Host header, which the test runtime doesn't set.
     const result = await client.call('GET', '/tenant');
     expect(result.status).toBe(404);
+  });
+});
+
+describe('companies at <slug>-<base domain> (D-85)', () => {
+  const vars = {
+    BASE_DOMAIN: 'hse.example.com',
+    COMPANY_HOST_SEPARATOR: '-',
+    PLATFORM_URL: 'https://hse.example.com',
+  };
+
+  it('serves each company on its own address only', async () => {
+    const env = { ...harness.env, ...vars };
+    const companyA = await seedCompany(harness.env);
+    const companyB = await seedCompany(harness.env);
+    const userA = await seedUser(harness.env, { companyId: companyA.id });
+
+    const platform = await new TestClient(env, 'hse.example.com').call<TenantDto>('GET', '/tenant');
+    expect(platform.body.data).toEqual({ context: 'platform', companyHostSeparator: '-' });
+
+    const clientA = new TestClient(env, `${companyA.slug}-hse.example.com`);
+    const profile = await clientA.call<TenantDto>('GET', '/tenant');
+    expect(profile.body.data.company?.name).toBe(`Company ${companyA.slug}`);
+    expect((await clientA.login(userA.email, userA.password)).status).toBe(200);
+
+    const clientB = new TestClient(env, `${companyB.slug}-hse.example.com`);
+    const crossed = await clientB.call('GET', '/auth/me', { token: clientA.accessToken });
+    expect(crossed.status).toBe(403);
+    expect(crossed.body.error.code).toBe('TENANT_ACCESS_DENIED');
+  });
+
+  it('writes links in both forms', () => {
+    const local = loadConfig(harness.env);
+    expect(companyUrl(local, 'acme', '/login')).toBe('http://acme.localhost:3000/login');
+    const hosted = loadConfig({ ...harness.env, ...vars });
+    expect(companyUrl(hosted, 'acme', '/login')).toBe('https://acme-hse.example.com/login');
+  });
+
+  it('refuses any other separator', () => {
+    expect(() => loadConfig({ ...harness.env, COMPANY_HOST_SEPARATOR: '_' })).toThrow();
   });
 });
 

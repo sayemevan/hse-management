@@ -31,7 +31,7 @@
 | Method & path                       | Auth   | Story  | Notes                                                                                                             |
 | ----------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------- |
 | `GET /health`                       | —      | —      | Liveness probe; tenant-agnostic                                                                                   |
-| `GET /tenant`                       | —      | PLT-02 | `{ context, company?: { name, logoUrl, defaultLanguage, timeZone } }`; 404 `TENANT_NOT_FOUND`                     |
+| `GET /tenant`                       | —      | PLT-02 | `{ context, company?: { name, logoUrl, defaultLanguage, timeZone }, companyHostSeparator? }` (the separator on the platform only, D-85); 404 `TENANT_NOT_FOUND`                     |
 | `POST /auth/login`                  | —      | US-001 | Body `{ email, password }` → `{ accessToken, accessTokenExpiresAt, user }` + refresh cookie. Rate-limited per IP. |
 | `POST /auth/refresh`                | cookie | US-001 | Rotates the refresh token → `{ accessToken, accessTokenExpiresAt }`. Rate-limited per IP.                         |
 | `POST /auth/logout`                 | cookie | US-004 | Idempotent; clears the cookie                                                                                     |

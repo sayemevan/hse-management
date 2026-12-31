@@ -49,7 +49,20 @@ The API and the web app share every host. In each environment:
 - Workers routes `*.<base-domain>/api/*` and `<base-domain>/api/*` → `hse-api`;
 - everything else → `hse-web`.
 
-Set `BASE_DOMAIN`, and keep `TRUST_FORWARDED_HOST=false` outside local development (the API refuses `true` in production).
+That is for `COMPANY_HOST_SEPARATOR="."` (`acme.<base-domain>`), which suits a domain of its own.
+
+### On a subdomain of another site (D-85)
+
+For `hse.amarform.com` with companies at `<slug>-hse.amarform.com`, set `BASE_DOMAIN=hse.amarform.com`, `PLATFORM_URL=https://hse.amarform.com` and `COMPANY_HOST_SEPARATOR="-"`. Then, in the `amarform.com` zone:
+
+- proxied DNS for `hse`, and a proxied wildcard `*`. DNS has no `*-hse` wildcard; without `*`, every company needs its own record. Names with their own record keep it. Check first that the site doesn't already use a wildcard.
+- Workers routes `hse.amarform.com/api/*` and `*-hse.amarform.com/api/*` → `hse-api`; `hse.amarform.com/*` and `*-hse.amarform.com/*` → `hse-web`. Never `*.amarform.com/*`, which would take over the other site's subdomains.
+- **Not tried at Cloudflare yet**: confirm with one test company that the `*-hse` routes match and that the other subdomains still answer as before.
+- The free certificate covers one level (`*.amarform.com`), so it covers these addresses.
+
+Changing the base domain or the separator later changes every company's address: people sign in and install the app again, unsent offline work must be synced before, and old links need a redirect.
+
+Set `BASE_DOMAIN` and `COMPANY_HOST_SEPARATOR`, and keep `TRUST_FORWARDED_HOST=false` outside local development (the API refuses `true` in production).
 
 ## Provisioning checklist (per environment)
 
@@ -58,7 +71,7 @@ Set `BASE_DOMAIN`, and keep `TRUST_FORWARDED_HOST=false` outside local developme
 3. `npx wrangler kv namespace create hse-cache-<env>`
 4. `npx wrangler queues create hse-jobs-<env>`
 5. Secrets: `npx wrangler secret put JWT_SECRET --env <env>`, then the same for `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY`.
-6. Set `vars` for the environment (`APP_ENV`, `LOG_LEVEL`, `BASE_DOMAIN`, `PLATFORM_URL`, `EMAIL_PROVIDER=resend`, `EMAIL_FROM`, `BOT_CHECK=turnstile`, session, lockout and registration values, …), and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the web build.
+6. Set `vars` for the environment (`APP_ENV`, `LOG_LEVEL`, `BASE_DOMAIN`, `COMPANY_HOST_SEPARATOR`, `PLATFORM_URL`, `EMAIL_PROVIDER=resend`, `EMAIL_FROM`, `BOT_CHECK=turnstile`, session, lockout and registration values, …), and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the web build.
 7. Apply migrations: `npx wrangler d1 migrations apply DB --env <env> --remote`.
 8. Create the first System Owner: `npm run bootstrap:system-owner --workspace @hse/api -- --env <env>` (PLT-04).
 

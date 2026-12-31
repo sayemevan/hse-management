@@ -14,7 +14,10 @@ export const tenantRoutes = new Hono<AppEnv>().get('/', (c) => {
   const tenant = c.get('tenant');
   const body: TenantDto =
     tenant.kind === 'platform'
-      ? { context: 'platform' }
+      ? {
+          context: 'platform',
+          companyHostSeparator: c.get('config').tenancy.companyHostSeparator,
+        }
       : {
           context: 'company',
           company: {

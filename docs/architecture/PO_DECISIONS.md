@@ -190,6 +190,12 @@ Answers to [DOCUMENTATION_REVIEW.md](DOCUMENTATION_REVIEW.md). Decided 2026-11-1
 | D-84 | Open points O-328 to O-351 accepted with the proposed answers. In particular: US-065 delivers US-023, and US-113 and US-114 added (O-328); one sprint (O-329); one plain PDF layout with the company logo, answering **Q-33**, with a sample for the PO before the reports are built (O-330); scheduled reports later, answering **Q-34** (O-331); fourteen reports (O-335); periods up to 366 days (O-336); tables naming inspectors and action owners only for `.manage` holders, no ranking (O-337); no injury rates, because hours worked aren’t recorded (O-338); no medical, injury or witness data in reports (O-339); 1,000 rows in a PDF and 20,000 in Excel (O-340); finished reports kept **12 months** (O-341), for the person who made them only (O-342), outside the storage quota (O-343); three permissions, none for the Client by default (O-344); reports allowed in read-only mode (O-345); no CSV (O-346); Cloudflare Browser Run as PDF service (O-348); PDFs of one inspection, safety event or permit (O-349); online only (O-351). |
 | D-86 | Sprint 18 **accepted as built** on 2026-12-31, including the differences from the specs listed in the [overview](../stories/sprint-18/00_SPRINT_18_OVERVIEW.md) (among them: the page named "My report files"; an event PDF once its severity is decided; a PDF of a cancelled inspection only when it had been started; Cloudflare Images for reducing photos; an Excel export of its own for each of 12 lists), five Arabic words changed in the whole app (hazard, voided, high, failed, needs attention) and the known gaps (**PDFs work in development only: the test with Cloudflare Browser Run is made at the first deployment**; lint still can’t run; the Arabic texts not yet read by a native speaker who knows the trade). |
 
+## Company addresses (2026-12-31)
+
+| ID   | Decision |
+| ---- | -------- |
+| D-85 | **First deployment on a subdomain of `amarform.com`, on Cloudflare** (answers F-01a, amends D-06 and D-26): the platform at `hse.amarform.com`, each company at `<slug>-hse.amarform.com`. One subdomain level is covered by Cloudflare's free certificate; `<slug>.hse.amarform.com` is not. The form is a setting, `COMPANY_HOST_SEPARATOR` (`-` or `.`), so an own domain can later use `<slug>.<domain>`. Development stays on `<slug>.localhost`. |
+
 ## Still open
 
 - **F-08** Terms of Service and Privacy Policy texts (O-14), needed before go-live.

@@ -7,6 +7,7 @@ export const TEST_VARS: EnvVars = {
   LOG_LEVEL: 'error',
   CORS_ALLOWED_ORIGINS: 'http://localhost:3000',
   BASE_DOMAIN: 'localhost',
+  COMPANY_HOST_SEPARATOR: '.',
   TRUST_FORWARDED_HOST: 'true',
   TENANT_CACHE_TTL_SECONDS: '300',
   JWT_SECRET: 'test-secret-that-is-long-enough-for-hs256-signing',

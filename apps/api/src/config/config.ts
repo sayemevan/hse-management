@@ -1,3 +1,5 @@
+import type { CompanyHostSeparator } from '@hse/shared';
+
 import { ConfigurationError } from '../core/errors/app-error';
 import type { LogLevel } from '../core/logging/logger';
 import { type APP_ENVIRONMENTS, envSchema, type EnvVars } from './env.schema';
@@ -13,6 +15,7 @@ export interface AppConfig {
   };
   readonly tenancy: {
     readonly baseDomain: string;
+    readonly companyHostSeparator: CompanyHostSeparator;
     readonly trustForwardedHost: boolean;
     readonly cacheTtlSeconds: number;
   };
@@ -118,6 +121,7 @@ export function loadConfig(env: EnvVars): AppConfig {
     cors: { allowedOrigins: values.CORS_ALLOWED_ORIGINS },
     tenancy: {
       baseDomain: values.BASE_DOMAIN,
+      companyHostSeparator: values.COMPANY_HOST_SEPARATOR,
       trustForwardedHost: values.TRUST_FORWARDED_HOST,
       cacheTtlSeconds: values.TENANT_CACHE_TTL_SECONDS,
     },

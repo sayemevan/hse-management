@@ -14,6 +14,7 @@ Local email uses `EMAIL_PROVIDER=log`: every email, including verification and r
 | Variable                                                                      | Purpose                                                                                    |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `PLATFORM_URL`                                                                | Public base-domain URL used in email links                                                 |
+| `COMPANY_HOST_SEPARATOR` (`.` or `-`)                                         | Company addresses: `acme.<base>` or `acme-<base>` (D-85)                                   |
 | `EMAIL_PROVIDER` (`log` or `resend`), `EMAIL_FROM`, `RESEND_API_KEY` (secret) | Email sending (PLT-05)                                                                     |
 | `BOT_CHECK` (`turnstile` or `disabled`), `TURNSTILE_SECRET_KEY` (secret)      | Bot check on the public registration form (T-11); `disabled` only in development and tests |
 | `TRIAL_DAYS`                                                                  | Trial length on approval (D-29)                                                            |

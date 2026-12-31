@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { TenantSubscriptionDto } from '../billing/subscription-contracts';
 import type { CompanySettingsDto } from '../company/company-contracts';
 import { isTimeZone } from '../geo/countries';
+import type { CompanyHostSeparator } from '../tenancy/company-host';
 import { phoneSchema } from '../contact/phone';
 import { PASSWORD_POLICY, newPasswordSchema } from './password-policy';
 
@@ -104,6 +105,8 @@ export interface SessionDto {
 
 export interface TenantDto {
   context: 'platform' | 'company';
+  /** Platform only: how company addresses are formed, for the registration form (D-85). */
+  companyHostSeparator?: CompanyHostSeparator;
   company?: {
     name: string;
     logoUrl: string | null;

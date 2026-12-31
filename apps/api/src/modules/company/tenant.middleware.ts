@@ -25,7 +25,8 @@ export function createCompanyDirectory(c: Context<AppEnv>): CompanyDirectory {
  */
 export const resolveTenant = () =>
   createMiddleware<AppEnv>(async (c, next) => {
-    const resolution = resolveHost(requestHost(c), c.get('config').tenancy.baseDomain);
+    const { baseDomain, companyHostSeparator } = c.get('config').tenancy;
+    const resolution = resolveHost(requestHost(c), baseDomain, companyHostSeparator);
 
     if (resolution.kind === 'platform') {
       c.set('tenant', { kind: 'platform' });

@@ -1,3 +1,4 @@
+import { COMPANY_HOST_SEPARATORS } from '@hse/shared';
 import { z } from 'zod';
 
 import { LOG_LEVELS } from '../core/logging/logger';
@@ -37,6 +38,8 @@ export const envSchema = z.object({
 
   // Tenancy (PLT-02)
   BASE_DOMAIN: hostName,
+  // Between a company's slug and BASE_DOMAIN: "." or "-" (D-85).
+  COMPANY_HOST_SEPARATOR: z.enum(COMPANY_HOST_SEPARATORS),
   // Only true where a trusted proxy (local Next.js dev server) sets x-forwarded-host.
   TRUST_FORWARDED_HOST: booleanFlag,
   TENANT_CACHE_TTL_SECONDS: positiveInt.min(60).max(3_600),
@@ -102,6 +105,7 @@ export interface EnvVars {
   LOG_LEVEL: string;
   CORS_ALLOWED_ORIGINS: string;
   BASE_DOMAIN: string;
+  COMPANY_HOST_SEPARATOR: string;
   TRUST_FORWARDED_HOST: string;
   TENANT_CACHE_TTL_SECONDS: string;
   JWT_SECRET: string;
