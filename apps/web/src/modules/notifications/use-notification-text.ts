@@ -277,6 +277,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
         case 'report.ready':
         case 'report.failed':
           return t(notification.type === 'report.ready' ? 'report_ready' : 'report_failed', {
+            format: p.reportFormat ?? 'pdf',
             report: reportName(p.reportKey ?? '', p.recordReference ?? null),
           });
         // Sprint 9 (O-131)

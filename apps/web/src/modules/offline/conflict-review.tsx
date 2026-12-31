@@ -181,7 +181,7 @@ export function ConflictReview({
         </h1>
         <p className="text-sm text-muted-foreground">
           {t('changedBy', { name: conflict.changedBy ?? t('someone') })}{' '}
-          <bdi dir="ltr">{dateTime(conflict.createdAt)}</bdi>
+          <bdi>{dateTime(conflict.createdAt)}</bdi>
         </p>
         <p className="mt-2">{t('explain')}</p>
       </div>

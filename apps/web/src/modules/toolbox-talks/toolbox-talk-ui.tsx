@@ -59,7 +59,7 @@ export function TalkCard({ item }: { item: ToolboxTalkSummaryDto }) {
         <span className="font-medium">{text(item.topicTitle)}</span>
         <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <span>
-            <bdi dir="ltr">{dateTime(item.startsAt)}</bdi>
+            <bdi>{dateTime(item.startsAt)}</bdi>
           </span>
           {item.placeName ? <bdi>{item.placeName}</bdi> : null}
           {item.conductor ? <span>{t('conductor', { name: item.conductor.name })}</span> : null}

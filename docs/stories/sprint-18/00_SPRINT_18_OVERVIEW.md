@@ -348,9 +348,25 @@ Built: an **Excel** button beside PDF on the 11 reports, and **Export** on 12 li
 
 ### Verification
 
-- API **613 tests**, web **90 tests**, all passing. Type checks, the web build and the API dry run pass.
+- API **613 tests**, web **92 tests**, all passing. Type checks, the web build and the API dry run pass.
 - **Agreement**: for each of the 12 lists, with and without filters, the file has the same rows in the same order as the screen.
 - 20,000 rows are exported and 20,001 refused; permission removed while waiting; a read-only company; texts that look like formulas; control characters; midnight in the company's time zone.
 - **Opened in Excel**: 30 files (12 lists and 3 reports, in both languages), without a repair message. A file broken on purpose was refused, so the check notices errors.
 - Browser as the demo **safety officer**, 375 px: home, project dashboard, action list with an export, a report with Excel, My report files, workforce, projects; in Arabic the permit list and an event report. Arabic at 1280 px: project dashboard and My report files. As Company Administrator: projects at desktop width, and an export with a filter at 375 px.
 - Found and fixed: exports without a date filter failed while their list of filters was written.
+
+## Review of the Arabic texts, 2026-12-31
+
+All Arabic texts of the sprint were read beside the English: files, labels and the app. Corrected: "as of" said "until"; the average score was an average of inspections; numbers of rows with a wrong plural; people counted with a singular; two words for "raised"; a.m. and p.m. before the date on ten screens, some from earlier sprints. The notification of an Excel file said PDF, in both languages.
+
+A native speaker who knows the trade hasn't read them yet.
+
+**For the PO to decide.** These words are used in the whole app, so nothing was changed:
+
+| Question | Now | Proposal |
+| --- | --- | --- |
+| Hazard and risk | Both خطر, plural المخاطر | Hazard: مصدر خطر, plural مصادر الخطر |
+| Voided and cancelled | Both ملغى | Voided: مُبطَل |
+| High | عالية for actions and events, مرتفع for risks | عالٍ / عالية everywhere |
+| An inspection that failed its score | راسب, as in a school exam | لم يجتز |
+| Needs attention | يحتاج إلى انتباه on the dashboard, يحتاج إلى متابعة for people | يحتاج إلى متابعة everywhere |

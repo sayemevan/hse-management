@@ -264,7 +264,7 @@ function Preview({
               ? t('loading')
               : shown
                 ? t.rich('updated', {
-                    at: () => <bdi dir="ltr">{dateTime(shown.generatedAt)}</bdi>,
+                    at: () => <bdi>{dateTime(shown.generatedAt)}</bdi>,
                   })
                 : ''}
           </span>

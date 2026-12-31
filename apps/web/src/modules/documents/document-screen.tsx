@@ -229,7 +229,7 @@ function Loaded({
           <bdi>{size(current.sizeBytes)}</bdi>
         </Fact>
         <Fact label={t('fields.uploaded')}>
-          <bdi>{person(document.createdBy)}</bdi> · <bdi dir="ltr">{dateTime(document.createdAt)}</bdi>
+          <bdi>{person(document.createdBy)}</bdi> · <bdi>{dateTime(document.createdAt)}</bdi>
         </Fact>
         {document.tags.length > 0 ? (
           <Fact label={t('fields.tags')}>
@@ -280,7 +280,7 @@ function Loaded({
                   </span>
                 ) : null}
                 <span className="text-sm text-muted-foreground">
-                  <bdi>{person(version.createdBy)}</bdi> · <bdi dir="ltr">{dateTime(version.createdAt)}</bdi> ·{' '}
+                  <bdi>{person(version.createdBy)}</bdi> · <bdi>{dateTime(version.createdAt)}</bdi> ·{' '}
                   {t(`types.${version.fileType}`)} · <bdi>{size(version.sizeBytes)}</bdi> ·{' '}
                   <bdi className="break-all">{version.fileName}</bdi>
                 </span>
@@ -439,7 +439,7 @@ function Downloads({ library, documentId }: { library: Library; documentId: stri
                 <span className="text-sm text-muted-foreground">
                   {row.versionNumber ? td('versionNumber', { number: row.versionNumber }) : null}
                   {' · '}
-                  <bdi dir="ltr">{dateTime(row.at)}</bdi>
+                  <bdi>{dateTime(row.at)}</bdi>
                 </span>
               </li>
             ))}

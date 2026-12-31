@@ -265,7 +265,7 @@ export function ProfileScreen() {
             />
             <Detail
               label={t('lastSignIn')}
-              value={<bdi dir="ltr">{dateTime(user.lastLoginAt)}</bdi>}
+              value={<bdi>{dateTime(user.lastLoginAt)}</bdi>}
             />
           </dl>
         </Card>

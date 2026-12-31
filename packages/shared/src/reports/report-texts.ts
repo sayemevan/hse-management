@@ -48,7 +48,7 @@ const TEXTS = {
   verdict: ['Result for the item', 'النتيجة للعنصر'],
   inspector: ['Inspector', 'المفتش'],
   planner: ['Planned by', 'خطط له'],
-  plannedOn: ['Planned for', 'مخطط في'],
+  plannedOn: ['Planned for', 'التاريخ المخطط'],
   inspectedOn: ['Inspected on', 'تاريخ التفتيش'],
   weather: ['Weather', 'الطقس'],
   submittedAt: ['Submitted', 'وقت الإرسال'],

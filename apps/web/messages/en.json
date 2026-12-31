@@ -1821,8 +1821,8 @@
       "emergency_response_started": "Emergency on {project}: {response}.",
       "emergency_response_closed": "The response log {response} on {project} is closed.",
       "document_version_added": "Version {version} of {document} is available.",
-      "report_ready": "Your PDF is ready: {report}.",
-      "report_failed": "Your PDF couldn't be made: {report}."
+      "report_ready": "{format, select, xlsx {Your Excel file is ready} other {Your PDF is ready}}: {report}.",
+      "report_failed": "{format, select, xlsx {Your Excel file couldn''t be made} other {Your PDF couldn''t be made}}: {report}."
     }
   },
   "placePicker": {
@@ -6754,7 +6754,7 @@
       "button": "Export",
       "title": "Export to Excel",
       "nothing": "Nothing to export",
-      "tooMany": "This list has {count} rows. A file can have up to {limit}. Use the filters to make it shorter.",
+      "tooMany": "This list has {count, number} rows. A file can have up to {limit, number}. Use the filters to make it shorter.",
       "explain": "The file has every row that matches the filters, not only the rows on the screen.",
       "rows": "{count, plural, one {# row} other {# rows}}",
       "close": "Close"

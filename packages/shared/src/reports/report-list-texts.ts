@@ -1,10 +1,10 @@
 /** T-173: the texts of the reports about many records (US-066 – US-068, US-113, US-114). */
 export const LIST_TEXTS = {
   // Shared
-  asOf: ['As of {at}', 'حتى {at}'],
+  asOf: ['As of {at}', 'الوضع كما في {at}'],
   nowOnly: [
     'As of {at}. The period is not used here: every matching record is listed.',
-    'حتى {at}. لا تُستخدم الفترة هنا: تُدرج كل السجلات المطابقة.',
+    'الوضع كما في {at}. لا تُستخدم الفترة هنا: تُدرج كل السجلات المطابقة.',
   ],
   nowFigures: ['Now, at {at}', 'الآن، في {at}'],
   periodFigures: ['In the period', 'خلال الفترة'],
@@ -58,7 +58,7 @@ export const LIST_TEXTS = {
   ],
   scoreDefinition: [
     'Average score: mean of the inspections with a percentage score ({count}).',
-    'متوسط الدرجة: متوسط عمليات التفتيش التي لها درجة مئوية ({count}).',
+    'متوسط الدرجة: متوسط درجات عمليات التفتيش التي لها درجة مئوية ({count}).',
   ],
   inspectionCoverage: [
     'Covers inspections planned for a day in the period, and submitted inspections without a plan that took place in it. Cancelled ones are counted only as cancelled.',
@@ -181,9 +181,9 @@ export const LIST_TEXTS = {
   // Workforce
   workforceSummary: ['Workforce summary', 'ملخص القوى العاملة'],
   workforceCompliance: ['Certification and medical status', 'حالة الشهادات والفحوص الطبية'],
-  active: ['Active', 'نشط'],
+  active: ['Active', 'نشطون'],
   onLeave: ['On leave', 'في إجازة'],
-  suspendedPeople: ['Suspended', 'موقوف'],
+  suspendedPeople: ['Suspended', 'موقوفون'],
   addedRecently: ['Added in the last 30 days', 'أُضيفوا في آخر 30 يومًا'],
   notAssigned: ['Not assigned to any project', 'غير مسندين إلى أي مشروع'],
   people: ['People', 'الأشخاص'],
@@ -292,7 +292,7 @@ export const LIST_TEXTS = {
   proofMissing: ['Missing', 'ناقص'],
   heldOn: ['Held on', 'أُجري في'],
   evacuationMinutes: ['Evacuation time (minutes)', 'زمن الإخلاء (دقائق)'],
-  tookPart: ['Took part', 'شاركوا'],
+  tookPart: ['Took part', 'عدد المشاركين'],
   missingPeople: ['Missing', 'مفقودون'],
   headcount: ['Counted without names', 'محسوبون دون أسماء'],
   assetCode: ['Asset code', 'رمز الأصل'],

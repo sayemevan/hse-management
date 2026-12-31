@@ -202,11 +202,11 @@ export function SyncCentreScreen() {
                   <StateBadge state={item.state} />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {tk(item.kind)} · {t('captured')} <bdi dir="ltr">{dateTime(item.capturedAt)}</bdi>
+                  {tk(item.kind)} · {t('captured')} <bdi>{dateTime(item.capturedAt)}</bdi>
                   {item.syncedAt ? (
                     <>
                       {' · '}
-                      {t('syncedAt')} <bdi dir="ltr">{dateTime(item.syncedAt)}</bdi>
+                      {t('syncedAt')} <bdi>{dateTime(item.syncedAt)}</bdi>
                     </>
                   ) : null}
                 </p>
@@ -273,7 +273,7 @@ export function SyncCentreScreen() {
                   {pack.pinned ? ` · ${t('kept.pinned')}` : ''}
                 </span>
                 <span className="text-muted-foreground">
-                  {t('kept.updated')} <bdi dir="ltr">{dateTime(pack.fetchedAt)}</bdi>
+                  {t('kept.updated')} <bdi>{dateTime(pack.fetchedAt)}</bdi>
                 </span>
               </li>
             ))}

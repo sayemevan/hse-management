@@ -134,7 +134,7 @@ export function ToolboxTalkScreen() {
           <div className="flex gap-2">
             <dt className="text-muted-foreground">{t('when')}</dt>
             <dd>
-              <bdi dir="ltr">{dateTime(talk.startsAt)}</bdi>
+              <bdi>{dateTime(talk.startsAt)}</bdi>
               {talk.durationMinutes ? ` · ${t('minutes', { count: talk.durationMinutes })}` : ''}
             </dd>
           </div>
@@ -501,13 +501,13 @@ export function ToolboxTalkScreen() {
           </div>
           <p className="text-sm text-muted-foreground">
             {t('completedBy', { name: talk.completedBy?.name ?? '—' })} ·{' '}
-            <bdi dir="ltr">{dateTime(talk.completedAt)}</bdi>
+            <bdi>{dateTime(talk.completedAt)}</bdi>
           </p>
           {talk.addenda.map((addendum, index) => (
             <p key={index} className="rounded-lg bg-muted p-3 text-sm">
               <bdi>{addendum.text}</bdi>
               <span className="block text-xs text-muted-foreground">
-                {addendum.by?.name ?? '—'} · <bdi dir="ltr">{dateTime(addendum.at)}</bdi>
+                {addendum.by?.name ?? '—'} · <bdi>{dateTime(addendum.at)}</bdi>
               </span>
             </p>
           ))}

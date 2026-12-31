@@ -239,7 +239,7 @@ function Upcoming({ line }: { line: UpcomingLineDto }) {
           </span>
         ) : null}
         <span className="text-sm">
-          {line.at === null ? calendarDate(line.date) : <bdi dir="ltr">{dateTime(line.at)}</bdi>}
+          {line.at === null ? calendarDate(line.date) : <bdi>{dateTime(line.at)}</bdi>}
         </span>
       </span>
       <ChevronRight aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" />

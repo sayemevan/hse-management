@@ -154,3 +154,13 @@ describe('O-336 the address of a report', () => {
     expect(reportHref({ ...run, reportKey: 'permits.record', recordId: b })).toBeNull();
   });
 });
+
+describe('US-070: the notification of a file', () => {
+  it.each(['en', 'ar'] as const)('says which file is ready (%s)', (language) => {
+    for (const path of ['notifications.types.report_ready', 'notifications.types.report_failed']) {
+      const text = at(messages(language), path) as string;
+      expect(text).toMatch(/xlsx \{[^{}]*Excel/);
+      expect(text).toMatch(/other \{[^{}]*PDF/);
+    }
+  });
+});

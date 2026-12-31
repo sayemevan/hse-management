@@ -123,7 +123,7 @@ function Item({ item }: { item: DashboardItemDto }) {
   const late = daysOverdue !== null && daysOverdue > 0;
   const when =
     at !== null
-      ? t.rich('starts', { time: () => <bdi dir="ltr">{dateTime(at)}</bdi> })
+      ? t.rich('starts', { time: () => <bdi>{dateTime(at)}</bdi> })
       : daysOverdue === null
         ? null
         : late

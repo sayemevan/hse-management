@@ -118,7 +118,7 @@ export function Freshness<T extends { generatedAt: number }>({ state }: { state:
     <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground print:hidden">
       {state.value ? (
         <span>
-          {t('updated')} <bdi dir="ltr">{dateTime(state.value.generatedAt)}</bdi>
+          {t('updated')} <bdi>{dateTime(state.value.generatedAt)}</bdi>
         </span>
       ) : null}
       <Button variant="link" size="sm" className="px-0" disabled={state.loading || !state.online} onClick={state.refresh}>
