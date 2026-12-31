@@ -1,6 +1,5 @@
-import { inArray } from 'drizzle-orm';
-
 import type { Database } from '../../database/client';
+import { inJson } from '../../platform/search';
 import { user } from './identity.schema';
 import { UserRepository } from './user.repository';
 
@@ -38,7 +37,7 @@ export async function userSummaries(
       deletedAt: user.deletedAt,
     })
     .from(user)
-    .where(inArray(user.id, unique))
+    .where(inJson(user.id, unique))
     .all();
   return new Map(
     rows.map((row) => [
@@ -54,4 +53,15 @@ export async function userSummaries(
       },
     ]),
   );
+}
+
+/** The name behind a filter; null for someone who isn't in this company, whatever id is sent. */
+export async function companyUserName(
+  db: Database,
+  companyId: string,
+  userId: string | undefined,
+): Promise<string | null> {
+  if (!userId) return null;
+  const found = (await userSummaries(db, [userId])).get(userId);
+  return found?.companyId === companyId ? found.fullName : null;
 }

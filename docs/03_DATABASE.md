@@ -286,6 +286,18 @@ Migrations: `0028_sprint16_environment_emergency.sql` (tables and columns) and `
 
 Migrations: `0030_sprint17_documents_search.sql` (tables and columns) and `0031_sprint17_seed_triggers_search_keys.sql` (seven permissions with their default rows, triggers, search keys of existing rows). A test runs the key updates again and compares them with what the application writes.
 
+## Sprint 18
+
+The dashboards have no table: they count with the conditions of the module lists (T-171).
+
+Migration `0032_sprint18_seed_dashboard_report_permissions.sql` adds `dashboard.company.view`, `reports.workforce.create` and `projects.reports.create` with their default rows, and moves the platform permissions down three places.
+
+| Table        | Module | Purpose                       | Notes                                                                                                                                                                                                                        |
+| ------------ | ------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `report_run` | report | One requested file (PLT-45)   | Report, format, language, projects, period, filters; state `queued`, `building`, `ready`, `failed`; the file. Triggers: what was asked for never changes, and a finished run never changes, except that its file is removed |
+
+Migration `0033_sprint18_report_run.sql` adds the table, its indexes and triggers. Migration `0034_sprint18_report_needs.sql` adds `needs` (JSON): permissions the content depends on beside the report's own, such as `workforce.personal.view` for medical dates. They are checked again when the file is built and downloaded, and can't be changed after the request.
+
 ## TODO
 
 - [ ] ERD for company and project (Sprints 2–5)

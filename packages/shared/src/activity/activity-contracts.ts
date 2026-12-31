@@ -251,6 +251,9 @@ export const ACTIVITY_ACTIONS = {
   'document.version_added': 'documents',
   'document.deleted': 'documents',
   'document.restored': 'documents',
+  // Sprint 18 (US-066, US-068): in the record's history only
+  'inspection.pdf_made': 'inspections',
+  'safety_event.pdf_made': 'safety_events',
 } as const satisfies Record<string, ActivityGroup>;
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 

@@ -8,6 +8,7 @@ import {
   PAYMENT_PROOF_RULES,
   PERMIT_FILE_RULES,
   PPE_FILE_RULES,
+  REPORT_FILE_RULES,
   RISK_ASSESSMENT_FILE_RULES,
   SAFETY_EVENT_FILE_RULES,
   SIGNATURE_RULES,
@@ -139,6 +140,12 @@ export const FILE_CATEGORIES = {
     contentTypes: DOCUMENT_FILE_RULES.contentTypes,
     cacheControl: 'private, no-store',
   },
+  // Sprint 18 (O-343): finished reports, written by the API itself, for their maker only (O-342).
+  report_file: {
+    maxBytes: REPORT_FILE_RULES.maxBytes,
+    contentTypes: REPORT_FILE_RULES.contentTypes,
+    cacheControl: 'private, no-store',
+  },
   // Sprint 9 (O-116): sync probe photos, development and test builds only. Module-served.
   sync_probe_photo: {
     maxBytes: 10 * 1024 * 1024,
@@ -149,8 +156,8 @@ export const FILE_CATEGORIES = {
 
 export type FileCategory = keyof typeof FILE_CATEGORIES;
 
-/** Categories that don't count against the plan's storage (PLT-13 FR-3: receipts). */
-export const QUOTA_EXEMPT_CATEGORIES: readonly FileCategory[] = ['payment_proof'];
+/** Not counted against the plan's storage: receipts (PLT-13 FR-3) and finished reports (O-343). */
+export const QUOTA_EXEMPT_CATEGORIES: readonly FileCategory[] = ['payment_proof', 'report_file'];
 
 /** T-49: categories the generic `GET /files/{id}` never serves (their module checks access). */
 export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
@@ -173,4 +180,5 @@ export const MODULE_SERVED_CATEGORIES: readonly FileCategory[] = [
   'waste_file',
   'emergency_file',
   'document_file',
+  'report_file',
 ];

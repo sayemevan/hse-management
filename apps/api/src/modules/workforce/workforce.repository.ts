@@ -77,7 +77,7 @@ export function searchKeyOf(values: {
 const currentRecord = and(isNull(workforceRecord.voidedAt), isNull(workforceRecord.replacedAt));
 
 /** Started, not ended, not cancelled on `today`. */
-function currentAssignment(today: string): SQL {
+export function currentAssignment(today: string): SQL {
   return (
     and(
       isNull(workforceAssignment.cancelledAt),
@@ -92,7 +92,7 @@ function currentAssignment(today: string): SQL {
  * the medical is missing or Unfit, or (for readers who see contacts) there is no contact.
  * Medical checks count by their latest current check only.
  */
-function attentionCondition(scope: AttentionScope): SQL {
+export function attentionCondition(scope: AttentionScope): SQL {
   const limit = addIsoDays(scope.today, EXPIRY_WARNING_DAYS);
   const kinds = countedKinds(scope.personal)
     .map((kind) => `'${kind}'`)
@@ -120,6 +120,44 @@ function attentionCondition(scope: AttentionScope): SQL {
 }
 
 /** The only code that reads or writes the workforce tables (except the list items). */
+export function memberConditions(companyId: string, filters: MemberFilters, scope: AttentionScope) {
+  const conditions: SQL[] = [eq(workforceMember.companyId, companyId)];
+  conditions.push(
+    filters.archived ? isNotNull(workforceMember.archivedAt) : isNull(workforceMember.archivedAt),
+  );
+  const text = searchCondition(workforceMember.searchKey, filters.search);
+  if (text) conditions.push(text);
+  if (filters.status) conditions.push(eq(workforceMember.status, filters.status));
+  if (filters.category) conditions.push(eq(workforceMember.category, filters.category));
+  if (filters.positionId) conditions.push(eq(workforceMember.jobPositionId, filters.positionId));
+  if (filters.nationality) conditions.push(eq(workforceMember.nationality, filters.nationality));
+  if (filters.projectId) {
+    conditions.push(
+      sql`EXISTS (SELECT 1 FROM workforce_assignment a
+          WHERE a.workforce_member_id = ${workforceMember.id} AND a.project_id = ${filters.projectId}
+            AND a.cancelled_at IS NULL AND a.start_date <= ${scope.today}
+            AND (a.end_date IS NULL OR a.end_date >= ${scope.today}))`,
+    );
+  }
+  if (filters.attention) conditions.push(attentionCondition(scope));
+  return and(...conditions);
+}
+
+/** By name; people who need attention by the first date that runs out. */
+export function memberOrder(filters: Pick<MemberFilters, 'attention'>): SQL[] {
+  return filters.attention
+    ? [
+        sql`(SELECT min(r.expires_on) FROM workforce_record r
+            WHERE r.workforce_member_id = ${workforceMember.id} AND r.voided_at IS NULL
+              AND r.replaced_at IS NULL AND r.expires_on IS NOT NULL) IS NULL`,
+        sql`(SELECT min(r.expires_on) FROM workforce_record r
+            WHERE r.workforce_member_id = ${workforceMember.id} AND r.voided_at IS NULL
+              AND r.replaced_at IS NULL AND r.expires_on IS NOT NULL)`,
+        asc(workforceMember.fullName),
+      ]
+    : [asc(workforceMember.fullName), asc(workforceMember.id)];
+}
+
 export class WorkforceRepository {
   constructor(private readonly db: Database) {}
 
@@ -142,47 +180,14 @@ export class WorkforceRepository {
       .all();
   }
 
-  private memberConditions(companyId: string, filters: MemberFilters, scope: AttentionScope) {
-    const conditions: SQL[] = [eq(workforceMember.companyId, companyId)];
-    conditions.push(
-      filters.archived ? isNotNull(workforceMember.archivedAt) : isNull(workforceMember.archivedAt),
-    );
-    const text = searchCondition(workforceMember.searchKey, filters.search);
-    if (text) conditions.push(text);
-    if (filters.status) conditions.push(eq(workforceMember.status, filters.status));
-    if (filters.category) conditions.push(eq(workforceMember.category, filters.category));
-    if (filters.positionId) conditions.push(eq(workforceMember.jobPositionId, filters.positionId));
-    if (filters.nationality) conditions.push(eq(workforceMember.nationality, filters.nationality));
-    if (filters.projectId) {
-      conditions.push(
-        sql`EXISTS (SELECT 1 FROM workforce_assignment a
-            WHERE a.workforce_member_id = ${workforceMember.id} AND a.project_id = ${filters.projectId}
-              AND a.cancelled_at IS NULL AND a.start_date <= ${scope.today}
-              AND (a.end_date IS NULL OR a.end_date >= ${scope.today}))`,
-      );
-    }
-    if (filters.attention) conditions.push(attentionCondition(scope));
-    return and(...conditions);
-  }
-
   async listMembers(
     companyId: string,
     filters: MemberFilters,
     scope: AttentionScope,
     page: number,
   ): Promise<{ rows: WorkforceMemberRow[]; total: number }> {
-    const where = this.memberConditions(companyId, filters, scope);
-    const order = filters.attention
-      ? [
-          sql`(SELECT min(r.expires_on) FROM workforce_record r
-              WHERE r.workforce_member_id = ${workforceMember.id} AND r.voided_at IS NULL
-                AND r.replaced_at IS NULL AND r.expires_on IS NOT NULL) IS NULL`,
-          sql`(SELECT min(r.expires_on) FROM workforce_record r
-              WHERE r.workforce_member_id = ${workforceMember.id} AND r.voided_at IS NULL
-                AND r.replaced_at IS NULL AND r.expires_on IS NOT NULL)`,
-          asc(workforceMember.fullName),
-        ]
-      : [asc(workforceMember.fullName), asc(workforceMember.id)];
+    const where = memberConditions(companyId, filters, scope);
+    const order = memberOrder(filters);
     const [rows, count] = await Promise.all([
       this.db
         .select()

@@ -11,7 +11,10 @@ import {
   processEmailJob,
   ResendEmailSender,
 } from './platform/email';
-import { jobMessageSchema, publishJobs } from './platform/jobs';
+import { jobMessageSchema, type JobMessage, type JobOutcome, publishJobs } from './platform/jobs';
+import { processReportJob } from './modules/report';
+import { pdfRendererFor } from './platform/reporting';
+import type { Database } from './database/client';
 
 const app = createApp();
 
@@ -24,10 +27,35 @@ function emailSenderFor(config: AppConfig, logger: Logger): EmailSender {
     : new LogEmailSender(logger);
 }
 
+function runJob(
+  job: JobMessage,
+  { env, config, db, logger }: { env: Bindings; config: AppConfig; db: Database; logger: Logger },
+): Promise<JobOutcome> {
+  switch (job.type) {
+    case 'email.send':
+      return processEmailJob(
+        { db, sender: emailSenderFor(config, logger), from: config.email.from, logger },
+        job,
+      );
+    case 'report.generate':
+      return processReportJob(
+        {
+          db,
+          bucket: env.FILES,
+          images: env.IMAGES,
+          renderer: pdfRendererFor({ browser: env.BROWSER, localUrl: config.pdfRendererUrl }),
+          logger,
+          clock: Date.now,
+        },
+        job,
+      );
+  }
+}
+
 /**
  * Worker entry point.
  * - `fetch`: the HTTP API.
- * - `queue`: background jobs from JOBS (PLT-05 email sending).
+ * - `queue`: background jobs from JOBS (PLT-05 email sending, PLT-45 reports).
  * - `scheduled`: the daily jobs (PLT-09: housekeeping, subscription lifecycle) and the
  *   15-minute email recovery.
  */
@@ -38,7 +66,6 @@ export default {
     const config = loadConfig(env);
     const logger = new Logger(config.logLevel, { service: 'hse-api', job: 'queue' });
     const db = createDatabase(env.DB);
-    const sender = emailSenderFor(config, logger);
 
     for (const message of batch.messages) {
       const parsed = jobMessageSchema.safeParse(message.body);
@@ -48,10 +75,7 @@ export default {
         continue;
       }
       try {
-        const outcome = await processEmailJob(
-          { db, sender, from: config.email.from, logger },
-          parsed.data,
-        );
+        const outcome = await runJob(parsed.data, { env, config, db, logger });
         if (outcome.kind === 'retry') message.retry({ delaySeconds: outcome.delaySeconds });
         else message.ack();
       } catch (error) {

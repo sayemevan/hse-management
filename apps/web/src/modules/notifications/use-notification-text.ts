@@ -4,6 +4,7 @@ import { localized, type NotificationDto } from '@hse/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
+import { useReportName } from '@/modules/reports/report-ui';
 import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { usePositionName, useRecordLabel } from '@/modules/workforce/workforce-ui';
 
@@ -23,6 +24,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
   const locale = useLocale();
   const recordLabel = useRecordLabel();
   const positionName = usePositionName();
+  const reportName = useReportName();
 
   return useCallback(
     (notification: NotificationDto) => {
@@ -271,6 +273,12 @@ export function useNotificationText(): (notification: NotificationDto) => string
             document: `${ltr(p.documentReference ?? '')} · ${p.documentTitle ?? ''}`,
             version: p.documentVersion ?? 1,
           });
+        // Sprint 18 (O-347)
+        case 'report.ready':
+        case 'report.failed':
+          return t(notification.type === 'report.ready' ? 'report_ready' : 'report_failed', {
+            report: reportName(p.reportKey ?? '', p.recordReference ?? null),
+          });
         // Sprint 9 (O-131)
         case 'sync.conflict':
           return t(p.again ? 'sync_conflict_again' : 'sync_conflict', { record: p.recordLabel ?? '' });
@@ -282,7 +290,7 @@ export function useNotificationText(): (notification: NotificationDto) => string
           });
       }
     },
-    [t, roles, statuses, drillTypes, calendarDate, date, dateTime, recordLabel, positionName, locale],
+    [t, roles, statuses, drillTypes, calendarDate, date, dateTime, recordLabel, positionName, reportName, locale],
   );
 }
 

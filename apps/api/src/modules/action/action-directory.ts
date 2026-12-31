@@ -1,8 +1,9 @@
 import type { ActionStatus } from '@hse/shared';
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 
 import type { Principal } from '../../core/auth/principal';
 import type { Database } from '../../database/client';
+import { inJson } from '../../platform/search';
 import type { PermissionResolver } from '../identity';
 import { ProjectDirectory } from '../project';
 import { mayView } from './action-access';
@@ -50,7 +51,7 @@ export class ActionDirectory {
         and(
           eq(action.companyId, companyId),
           eq(action.sourceModule, module),
-          inArray(action.sourceRecordId, [...recordIds]),
+          inJson(action.sourceRecordId, recordIds),
           isNull(action.voidedAt),
         ),
       )
@@ -89,7 +90,7 @@ export class ActionDirectory {
         and(
           eq(action.companyId, companyId),
           eq(action.sourceModule, module),
-          inArray(action.sourceRecordId, [...recordIds]),
+          inJson(action.sourceRecordId, recordIds),
         ),
       )
       .orderBy(action.number)

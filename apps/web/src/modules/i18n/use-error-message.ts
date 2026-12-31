@@ -240,6 +240,13 @@ const TRANSLATED_CODES = new Set<string>([
   ErrorCode.DOCUMENT_RECOVERY_ENDED,
   ErrorCode.SAVED_FILTER_LIMIT,
   ErrorCode.SAVED_FILTER_NAME_TAKEN,
+  // Sprint 18
+  ErrorCode.REPORT_TOO_LARGE,
+  ErrorCode.REPORT_LIMIT,
+  ErrorCode.REPORT_NOT_READY,
+  ErrorCode.REPORT_FILE_REMOVED,
+  ErrorCode.REPORT_RECORD_DRAFT,
+  ErrorCode.REPORT_ACCESS_LOST,
 ]);
 
 /**

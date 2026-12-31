@@ -15,8 +15,10 @@ export interface ComplianceScope {
 }
 
 /** The latest current medical check: the person's medical status (US-028 FR-2). */
-export function latestMedical(rows: readonly WorkforceRecordRow[]): WorkforceRecordRow | null {
-  let latest: WorkforceRecordRow | null = null;
+export function latestMedical<
+  T extends Pick<WorkforceRecordRow, 'kind' | 'voidedAt' | 'issuedOn' | 'createdAt'>,
+>(rows: readonly T[]): T | null {
+  let latest: T | null = null;
   for (const row of rows) {
     if (row.kind !== 'medical' || row.voidedAt) continue;
     if (

@@ -21,6 +21,7 @@ import type { FilterDef } from '@/modules/filters/filter-defs';
 import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
+import { ProjectsExportButton } from '@/modules/reports/export-button';
 
 import { ProjectFormDialog } from './project-form-dialog';
 import { ProjectStatusBadge } from './project-status-badge';
@@ -127,7 +128,17 @@ export function ProjectsScreen() {
         </p>
       ) : null}
 
-      <FilterBar filters={filters} defs={defs} searchLabel={t('search')} />
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t('search')}
+        actions={
+          <ProjectsExportButton
+            filters={query}
+            total={list.status === 'ready' ? (list.value.meta?.total ?? list.value.items.length) : undefined}
+          />
+        }
+      />
 
       {list.status === 'loading' ? (
         <div className="flex items-center gap-3" role="status">

@@ -8,6 +8,8 @@
  * source registry), identity, project, subscription (storage), platform/audit-log, activity,
  * file-storage. None of them imports this module.
  */
+import { registerReport } from '../../platform/reporting';
+import { wasteListExport } from './waste-list-export';
 import { and, eq, or } from 'drizzle-orm';
 
 import { registerActionSource } from '../action';
@@ -17,6 +19,8 @@ import { wasteLabel } from './waste.service';
 import { registerSearchSource } from '../../platform/search';
 import { wasteSearchSource } from './waste-search';
 
+// US-070: its list as an Excel file.
+registerReport(wasteListExport);
 // PLT-44: one source of global search.
 registerSearchSource(wasteSearchSource);
 

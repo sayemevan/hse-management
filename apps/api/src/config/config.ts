@@ -42,6 +42,8 @@ export interface AppConfig {
     readonly from: string;
     readonly resendApiKey: string | null;
   };
+  /** Development only (T-167): the PDF service of this computer; null = Browser Run. */
+  readonly pdfRendererUrl: string | null;
   readonly botCheck: {
     readonly provider: 'turnstile' | 'disabled';
     readonly turnstileSecretKey: string | null;
@@ -106,6 +108,10 @@ export function loadConfig(env: EnvVars): AppConfig {
     throw new ConfigurationError('TURNSTILE_SECRET_KEY is required when BOT_CHECK=turnstile');
   }
 
+  if (!isLocal && values.PDF_RENDERER_URL) {
+    throw new ConfigurationError('PDF_RENDERER_URL is for local use only');
+  }
+
   const config: AppConfig = {
     environment: values.APP_ENV,
     logLevel: values.LOG_LEVEL,
@@ -139,6 +145,7 @@ export function loadConfig(env: EnvVars): AppConfig {
       from: values.EMAIL_FROM,
       resendApiKey: values.RESEND_API_KEY ?? null,
     },
+    pdfRendererUrl: values.PDF_RENDERER_URL ?? null,
     botCheck: {
       provider: values.BOT_CHECK,
       turnstileSecretKey: values.TURNSTILE_SECRET_KEY ?? null,

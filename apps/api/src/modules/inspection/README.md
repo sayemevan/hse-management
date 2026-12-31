@@ -35,3 +35,8 @@ project records that execute one immutable template version.
   (`inspectionVerdict`, shared) is stored on submit and approval. The subject's module is called once
   per change with the final state and answers with statements for the same batch. This module knows
   nothing about equipment; the equipment module registers itself.
+- **PDF** (Sprint 18, `inspection-report.ts`): from the submission on. A cancelled one only when it had
+  been started, with "Cancelled" on every page. Making it is noted in the inspection's own History.
+- **Reports** (Sprint 18, `inspection-list-reports.ts`): the summary counts by the **planned** day and, without
+  a plan, by the inspected day. The list filters by the inspected day first, so the two can differ for an
+  inspection done in another month than planned. Inspectors are named only for `.manage`, per project.

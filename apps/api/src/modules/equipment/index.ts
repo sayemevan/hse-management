@@ -11,6 +11,8 @@
  * file-storage. The inspection module never imports this one.
  * Other modules use `EquipmentDirectory` and never read the equipment tables.
  */
+import { registerReport } from '../../platform/reporting';
+import { equipmentListExport, equipmentRegisterExport } from './equipment-list-export';
 import { EQUIPMENT_SUBJECT } from '@hse/shared';
 import { and, eq, or } from 'drizzle-orm';
 
@@ -21,11 +23,18 @@ import { equipmentLabel } from './equipment-context';
 import { EquipmentDirectory } from './equipment-directory';
 import { equipmentInspectionSubject } from './equipment-subject';
 import { equipment, equipmentAssignment, equipmentHold } from './equipment.schema';
+import { registerDashboardSource } from '../../platform/dashboard';
 import { registerSearchSource } from '../../platform/search';
 import { equipmentSearchSource } from './equipment-search';
+import { equipmentDashboardSource } from './equipment-dashboard';
 
+// US-070: its list as an Excel file.
+registerReport(equipmentListExport);
+registerReport(equipmentRegisterExport);
 // PLT-44: one source of global search.
 registerSearchSource(equipmentSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(equipmentDashboardSource);
 
 registerInspectionSubject(equipmentInspectionSubject);
 

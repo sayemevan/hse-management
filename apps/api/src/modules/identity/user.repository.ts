@@ -2,7 +2,7 @@ import type { Language } from '@hse/shared';
 import { and, count, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import type { TenantContext } from '../../core/context/tenant';
-import { normalizedColumn, searchCondition } from '../../platform/search';
+import { inJson, normalizedColumn, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
 import {
@@ -76,7 +76,7 @@ export class UserRepository {
     const rows = await this.db
       .select({ id: user.id, fullName: user.fullName })
       .from(user)
-      .where(inArray(user.id, [...new Set(ids)]))
+      .where(inJson(user.id, [...new Set(ids)]))
       .all();
     return new Map(rows.map((row) => [row.id, row.fullName]));
   }

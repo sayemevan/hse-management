@@ -16,6 +16,9 @@ import { PanelDialog } from './panel-dialog';
 import { SavedFiltersButton } from './saved-filters';
 import type { ListFilters } from './use-list-filters';
 
+/** What the panel and the chips need. Reports have this alone: no search, nothing to save. */
+export type FilterState = Pick<ListFilters, 'values' | 'dropped' | 'set' | 'drop' | 'clear'>;
+
 /**
  * US-080, US-081: search, the Filters panel, saved filters, and the filters in force as chips.
  * The same on every list.
@@ -24,16 +27,20 @@ export function FilterBar({
   filters,
   defs,
   searchLabel,
+  actions,
   children,
 }: {
-  filters: ListFilters;
+  filters: ListFilters | FilterState;
   defs: readonly FilterDef[];
   /** Without it the page has its own search field. */
   searchLabel?: string;
+  /** Beside the Filters button: Export (US-070). */
+  actions?: ReactNode;
   /** The list's own quick filters, between the search and the chips. */
   children?: ReactNode;
 }) {
   const t = useTranslations('filters');
+  const list = 'list' in filters ? filters : null;
   const [open, setOpen] = useState(false);
   const chips = useFilterChips(defs, filters.values);
   const missing = missingValues(defs, filters.values);
@@ -50,7 +57,7 @@ export function FilterBar({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 sm:flex-row">
-        {searchLabel ? (
+        {searchLabel && list ? (
           <div className="flex-1">
             <Input
               type="search"
@@ -58,8 +65,8 @@ export function FilterBar({
               aria-label={searchLabel}
               placeholder={searchLabel}
               maxLength={100}
-              value={filters.search}
-              onChange={(event) => filters.setSearch(event.target.value)}
+              value={list.search}
+              onChange={(event) => list.setSearch(event.target.value)}
             />
           </div>
         ) : null}
@@ -74,7 +81,8 @@ export function FilterBar({
               </span>
             ) : null}
           </Button>
-          <SavedFiltersButton filters={filters} labelOf={labelOf} />
+          {list ? <SavedFiltersButton filters={list} labelOf={labelOf} /> : null}
+          {actions}
         </div>
       </div>
       {children}
@@ -84,7 +92,7 @@ export function FilterBar({
             const name = chip.value === null ? chip.label : t('chip', { name: chip.label, value: chip.value });
             // A list that starts filtered needs "all" to show everything.
             const clear =
-              chip.id === 'filter' && filters.list === 'safety_events' ? { filter: 'all' } : chip.clear;
+              chip.id === 'filter' && list?.list === 'safety_events' ? { filter: 'all' } : chip.clear;
             return (
               <li key={chip.id}>
                 <button
@@ -133,7 +141,7 @@ export function FilterBar({
   );
 }
 
-function FilterField({ def, filters }: { def: FilterDef; filters: ListFilters }) {
+function FilterField({ def, filters }: { def: FilterDef; filters: ListFilters | FilterState }) {
   const t = useTranslations('filters');
   const id = useId();
   const { values, set } = filters;
@@ -219,16 +227,18 @@ function FilterField({ def, filters }: { def: FilterDef; filters: ListFilters })
       </label>
       <Select
         id={id}
-        value={value === 'all' ? '' : value}
+        value={def.usual ? value || def.usual : value === 'all' ? '' : value}
         onChange={(event) =>
           set({
             [def.name]:
-              event.target.value ||
-              (def.name === 'filter' && filters.list === 'safety_events' ? 'all' : null),
+              (event.target.value === def.usual ? null : event.target.value) ||
+              (def.name === 'filter' && 'list' in filters && filters.list === 'safety_events'
+                ? 'all'
+                : null),
           })
         }
       >
-        <option value="">{t('any')}</option>
+        {def.usual ? null : <option value="">{t('any')}</option>}
         {value && value !== 'all' && !known ? (
           <option value={value}>{def.options ? t('several') : '…'}</option>
         ) : null}

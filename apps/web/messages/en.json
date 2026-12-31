@@ -74,11 +74,11 @@
   },
   "home": {
     "welcome": "Welcome, {name}",
-    "intro": "Your dashboard will appear here. For now you can manage your account.",
+    "intro": "Manage the platform and your account.",
     "accountTitle": "Your account",
     "platformTitle": "Platform administration",
     "registrations": "Company registrations",
-    "adminTitle": "Company administration",
+    "adminTitle": "Company",
     "users": "Users",
     "companyProfile": "Company profile and logo",
     "preferences": "Preferences",
@@ -109,7 +109,11 @@
     "equipmentCategories": "Equipment categories",
     "wasteTypes": "Waste types",
     "documents": "Company documents",
-    "documentCategories": "Document categories"
+    "documentCategories": "Document categories",
+    "overview": "Projects overview",
+    "settingsTitle": "Settings",
+    "reportFiles": "My report files",
+    "reports": "Reports"
   },
   "changePassword": {
     "title": "Change password",
@@ -388,7 +392,13 @@
     "DOCUMENT_RECOVERY_ENDED": "The files were removed {days} days after the document was deleted, so it can’t be restored.",
     "SAVED_FILTER_LIMIT": "You can save {limit} filters for one list.",
     "SAVED_FILTER_NAME_TAKEN": "You already have a saved filter with this name.",
-    "nameTaken": "This name is already in use."
+    "nameTaken": "This name is already in use.",
+    "REPORT_TOO_LARGE": "This report has {count, number} rows. The limit is {limit, number}. Choose a shorter period or fewer projects.",
+    "REPORT_LIMIT": "{kind, select, at_once {Your other reports are still being made. Wait until one is ready.} other {You made {limit, number} reports today. Try again tomorrow.}}",
+    "REPORT_NOT_READY": "This report isn't ready yet.",
+    "REPORT_FILE_REMOVED": "This file was removed after 12 months. Make the report again.",
+    "REPORT_RECORD_DRAFT": "This record can't be made into a PDF yet.",
+    "REPORT_ACCESS_LOST": "You no longer have access to every project in this report."
   },
   "legal": {
     "termsTitle": "Terms of Service",
@@ -1188,7 +1198,9 @@
       "ppe": "PPE",
       "environment": "Environment",
       "emergency": "Emergency",
-      "documents": "Documents"
+      "documents": "Documents",
+      "dashboard": "Dashboard",
+      "reports": "Reports"
     },
     "company": {
       "view": {
@@ -1510,6 +1522,12 @@
           "label": "Manage project documents",
           "meaning": "Change, restrict, move and delete any project document, restricted ones included."
         }
+      },
+      "reports": {
+        "create": {
+          "label": "Create project reports",
+          "meaning": "Create and download reports of the project."
+        }
       }
     },
     "workforce": {
@@ -1635,11 +1653,28 @@
         "label": "Restore deleted documents",
         "meaning": "See and restore deleted documents of the company and every project."
       }
+    },
+    "dashboard": {
+      "company": {
+        "view": {
+          "label": "View the projects overview",
+          "meaning": "See the numbers of all projects this person may view, side by side."
+        }
+      }
+    },
+    "reports": {
+      "workforce": {
+        "create": {
+          "label": "Create workforce reports",
+          "meaning": "Create and download reports about the company’s workforce."
+        }
+      }
     }
   },
   "projectTabs": {
     "label": "Project sections",
-    "overview": "Overview",
+    "dashboard": "Dashboard",
+    "details": "Details",
     "structure": "Structure",
     "members": "Members",
     "timeline": "Timeline",
@@ -1785,7 +1820,9 @@
       "emergency_drill_not_recorded": "The planned drill {drill} on {project} has no record yet.",
       "emergency_response_started": "Emergency on {project}: {response}.",
       "emergency_response_closed": "The response log {response} on {project} is closed.",
-      "document_version_added": "Version {version} of {document} is available."
+      "document_version_added": "Version {version} of {document} is available.",
+      "report_ready": "Your PDF is ready: {report}.",
+      "report_failed": "Your PDF couldn't be made: {report}."
     }
   },
   "placePicker": {
@@ -2229,7 +2266,9 @@
       "document_created": "{actor} uploaded the document {document}.",
       "document_version_added": "{actor} added version {documentVersion} of {document}.",
       "document_deleted": "{actor} deleted the document {document}.",
-      "document_restored": "{actor} restored the document {document}."
+      "document_restored": "{actor} restored the document {document}.",
+      "inspection_pdf_made": "{actor} made a PDF of the inspection {inspection}.",
+      "safety_event_pdf_made": "{actor} made a PDF of the safety event {event}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -6127,7 +6166,9 @@
       "today": "Today",
       "last_7_days": "Last 7 days",
       "last_30_days": "Last 30 days",
-      "this_month": "This month"
+      "this_month": "This month",
+      "last_month": "Last month",
+      "this_year": "This year"
     },
     "place": "Place",
     "close": "Close",
@@ -6451,6 +6492,272 @@
       "retired": "Retired",
       "moveUp": "Move {name} up",
       "moveDown": "Move {name} down"
+    }
+  },
+  "dashboard": {
+    "projectTitle": "Project dashboard",
+    "needsYou": "Needs you now",
+    "nothing": "Nothing needs your attention today.",
+    "today": "Today in my projects",
+    "todayOne": "Today in my project",
+    "byProject": "By project",
+    "allProjects": "Show all {count} projects",
+    "attention": "Attention",
+    "nothingOverdue": "Nothing is overdue.",
+    "now": "Now",
+    "upcoming": "Coming up in the next 7 days",
+    "nothingUpcoming": "Nothing is due in the next 7 days.",
+    "charts": "Charts",
+    "activity": "Recent activity",
+    "allActivity": "Open the timeline",
+    "noActivity": "No activity yet.",
+    "updated": "Numbers from",
+    "refresh": "Refresh",
+    "needsAttention": "Needs attention",
+    "notShown": "Not shown to you",
+    "offline": "Numbers need a connection.",
+    "failed": "The numbers couldn’t be loaded.",
+    "unavailable": "Couldn’t be loaded: {parts}.",
+    "separator": ", ",
+    "archived": "Archived projects have no dashboard. Their records are still here:",
+    "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
+    "dueToday": "Due today",
+    "dueIn": "{days, plural, one {Due in # day} other {Due in # days}}",
+    "starts": "Starts <time></time>",
+    "showAll": "Show all: {kind} ({total})",
+    "item": {
+      "permit_sign": "Permit to sign",
+      "investigation": "Investigation",
+      "action_due": "Action",
+      "inspection_due": "Inspection",
+      "toolbox_talk": "Toolbox talk",
+      "event_review": "Event to review",
+      "risk_assessment_approve": "Risk assessment to approve",
+      "inspection_review": "Inspection to review",
+      "action_verify": "Action to verify"
+    },
+    "list": {
+      "permit_sign": "permits to sign",
+      "investigation": "investigations",
+      "action_due": "actions",
+      "inspection_due": "inspections",
+      "toolbox_talk": "toolbox talks",
+      "event_review": "events to review",
+      "risk_assessment_approve": "risk assessments to approve",
+      "inspection_review": "inspections to review",
+      "action_verify": "actions to verify"
+    },
+    "figure": {
+      "critical_events": "Critical and High events open",
+      "expired_permits": "Permits expired but not closed",
+      "overdue_investigations": "Overdue investigations",
+      "overdue_actions": "Overdue actions",
+      "overdue_inspections": "Overdue inspections",
+      "unavailable_equipment": "Equipment not available",
+      "overdue_equipment": "Equipment checks overdue",
+      "overdue_risk_assessments": "Risk assessments past review",
+      "workforce_attention": "Workers who need attention",
+      "permits_in_force": "Permits in force",
+      "permits_pending": "Permits waiting",
+      "open_hazards": "Open hazards",
+      "open_incidents": "Open incidents",
+      "inspections_today": "Inspections planned today",
+      "open_actions": "Open actions",
+      "inspections_to_review": "Inspections to review"
+    },
+    "upcomingKind": {
+      "permit_ending": "Permit ends",
+      "inspection_planned": "Inspection planned",
+      "action_due": "Action due",
+      "risk_assessment_review": "Risk assessment review",
+      "worker_record": "Worker’s record expires",
+      "equipment_certificate": "Equipment certificate expires",
+      "drill_planned": "Drill planned"
+    },
+    "module": {
+      "safety_events": "Safety events",
+      "permits": "Permits",
+      "actions": "Actions",
+      "inspections": "Inspections",
+      "equipment": "Equipment",
+      "risk_assessments": "Risk assessments",
+      "workforce": "Workforce",
+      "toolbox_talks": "Toolbox talks",
+      "emergency": "Emergency",
+      "activity": "Recent activity"
+    },
+    "chart": {
+      "events": "Safety events per month, last 12 months",
+      "actions": "Actions raised and closed per month",
+      "overdueActions": "Overdue actions by project (10 highest)",
+      "month": "Month",
+      "empty": "Nothing in this period.",
+      "showTable": "Show as table",
+      "showChart": "Show as chart",
+      "series": {
+        "hazard": "Hazards",
+        "near_miss": "Near misses",
+        "incident": "Incidents",
+        "raised": "Raised",
+        "closed": "Closed"
+      }
+    },
+    "overview": {
+      "title": "Projects overview",
+      "status": "Status",
+      "sort": "Order",
+      "sortBy": {
+        "urgent": "Most urgent first",
+        "name": "Name"
+      },
+      "totals": "Totals",
+      "included": "{count, plural, one {# project} other {# projects}}",
+      "includedMine": "{count, plural, one {# project you can view} other {# projects you can view}}",
+      "byProject": "By project",
+      "project": "Project",
+      "none": "No projects with this status."
+    }
+  },
+  "reports": {
+    "names": {
+      "inspections_record": "Inspection",
+      "permits_record": "Permit",
+      "safety_events_record": "Safety event",
+      "inspections_summary": "Inspection summary",
+      "inspections_findings": "Inspection findings",
+      "permits_summary": "Permit summary",
+      "permits_register": "Permit register",
+      "safety_events_summary": "Safety event summary",
+      "safety_events_register": "Safety event register",
+      "actions_summary": "Action performance",
+      "actions_register": "Action register",
+      "risk_assessments_register": "Risk assessment register",
+      "workforce_summary": "Workforce summary",
+      "workforce_compliance": "Certification and medical status",
+      "actions_list": "Actions",
+      "inspections_list": "Inspections",
+      "permits_list": "Permits",
+      "safety_events_list": "Safety events",
+      "risk_assessments_list": "Risk assessments",
+      "toolbox_talks_list": "Toolbox talks",
+      "waste_register": "Waste records",
+      "drills_register": "Emergency drills",
+      "equipment_list": "Equipment",
+      "equipment_register": "Equipment register",
+      "workforce_list": "Workforce directory",
+      "projects_list": "Projects"
+    },
+    "nameWithReference": "{name} {reference}",
+    "otherReport": "Report",
+    "button": {
+      "make": "{format, select, pdf {PDF} other {Excel}}",
+      "preparing": "{format, select, pdf {Preparing PDF…} other {Preparing Excel file…}}",
+      "download": "{format, select, pdf {Download PDF} other {Download Excel file}}",
+      "again": "{format, select, pdf {Make a new PDF} other {Make a new Excel file}}",
+      "retry": "Try again",
+      "offline": "{format, select, pdf {You need a connection to make a PDF.} other {You need a connection to make an Excel file.}}",
+      "ready": "{format, select, pdf {The PDF is ready.} other {The Excel file is ready.}}",
+      "stillWorking": "This takes longer than usual. You can leave this page: we notify you when the file is ready.",
+      "files": "My report files"
+    },
+    "state": {
+      "queued": "Waiting",
+      "building": "Being made",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "failure": {
+      "access_changed": "Your access changed, so the report couldn't be made.",
+      "record_unavailable": "This record can't be opened or changed back to a draft.",
+      "too_large": "The report became too large. Choose a shorter period or fewer projects.",
+      "pdf_unavailable": "The PDF couldn't be made. Try again later.",
+      "timeout": "The report took too long. Try again.",
+      "unexpected": "The report couldn't be made. Try again."
+    },
+    "runs": {
+      "title": "My report files",
+      "hint": "Only you can open these files. They are kept for 12 months. To keep one longer, download it or add it to Documents.",
+      "empty": "You haven't made any files yet. Open a report, a list, an inspection, a permit or a safety event and choose PDF, Excel or Export.",
+      "loadMore": "Show more",
+      "download": "Download",
+      "again": "Make again",
+      "againDone": "A new file is being made.",
+      "removed": "File removed after 12 months",
+      "madeOn": "Made on {at}",
+      "period": "{from} – {to}",
+      "projects": "{count, plural, one {# project} other {# projects}}",
+      "size": "{size} KB",
+      "sizeMb": "{size} MB",
+      "format": "{format, select, pdf {PDF} xlsx {Excel} other {File}}",
+      "highlighted": "Opened from the notification"
+    },
+    "about": {
+      "inspections_summary": "Planned and submitted inspections, on-time rate and scores.",
+      "inspections_findings": "What inspections found, and the items that failed most often.",
+      "permits_summary": "Permits by category, and how long each approval step waits.",
+      "permits_register": "Every permit of a period, for an audit.",
+      "safety_events_summary": "Hazards, near misses and incidents by month, severity and cause.",
+      "safety_events_register": "Every event of a period, one per row.",
+      "actions_summary": "Raised, closed and overdue actions, and how fast they are closed.",
+      "actions_register": "Open, overdue or closed actions, one per row.",
+      "risk_assessments_register": "Approved assessments in force, with their review dates.",
+      "workforce_summary": "People by project, employer and position.",
+      "workforce_compliance": "Records that are valid, expiring or expired."
+    },
+    "modules": {
+      "inspections": "Inspections",
+      "permits": "Permits",
+      "safety_events": "Safety events",
+      "actions": "Actions",
+      "risk_assessments": "Risk assessments",
+      "workforce": "Workforce"
+    },
+    "page": {
+      "title": "Reports",
+      "hint": "Choose a report. You see it on the page first, then you can make a PDF or an Excel file.",
+      "files": "My report files",
+      "none": "There are no reports for you.",
+      "notYours": "This report doesn’t exist, or you don’t have access to it.",
+      "back": "All reports",
+      "period": "Period",
+      "periodNotUsed": "This choice shows how things are now. The period is not used.",
+      "offline": "Reports need a connection.",
+      "loading": "Loading the report…",
+      "updated": "Updated <at></at>",
+      "refresh": "Refresh",
+      "group": "Group",
+      "issue": {
+        "missing": "Choose both dates to see the report.",
+        "endBeforeStart": "The end date is before the start date.",
+        "tooLong": "A period can have up to {days} days. Choose a shorter one."
+      }
+    },
+    "actionSource": {
+      "manual": "Created by hand",
+      "action": "Follow-ups of actions",
+      "inspection": "Inspections",
+      "safety_event": "Safety events",
+      "risk_assessment": "Risk assessments",
+      "permit": "Permits",
+      "toolbox_talk": "Toolbox talks",
+      "equipment": "Equipment",
+      "environment": "Environment",
+      "emergency": "Emergency drills"
+    },
+    "recordKind": {
+      "training": "Training",
+      "certificate": "Certificates",
+      "medical": "Medical",
+      "document": "Documents"
+    },
+    "export": {
+      "button": "Export",
+      "title": "Export to Excel",
+      "nothing": "Nothing to export",
+      "tooMany": "This list has {count} rows. A file can have up to {limit}. Use the filters to make it shorter.",
+      "explain": "The file has every row that matches the filters, not only the rows on the screen.",
+      "rows": "{count, plural, one {# row} other {# rows}}",
+      "close": "Close"
     }
   }
 }

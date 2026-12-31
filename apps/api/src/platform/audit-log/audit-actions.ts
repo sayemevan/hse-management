@@ -410,6 +410,10 @@ export const AUDIT_ACTIONS = [
   'document_folder.renamed',
   'document_folder.moved',
   'document_folder.deleted',
+  // Reports (Sprint 18: PLT-45)
+  'report.created',
+  'report.downloaded',
+  'report.file_removed',
   // Platform (PLT-04)
   'platform.system_owner.created',
 ] as const;

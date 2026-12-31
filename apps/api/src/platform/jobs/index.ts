@@ -7,5 +7,5 @@ export {
   NO_WORK,
   type ScheduledJob,
 } from './job-runner';
-export { type JobMessage, jobMessageSchema, publishJobs } from './jobs';
+export { type JobMessage, jobMessageSchema, type JobOutcome, publishJobs } from './jobs';
 export { jobRun, type JobRunRow, reminderLog } from './jobs.schema';

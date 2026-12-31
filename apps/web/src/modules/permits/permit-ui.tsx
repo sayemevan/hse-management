@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  type PermitDisplayStatus,
+  permitDisplayStatus,
   type PermitSummaryDto,
   type PermitText,
   permitText,
@@ -86,31 +88,7 @@ export function useDuration() {
   );
 }
 
-type Status =
-  | "draft"
-  | "pending"
-  | "underReview"
-  | "approved"
-  | "inForce"
-  | "suspended"
-  | "expired"
-  | "closed"
-  | "closedOut"
-  | "cancelled"
-  | "rejected";
-
-export function permitDisplayStatus(item: PermitSummaryDto): Status {
-  if (item.cancelled) return "cancelled";
-  if (item.rejected) return "rejected";
-  if (item.effectiveStatus === "closed")
-    return item.expiredAt !== null ? "closedOut" : "closed";
-  if (item.effectiveStatus === "expired") return "expired";
-  if (item.effectiveStatus === "active")
-    return item.suspended ? "suspended" : "inForce";
-  if (item.effectiveStatus === "pending")
-    return item.underReview ? "underReview" : "pending";
-  return item.effectiveStatus === "approved" ? "approved" : "draft";
-}
+type Status = PermitDisplayStatus;
 
 const ICONS: Record<Status, typeof Send> = {
   draft: FilePen,

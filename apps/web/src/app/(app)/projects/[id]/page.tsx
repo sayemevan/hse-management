@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 
-import { ProjectScreen } from '@/modules/projects/project-screen';
+import { ProjectDashboardScreen } from '@/modules/dashboard/project-dashboard-screen';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations('projects'))('detailTitle') };
+  return { title: (await getTranslations('dashboard'))('projectTitle') };
 }
 
-/** US-016 – US-018: the Overview tab. */
+/** US-065: the Dashboard tab. */
 export default function ProjectPage() {
-  return <ProjectScreen />;
+  return (
+    <Suspense>
+      <ProjectDashboardScreen />
+    </Suspense>
+  );
 }

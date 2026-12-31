@@ -59,7 +59,9 @@ export type PermissionModule =
   | 'equipment'
   | 'environment'
   | 'emergency'
-  | 'documents';
+  | 'documents'
+  | 'dashboard'
+  | 'reports';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -530,6 +532,25 @@ export const PERMISSIONS = [
     module: 'projects',
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO],
+  },
+  // Sprint 18 (D-84: O-344)
+  {
+    code: 'dashboard.company.view',
+    module: 'dashboard',
+    scope: 'company',
+    defaults: [CA, HD, HM, PM, AU],
+  },
+  {
+    code: 'reports.workforce.create',
+    module: 'reports',
+    scope: 'company',
+    defaults: [CA, HD, HM],
+  },
+  {
+    code: 'projects.reports.create',
+    module: 'projects',
+    scope: 'project',
+    defaults: [CA, HD, HM, PM, SO, SE, CO, AU],
   },
   // Platform scope (not editable by companies)
   {

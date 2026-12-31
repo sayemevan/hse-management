@@ -11,11 +11,23 @@
  * work on this project today) and never read the workforce tables. The tables are exported for
  * foreign-key references only.
  */
+import { workforceListExport } from './workforce-list-export';
+import { registerDashboardSource } from '../../platform/dashboard';
+import { registerReport } from '../../platform/reporting';
+import { workforceComplianceReport, workforceSummaryReport } from './workforce-list-reports';
 import { registerSearchSource } from '../../platform/search';
 import { workforceSearchSource } from './workforce-search';
+import { workforceDashboardSource } from './workforce-dashboard';
 
 // PLT-44: one source of global search.
 registerSearchSource(workforceSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(workforceDashboardSource);
+// US-070: its list as an Excel file.
+registerReport(workforceListExport);
+// The reports about many records.
+registerReport(workforceComplianceReport);
+registerReport(workforceSummaryReport);
 
 export { workforceExpiryJob } from './expiry.job';
 export {

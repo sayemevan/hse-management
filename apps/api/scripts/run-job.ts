@@ -80,11 +80,12 @@ async function main(): Promise<void> {
 
     // Deliver what the job queued, so the emails show up in this terminal.
     const sender = new LogEmailSender(new Logger('info', { script: 'run-job' }));
-    for (const job of captured) {
+    const emails = captured.filter((job) => job.type === 'email.send');
+    for (const job of emails) {
       await processEmailJob({ db, sender, from: config.email.from, logger }, job);
     }
-    if (captured.length > 0)
-      console.log(`${String(captured.length)} email(s) delivered to the log.`);
+    if (emails.length > 0)
+      console.log(`${String(emails.length)} email(s) delivered to the log.`);
   } finally {
     await proxy.dispose();
   }

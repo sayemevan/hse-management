@@ -22,7 +22,7 @@ import { useCurrentProject } from './project-context';
 import { projectsService } from './projects.service';
 
 /**
- * Project Overview tab (US-016 – US-018, PLT-19): details, status, counts, and the actions the
+ * Project Details tab (US-016 – US-018, PLT-19): details, status, counts, and the actions the
  * user may take. The header and tabs come from `ProjectShell`.
  */
 export function ProjectScreen() {

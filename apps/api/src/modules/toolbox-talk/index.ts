@@ -12,6 +12,8 @@
  * platform/audit-log, activity, notification, file-storage, signature.
  * Other modules use `ToolboxTalkDirectory` and never read the toolbox talk tables.
  */
+import { registerReport } from '../../platform/reporting';
+import { toolboxTalkListExport } from './toolbox-talk-list-export';
 import { and, eq, or } from 'drizzle-orm';
 
 import { registerActionSource } from '../action';
@@ -20,11 +22,17 @@ import { ProjectDirectory, registerPlaceUsage } from '../project';
 import { registerRiskAssessmentUsage } from '../risk-assessment';
 import { toolboxTalk, toolboxTalkAttendee } from './toolbox-talk.schema';
 import { mayViewTalk, toolboxTalkAccess } from './toolbox-talk.service';
+import { registerDashboardSource } from '../../platform/dashboard';
 import { registerSearchSource } from '../../platform/search';
 import { toolboxTalkSearchSource } from './toolbox-talk-search';
+import { toolboxTalkDashboardSource } from './toolbox-talk-dashboard';
 
+// US-070: its list as an Excel file.
+registerReport(toolboxTalkListExport);
 // PLT-44: one source of global search.
 registerSearchSource(toolboxTalkSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(toolboxTalkDashboardSource);
 
 // T-39: a place used by any toolbox talk (cancelled included) can't be deleted.
 registerPlaceUsage({

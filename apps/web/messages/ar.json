@@ -74,11 +74,11 @@
   },
   "home": {
     "welcome": "مرحبًا، {name}",
-    "intro": "ستظهر لوحة المعلومات هنا. يمكنك حاليًا إدارة حسابك.",
+    "intro": "إدارة المنصة وحسابك.",
     "accountTitle": "حسابك",
     "platformTitle": "إدارة المنصة",
     "registrations": "طلبات تسجيل الشركات",
-    "adminTitle": "إدارة الشركة",
+    "adminTitle": "الشركة",
     "users": "المستخدمون",
     "companyProfile": "ملف الشركة والشعار",
     "preferences": "التفضيلات",
@@ -109,7 +109,11 @@
     "equipmentCategories": "فئات المعدات",
     "wasteTypes": "أنواع النفايات",
     "documents": "مستندات الشركة",
-    "documentCategories": "فئات المستندات"
+    "documentCategories": "فئات المستندات",
+    "overview": "نظرة عامة على المشاريع",
+    "settingsTitle": "الإعدادات",
+    "reportFiles": "ملفات تقاريري",
+    "reports": "التقارير"
   },
   "changePassword": {
     "title": "تغيير كلمة المرور",
@@ -388,7 +392,13 @@
     "DOCUMENT_RECOVERY_ENDED": "أُزيلت الملفات بعد {days} يومًا من حذف المستند، فلا يمكن استعادته.",
     "SAVED_FILTER_LIMIT": "يمكنك حفظ {limit} من عوامل التصفية لكل قائمة.",
     "SAVED_FILTER_NAME_TAKEN": "لديك عامل تصفية محفوظ بهذا الاسم.",
-    "nameTaken": "هذا الاسم مستخدم بالفعل."
+    "nameTaken": "هذا الاسم مستخدم بالفعل.",
+    "REPORT_TOO_LARGE": "يحتوي هذا التقرير على {count, number} صفًا، والحد الأقصى {limit, number}. اختر فترة أقصر أو مشاريع أقل.",
+    "REPORT_LIMIT": "{kind, select, at_once {ما زالت تقاريرك الأخرى قيد الإعداد. انتظر حتى يجهز أحدها.} other {بلغت الحد اليومي للتقارير وهو {limit, number}. حاول مرة أخرى غدًا.}}",
+    "REPORT_NOT_READY": "هذا التقرير ليس جاهزًا بعد.",
+    "REPORT_FILE_REMOVED": "أُزيل هذا الملف بعد 12 شهرًا. أعدّ التقرير من جديد.",
+    "REPORT_RECORD_DRAFT": "لا يمكن إعداد ملف PDF لهذا السجل بعد.",
+    "REPORT_ACCESS_LOST": "لم يعد لديك وصول إلى كل المشاريع في هذا التقرير."
   },
   "legal": {
     "termsTitle": "شروط الخدمة",
@@ -1188,7 +1198,9 @@
       "ppe": "معدات الوقاية",
       "environment": "البيئة",
       "emergency": "الطوارئ",
-      "documents": "المستندات"
+      "documents": "المستندات",
+      "dashboard": "لوحة المعلومات",
+      "reports": "التقارير"
     },
     "company": {
       "view": {
@@ -1510,6 +1522,12 @@
           "label": "إدارة مستندات المشروع",
           "meaning": "تغيير أي مستند في المشروع وتقييده ونقله وحذفه، بما فيها المقيّدة."
         }
+      },
+      "reports": {
+        "create": {
+          "label": "إنشاء تقارير المشروع",
+          "meaning": "إنشاء تقارير المشروع وتنزيلها."
+        }
       }
     },
     "workforce": {
@@ -1635,11 +1653,28 @@
         "label": "استعادة المستندات المحذوفة",
         "meaning": "عرض المستندات المحذوفة للشركة وكل المشاريع واستعادتها."
       }
+    },
+    "dashboard": {
+      "company": {
+        "view": {
+          "label": "عرض نظرة عامة على المشاريع",
+          "meaning": "عرض أرقام كل المشاريع التي يمكن للشخص عرضها جنبًا إلى جنب."
+        }
+      }
+    },
+    "reports": {
+      "workforce": {
+        "create": {
+          "label": "إنشاء تقارير القوى العاملة",
+          "meaning": "إنشاء تقارير عن القوى العاملة في الشركة وتنزيلها."
+        }
+      }
     }
   },
   "projectTabs": {
     "label": "أقسام المشروع",
-    "overview": "نظرة عامة",
+    "dashboard": "لوحة المعلومات",
+    "details": "التفاصيل",
     "structure": "الهيكل",
     "members": "الأعضاء",
     "timeline": "السجل الزمني",
@@ -1785,7 +1820,9 @@
       "emergency_drill_not_recorded": "لم يُسجل بعد التمرين المخطط {drill} في {project}.",
       "emergency_response_started": "حالة طوارئ في {project}: {response}.",
       "emergency_response_closed": "أُغلق سجل الاستجابة {response} في {project}.",
-      "document_version_added": "يتوفر الإصدار {version} من {document}."
+      "document_version_added": "يتوفر الإصدار {version} من {document}.",
+      "report_ready": "ملف PDF جاهز: {report}.",
+      "report_failed": "تعذّر إعداد ملف PDF: {report}."
     }
   },
   "placePicker": {
@@ -2229,7 +2266,9 @@
       "document_created": "رفع {actor} المستند {document}.",
       "document_version_added": "أضاف {actor} الإصدار {documentVersion} من {document}.",
       "document_deleted": "حذف {actor} المستند {document}.",
-      "document_restored": "استعاد {actor} المستند {document}."
+      "document_restored": "استعاد {actor} المستند {document}.",
+      "inspection_pdf_made": "أعدّ {actor} ملف PDF للتفتيش {inspection}.",
+      "safety_event_pdf_made": "أعدّ {actor} ملف PDF لحدث السلامة {event}."
     },
     "groupLabel": "{group}: ",
     "fieldLabel": "{field}:",
@@ -6127,7 +6166,9 @@
       "today": "اليوم",
       "last_7_days": "آخر 7 أيام",
       "last_30_days": "آخر 30 يومًا",
-      "this_month": "هذا الشهر"
+      "this_month": "هذا الشهر",
+      "last_month": "الشهر الماضي",
+      "this_year": "هذه السنة"
     },
     "place": "المكان",
     "close": "إغلاق",
@@ -6451,6 +6492,272 @@
       "retired": "موقوفة",
       "moveUp": "نقل {name} لأعلى",
       "moveDown": "نقل {name} لأسفل"
+    }
+  },
+  "dashboard": {
+    "projectTitle": "لوحة معلومات المشروع",
+    "needsYou": "بانتظارك الآن",
+    "nothing": "لا شيء يحتاج إلى انتباهك اليوم.",
+    "today": "اليوم في مشاريعي",
+    "todayOne": "اليوم في مشروعي",
+    "byProject": "حسب المشروع",
+    "allProjects": "عرض كل المشاريع ({count})",
+    "attention": "يحتاج إلى انتباه",
+    "nothingOverdue": "لا شيء متأخر.",
+    "now": "الآن",
+    "upcoming": "خلال الأيام السبعة القادمة",
+    "nothingUpcoming": "لا شيء مستحق خلال الأيام السبعة القادمة.",
+    "charts": "الرسوم البيانية",
+    "activity": "آخر الأنشطة",
+    "allActivity": "فتح السجل الزمني",
+    "noActivity": "لا توجد أنشطة بعد.",
+    "updated": "الأرقام في",
+    "refresh": "تحديث",
+    "needsAttention": "يحتاج إلى انتباه",
+    "notShown": "غير معروض لك",
+    "offline": "تحتاج الأرقام إلى اتصال.",
+    "failed": "تعذّر تحميل الأرقام.",
+    "unavailable": "تعذّر تحميل: {parts}.",
+    "separator": "، ",
+    "archived": "ليس للمشاريع المؤرشفة لوحة معلومات. سجلاتها ما زالت هنا:",
+    "overdue": "{days, plural, one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}",
+    "dueToday": "مستحق اليوم",
+    "dueIn": "{days, plural, one {مستحق خلال يوم واحد} two {مستحق خلال يومين} few {مستحق خلال # أيام} many {مستحق خلال # يومًا} other {مستحق خلال # يوم}}",
+    "starts": "يبدأ <time></time>",
+    "showAll": "عرض الكل: {kind} ({total})",
+    "item": {
+      "permit_sign": "تصريح للتوقيع",
+      "investigation": "تحقيق",
+      "action_due": "إجراء",
+      "inspection_due": "تفتيش",
+      "toolbox_talk": "حديث توعوي",
+      "event_review": "حدث للمراجعة",
+      "risk_assessment_approve": "تقييم مخاطر للاعتماد",
+      "inspection_review": "تفتيش للمراجعة",
+      "action_verify": "إجراء للتحقق"
+    },
+    "list": {
+      "permit_sign": "تصاريح للتوقيع",
+      "investigation": "التحقيقات",
+      "action_due": "الإجراءات",
+      "inspection_due": "عمليات التفتيش",
+      "toolbox_talk": "الأحاديث التوعوية",
+      "event_review": "أحداث للمراجعة",
+      "risk_assessment_approve": "تقييمات مخاطر للاعتماد",
+      "inspection_review": "عمليات تفتيش للمراجعة",
+      "action_verify": "إجراءات للتحقق"
+    },
+    "figure": {
+      "critical_events": "أحداث حرجة وعالية مفتوحة",
+      "expired_permits": "تصاريح منتهية لم تُغلق",
+      "overdue_investigations": "تحقيقات متأخرة",
+      "overdue_actions": "إجراءات متأخرة",
+      "overdue_inspections": "عمليات تفتيش متأخرة",
+      "unavailable_equipment": "معدات غير متاحة",
+      "overdue_equipment": "فحوص معدات متأخرة",
+      "overdue_risk_assessments": "تقييمات مخاطر تجاوزت موعد المراجعة",
+      "workforce_attention": "عمال يحتاجون إلى متابعة",
+      "permits_in_force": "تصاريح سارية",
+      "permits_pending": "تصاريح قيد الانتظار",
+      "open_hazards": "مخاطر مفتوحة",
+      "open_incidents": "حوادث مفتوحة",
+      "inspections_today": "عمليات تفتيش مخططة اليوم",
+      "open_actions": "إجراءات مفتوحة",
+      "inspections_to_review": "عمليات تفتيش للمراجعة"
+    },
+    "upcomingKind": {
+      "permit_ending": "انتهاء تصريح",
+      "inspection_planned": "تفتيش مخطط",
+      "action_due": "إجراء مستحق",
+      "risk_assessment_review": "مراجعة تقييم مخاطر",
+      "worker_record": "انتهاء سجل عامل",
+      "equipment_certificate": "انتهاء شهادة معدة",
+      "drill_planned": "تمرين مخطط"
+    },
+    "module": {
+      "safety_events": "أحداث السلامة",
+      "permits": "التصاريح",
+      "actions": "الإجراءات",
+      "inspections": "التفتيش",
+      "equipment": "المعدات",
+      "risk_assessments": "تقييمات المخاطر",
+      "workforce": "القوى العاملة",
+      "toolbox_talks": "الأحاديث التوعوية",
+      "emergency": "الطوارئ",
+      "activity": "آخر الأنشطة"
+    },
+    "chart": {
+      "events": "أحداث السلامة شهريًا، آخر 12 شهرًا",
+      "actions": "الإجراءات المسجلة والمغلقة شهريًا",
+      "overdueActions": "الإجراءات المتأخرة حسب المشروع (أعلى 10)",
+      "month": "الشهر",
+      "empty": "لا شيء في هذه الفترة.",
+      "showTable": "عرض كجدول",
+      "showChart": "عرض كرسم بياني",
+      "series": {
+        "hazard": "مخاطر",
+        "near_miss": "حوادث وشيكة",
+        "incident": "حوادث",
+        "raised": "مسجلة",
+        "closed": "مغلقة"
+      }
+    },
+    "overview": {
+      "title": "نظرة عامة على المشاريع",
+      "status": "الحالة",
+      "sort": "الترتيب",
+      "sortBy": {
+        "urgent": "الأكثر إلحاحًا أولًا",
+        "name": "الاسم"
+      },
+      "totals": "المجاميع",
+      "included": "{count, plural, one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}",
+      "includedMine": "{count, plural, one {مشروع واحد يمكنك عرضه} two {مشروعان يمكنك عرضهما} few {# مشاريع يمكنك عرضها} many {# مشروعًا يمكنك عرضها} other {# مشروع يمكنك عرضها}}",
+      "byProject": "حسب المشروع",
+      "project": "المشروع",
+      "none": "لا توجد مشاريع بهذه الحالة."
+    }
+  },
+  "reports": {
+    "names": {
+      "inspections_record": "تفتيش",
+      "permits_record": "تصريح",
+      "safety_events_record": "حدث سلامة",
+      "inspections_summary": "ملخص التفتيش",
+      "inspections_findings": "ملاحظات التفتيش",
+      "permits_summary": "ملخص التصاريح",
+      "permits_register": "سجل التصاريح",
+      "safety_events_summary": "ملخص أحداث السلامة",
+      "safety_events_register": "سجل أحداث السلامة",
+      "actions_summary": "أداء الإجراءات",
+      "actions_register": "سجل الإجراءات",
+      "risk_assessments_register": "سجل تقييمات المخاطر",
+      "workforce_summary": "ملخص القوى العاملة",
+      "workforce_compliance": "حالة الشهادات والفحوص الطبية",
+      "actions_list": "الإجراءات",
+      "inspections_list": "عمليات التفتيش",
+      "permits_list": "التصاريح",
+      "safety_events_list": "أحداث السلامة",
+      "risk_assessments_list": "تقييمات المخاطر",
+      "toolbox_talks_list": "الأحاديث التوعوية",
+      "waste_register": "سجلات النفايات",
+      "drills_register": "تمارين الطوارئ",
+      "equipment_list": "المعدات",
+      "equipment_register": "سجل المعدات",
+      "workforce_list": "دليل القوى العاملة",
+      "projects_list": "المشاريع"
+    },
+    "nameWithReference": "{name} {reference}",
+    "otherReport": "تقرير",
+    "button": {
+      "make": "{format, select, pdf {PDF} other {Excel}}",
+      "preparing": "{format, select, pdf {جارٍ إعداد ملف PDF…} other {جارٍ إعداد ملف Excel…}}",
+      "download": "{format, select, pdf {تنزيل PDF} other {تنزيل ملف Excel}}",
+      "again": "{format, select, pdf {إعداد ملف PDF جديد} other {إعداد ملف Excel جديد}}",
+      "retry": "حاول مرة أخرى",
+      "offline": "{format, select, pdf {تحتاج إلى اتصال لإعداد ملف PDF.} other {تحتاج إلى اتصال لإعداد ملف Excel.}}",
+      "ready": "{format, select, pdf {ملف PDF جاهز.} other {ملف Excel جاهز.}}",
+      "stillWorking": "يستغرق هذا وقتًا أطول من المعتاد. يمكنك مغادرة الصفحة، وسنُشعرك عندما يجهز الملف.",
+      "files": "ملفات تقاريري"
+    },
+    "state": {
+      "queued": "في الانتظار",
+      "building": "قيد الإعداد",
+      "ready": "جاهز",
+      "failed": "فشل"
+    },
+    "failure": {
+      "access_changed": "تغيّرت صلاحيات وصولك، لذلك تعذّر إعداد التقرير.",
+      "record_unavailable": "لا يمكن فتح هذا السجل، أو أنه أُعيد إلى مسودة.",
+      "too_large": "أصبح التقرير كبيرًا جدًا. اختر فترة أقصر أو مشاريع أقل.",
+      "pdf_unavailable": "تعذّر إعداد ملف PDF. حاول مرة أخرى لاحقًا.",
+      "timeout": "استغرق التقرير وقتًا طويلًا. حاول مرة أخرى.",
+      "unexpected": "تعذّر إعداد التقرير. حاول مرة أخرى."
+    },
+    "runs": {
+      "title": "ملفات تقاريري",
+      "hint": "أنت وحدك من يمكنه فتح هذه الملفات. تُحفظ لمدة 12 شهرًا. للاحتفاظ بملف مدة أطول، نزّله أو أضفه إلى المستندات.",
+      "empty": "لم تُعدّ أي ملفات بعد. افتح تقريرًا أو قائمة أو تفتيشًا أو تصريحًا أو حدث سلامة، واختر PDF أو Excel أو «تصدير».",
+      "loadMore": "عرض المزيد",
+      "download": "تنزيل",
+      "again": "إعداد من جديد",
+      "againDone": "جارٍ إعداد ملف جديد.",
+      "removed": "أُزيل الملف بعد 12 شهرًا",
+      "madeOn": "أُعدّ في {at}",
+      "period": "{from} – {to}",
+      "projects": "{count, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}",
+      "size": "{size} ك.ب",
+      "sizeMb": "{size} م.ب",
+      "format": "{format, select, pdf {PDF} xlsx {Excel} other {ملف}}",
+      "highlighted": "فُتح من الإشعار"
+    },
+    "about": {
+      "inspections_summary": "عمليات التفتيش المخططة والمُرسلة، ونسبة الالتزام بالموعد، والدرجات.",
+      "inspections_findings": "ما كشفته عمليات التفتيش، والبنود الأكثر عدم مطابقة.",
+      "permits_summary": "التصاريح حسب الفئة، ومدة انتظار كل خطوة اعتماد.",
+      "permits_register": "كل تصاريح الفترة، لأغراض التدقيق.",
+      "safety_events_summary": "المخاطر والحوادث الوشيكة والحوادث حسب الشهر والخطورة والسبب.",
+      "safety_events_register": "كل أحداث الفترة، حدث في كل صف.",
+      "actions_summary": "الإجراءات المُنشأة والمغلقة والمتأخرة، وسرعة إغلاقها.",
+      "actions_register": "الإجراءات المفتوحة أو المتأخرة أو المغلقة، إجراء في كل صف.",
+      "risk_assessments_register": "التقييمات المعتمدة السارية ومواعيد مراجعتها.",
+      "workforce_summary": "الأشخاص حسب المشروع وجهة العمل والوظيفة.",
+      "workforce_compliance": "السجلات السارية والتي تنتهي قريبًا والمنتهية."
+    },
+    "modules": {
+      "inspections": "التفتيش",
+      "permits": "التصاريح",
+      "safety_events": "أحداث السلامة",
+      "actions": "الإجراءات",
+      "risk_assessments": "تقييمات المخاطر",
+      "workforce": "القوى العاملة"
+    },
+    "page": {
+      "title": "التقارير",
+      "hint": "اختر تقريرًا. يظهر أولًا على الصفحة، ثم يمكنك إعداد ملف PDF أو Excel.",
+      "files": "ملفات تقاريري",
+      "none": "لا توجد تقارير متاحة لك.",
+      "notYours": "هذا التقرير غير موجود، أو ليس لديك صلاحية الوصول إليه.",
+      "back": "كل التقارير",
+      "period": "الفترة",
+      "periodNotUsed": "يعرض هذا الاختيار الوضع الحالي. لا تُستخدم الفترة.",
+      "offline": "تحتاج التقارير إلى اتصال بالإنترنت.",
+      "loading": "جارٍ تحميل التقرير…",
+      "updated": "آخر تحديث <at></at>",
+      "refresh": "تحديث",
+      "group": "المجموعة",
+      "issue": {
+        "missing": "اختر التاريخين لعرض التقرير.",
+        "endBeforeStart": "تاريخ النهاية قبل تاريخ البداية.",
+        "tooLong": "يمكن أن تصل الفترة إلى {days} يومًا. اختر فترة أقصر."
+      }
+    },
+    "actionSource": {
+      "manual": "أُنشئ يدويًا",
+      "action": "متابعات إجراءات",
+      "inspection": "التفتيش",
+      "safety_event": "أحداث السلامة",
+      "risk_assessment": "تقييمات المخاطر",
+      "permit": "التصاريح",
+      "toolbox_talk": "الأحاديث التوعوية",
+      "equipment": "المعدات",
+      "environment": "البيئة",
+      "emergency": "تمارين الطوارئ"
+    },
+    "recordKind": {
+      "training": "التدريب",
+      "certificate": "الشهادات",
+      "medical": "الفحوص الطبية",
+      "document": "المستندات"
+    },
+    "export": {
+      "button": "تصدير",
+      "title": "تصدير إلى Excel",
+      "nothing": "لا يوجد ما يمكن تصديره",
+      "tooMany": "تضم هذه القائمة {count} صف. يتسع الملف لـ {limit} صف كحد أقصى. استخدم عوامل التصفية لتقصيرها.",
+      "explain": "يضم الملف كل الصفوف المطابقة لعوامل التصفية، وليس الصفوف الظاهرة على الشاشة فقط.",
+      "rows": "{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}",
+      "close": "إغلاق"
     }
   }
 }

@@ -5,6 +5,7 @@ import {
   instantFromZoned,
   latestExtensionEnd,
   PERMIT_LIMITS,
+  permitHasReport,
   PERMIT_OTHER_SLOT,
   type PermitCrewMemberInput,
   type PermitDto,
@@ -54,6 +55,7 @@ import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { useCurrentProject } from "@/modules/projects/project-context";
 import { PlacePicker } from "@/modules/projects/place-picker";
 import { useActivitySentence } from "@/modules/projects/timeline-screen";
+import { RecordPdfButton } from "@/modules/reports/record-pdf-button";
 import { BandChip } from "@/modules/risk-assessments/risk-assessment-ui";
 import { workforceService } from "@/modules/workforce/workforce.service";
 import { FormDialog } from "@/modules/workforce/workforce-ui";
@@ -215,6 +217,12 @@ export function PermitScreen() {
       {actionError && dialog === null ? (
         <Alert tone="danger">{actionError}</Alert>
       ) : null}
+
+      <RecordPdfButton
+        reportKey="permits.record"
+        recordId={p.id}
+        available={permitHasReport(p)}
+      />
 
       <ActionBar
         permit={p}

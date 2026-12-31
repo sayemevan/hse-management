@@ -1,3 +1,4 @@
+import { type ListReader, type ListRows } from '../../platform/reporting';
 import { searchCondition } from '../../platform/search';
 import {
   type ActivityAction,
@@ -72,7 +73,7 @@ interface Loaded extends Scope {
 
 const NUMBER_INDEX = 'waste_record.project_id, waste_record.number';
 /** O-293: hazardous, in force and without a disposal proof. */
-const PROOF_MISSING = sql`(${wasteRecord.hazardous} = 1 and ${wasteRecord.voidedAt} is null and not exists (select 1 from waste_record_file f where f.record_id = ${sql.raw('waste_record.id')} and f.kind = 'disposal_proof' and f.removed_at is null))`;
+export const PROOF_MISSING = sql`(${wasteRecord.hazardous} = 1 and ${wasteRecord.voidedAt} is null and not exists (select 1 from waste_record_file f where f.record_id = ${sql.raw('waste_record.id')} and f.kind = 'disposal_proof' and f.removed_at is null))`;
 
 /** What a change looks like in history. */
 const HISTORY_FIELDS = [
@@ -90,6 +91,46 @@ const HISTORY_FIELDS = [
   'workZoneId',
   'note',
 ] as const;
+
+type WasteFilters = Omit<WasteListQuery, 'offset' | 'limit'>;
+
+/** The filters of the list; voided records are left out by `wasteRows`. */
+function wasteConditions(
+  query: WasteFilters,
+  { company, projectId }: Pick<ListReader, 'company' | 'projectId'>,
+): SQL[] {
+  const filters: (SQL | undefined)[] = [];
+  if (query.from) filters.push(gte(wasteRecord.collectedOn, query.from));
+  if (query.to) filters.push(lte(wasteRecord.collectedOn, query.to));
+  if (query.type) filters.push(eq(wasteRecord.typeId, query.type));
+  if (query.hazardous !== undefined) filters.push(eq(wasteRecord.hazardous, query.hazardous));
+  if (query.treatment) filters.push(eq(wasteRecord.treatment, query.treatment));
+  if (query.proof) filters.push(PROOF_MISSING);
+  if (query.search) {
+    const number = recordNumberFor('waste', query.search);
+    const text = searchCondition(wasteRecord.searchKey, query.search);
+    filters.push(number === null ? text : or(eq(wasteRecord.number, number), text));
+  }
+  return [
+    eq(wasteRecord.companyId, company.id),
+    eq(wasteRecord.projectId, projectId),
+    ...filters.filter((f): f is SQL => f !== undefined),
+  ];
+}
+
+/** US-070: the waste records of the list, and their order. */
+export function wasteRows(
+  query: WasteFilters,
+  reader: Pick<ListReader, 'company' | 'projectId'>,
+): ListRows {
+  return {
+    where: and(
+      ...wasteConditions(query, reader),
+      query.voided ? undefined : isNull(wasteRecord.voidedAt),
+    ),
+    order: [desc(wasteRecord.collectedOn), desc(wasteRecord.number)],
+  };
+}
 
 /** US-103 (O-291 – O-294): waste records of a project. */
 export class WasteService {
@@ -196,26 +237,14 @@ export class WasteService {
   ): Promise<WastePageDto> {
     const { granted } = await this.scope(tenant, project, principal);
     const base = this.base(tenant, project);
-    const filters: (SQL | undefined)[] = [];
-    if (query.from) filters.push(gte(wasteRecord.collectedOn, query.from));
-    if (query.to) filters.push(lte(wasteRecord.collectedOn, query.to));
-    if (query.type) filters.push(eq(wasteRecord.typeId, query.type));
-    if (query.hazardous !== undefined) filters.push(eq(wasteRecord.hazardous, query.hazardous));
-    if (query.treatment) filters.push(eq(wasteRecord.treatment, query.treatment));
-    if (query.proof) filters.push(PROOF_MISSING);
-    if (query.search) {
-      const number = recordNumberFor('waste', query.search);
-      const text = searchCondition(wasteRecord.searchKey, query.search);
-      filters.push(number === null ? text : or(eq(wasteRecord.number, number), text));
-    }
-    const conditions = [...base, ...filters.filter((f): f is SQL => f !== undefined)];
-    const where = and(...conditions, query.voided ? undefined : isNull(wasteRecord.voidedAt));
+    const conditions = wasteConditions(query, { company: tenant, projectId: project.id });
+    const { where, order } = wasteRows(query, { company: tenant, projectId: project.id });
     const [rows, total, totals, counts] = await Promise.all([
       this.ctx.db
         .select({ row: wasteRecord, proofMissing: sql<number>`${PROOF_MISSING}` })
         .from(wasteRecord)
         .where(where)
-        .orderBy(desc(wasteRecord.collectedOn), desc(wasteRecord.number))
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),

@@ -11,6 +11,7 @@
  * Source modules register an `ActionSource` and create actions with `ActionEngine.prepare` in
  * their own `UnitOfWork`, inside `withActionNumber`. They never read the action tables.
  */
+import { actionListExport } from './action-list-export';
 import type { ActionTopic } from '@hse/shared';
 
 import type { Principal } from '../../core/auth/principal';
@@ -19,11 +20,22 @@ import { type ProjectRow, registerPlaceUsage } from '../project';
 import { ActionContext, type ActionDeps } from './action-context';
 import { ActionRepository } from './action.repository';
 import { ActionService } from './action.service';
+import { registerDashboardSource } from '../../platform/dashboard';
+import { registerReport } from '../../platform/reporting';
+import { actionRegisterReport, actionSummaryReport } from './action-list-reports';
 import { registerSearchSource } from '../../platform/search';
 import { actionSearchSource } from './action-search';
+import { actionDashboardSource } from './action-dashboard';
 
 // PLT-44: one source of global search.
 registerSearchSource(actionSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(actionDashboardSource);
+// US-070: its list as an Excel file.
+registerReport(actionListExport);
+// The reports about many records.
+registerReport(actionRegisterReport);
+registerReport(actionSummaryReport);
 
 // O-112: a place used by any action (voided included) can't be deleted (T-39).
 registerPlaceUsage({

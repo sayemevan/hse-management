@@ -462,6 +462,33 @@ The main lists take the filters named in US-080 as query parameters.
 
 Jobs: `documents.purge` on the daily runner hands the files of documents deleted 90 days ago to `files.purge`.
 
+## Endpoints (Sprint 18)
+
+Dashboards. Every answer has `generatedAt` and `unavailable`, the modules that couldn't be read. A number the reader may not see is left out, or `null` in a table.
+
+| Method and path                | Who                                                              | Notes                                                                                                                            |
+| ------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /dashboard/me`            | signed in                                                        | What waits for this person (at most 10, `more` has the totals) and today's numbers of their projects. Archived projects are left out. |
+| `GET /dashboard/company`       | `dashboard.company.view`; each number its module's own rule      | `status` (separated by commas, or `all`; default `active,on_hold`), `sort` (`urgent`, `name`). Totals are the sums of the rows.  |
+| `GET /projects/{id}/dashboard` | `projects.view`; each tile, line and chart its module's `.view`  | Only `archived: true` for an archived project.                                                                                   |
+
+Reports (PLT-45, US-069, US-070). The file is made by the queue; the page asks for the run until its `state` is `ready` or `failed`.
+
+| Method and path                    | Who                                                       | Notes                                                                                                                                            |
+| ---------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /reports`                     | signed in                                                 | The list reports this person may make, each with its projects, whether it has a period and may cover the company; and `mayReport`.                                                          |
+| `GET /reports/{key}/preview`       | the report's permissions                                  | `language`, `from`, `to`, `projects` (ids, separated by commas), and the report's own filters (`REPORT_FILTERS`; others are refused). The document as JSON, with the number of rows and the limits. `place` needs exactly one project. 422 `REPORT_TOO_LARGE` with the count.                                                                                    |
+| `POST /report-runs`                | `projects.reports.create` and the record's module `.view` | Accepts an idempotency key. Allowed in read-only mode. 409 `REPORT_RECORD_DRAFT`, 422 `REPORT_TOO_LARGE`, 429 `REPORT_LIMIT`.                    |
+| `GET /report-runs`                 | signed in                                                 | One's own runs of the last 12 months, newest first; `before` for the next page.                                                                  |
+| `GET /report-runs/{runId}`         | the person who made it                                    | A finished run marks its notification as read.                                                                                                   |
+| `GET /report-runs/{runId}/content` | the person who made it, with access to every project      | The file. 409 `REPORT_NOT_READY`, 410 `REPORT_FILE_REMOVED`, 403 `REPORT_ACCESS_LOST`.                                                           |
+
+List reports: `inspections.summary`, `inspections.findings`, `permits.summary`, `permits.register`, `safety_events.summary`, `safety_events.register`, `actions.summary`, `actions.register`, `risk_assessments.register`, `workforce.summary`, `workforce.compliance`. The last three show how things are now and take no period.
+
+List exports (US-070), `format: "xlsx"` only: `actions.list`, `inspections.list`, `permits.list`, `safety_events.list`, `risk_assessments.list`, `toolbox_talks.list`, `waste.register`, `drills.register`, `equipment.list` (exactly one project), `equipment.register`, `workforce.list` (`reports.workforce.create`), `projects.list`. `filters` are those of the list's own request without paging (`LIST_EXPORTS`). `GET /reports` names the ones this person may make in `exports`; they have no preview. List reports take `pdf` (up to 1,000 rows) and `xlsx` (up to 20,000).
+
+Record reports: `inspections.record` (submitted or later), `permits.record` (approved or later), `safety_events.record` (reviewed). Jobs: `reports.recover` on the frequent runner, `reports.purge` on the daily runner before `files.purge`.
+
 ## TODO
 
 - [ ] OpenAPI generation strategy (from Zod schemas)

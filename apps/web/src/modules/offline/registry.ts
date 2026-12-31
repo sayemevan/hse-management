@@ -51,9 +51,9 @@ export function referencePacks(): ReferencePack[] {
   return [...packs.values()];
 }
 
-/** The pages of the sync layer itself and the emergency information (T-149); they always work
- * offline. */
-export const OFFLINE_SHELL_ROUTES = ['/sync', '/offline', '/emergency'] as const;
+/** The home page (its links stay, only its numbers need a connection: US-064 FR-5), the pages of
+ * the sync layer itself and the emergency information (T-149); they always work offline. */
+export const OFFLINE_SHELL_ROUTES = ['/', '/sync', '/offline', '/emergency'] as const;
 
 /** Pages that work offline: the shell's and the registered types'. */
 export function offlineRoutes(): string[] {
@@ -62,10 +62,9 @@ export function offlineRoutes(): string[] {
   return [...routes];
 }
 
-/** What the service worker pre-caches: the offline pages and the home page, which starts the
- * app and shows the offline notice with links to them. */
+/** What the service worker pre-caches. */
 export function precacheRoutes(): string[] {
-  return ['/', ...offlineRoutes()];
+  return offlineRoutes();
 }
 
 /** May this page open offline? (`/sync?conflict=…` counts as `/sync`.) */

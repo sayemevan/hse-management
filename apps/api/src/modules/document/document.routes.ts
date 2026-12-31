@@ -21,7 +21,7 @@ import type { AppEnv } from '../../core/context/app-context';
 import type { TenantCompany } from '../../core/context/tenant';
 import { NotFoundError, ValidationError } from '../../core/errors/app-error';
 import { requestMeta } from '../../core/http/request-meta';
-import { created, ok } from '../../core/http/response';
+import { contentDisposition, created, ok } from '../../core/http/response';
 import { toIssues, validate } from '../../core/http/validation';
 import { createDatabase } from '../../database/client';
 import { FILE_CATEGORIES } from '../../platform/file-storage';
@@ -84,16 +84,6 @@ async function upload<T extends z.ZodType>(
       toIssues(parsed.error.issues),
     );
   return { file, data: parsed.data };
-}
-
-/** An ASCII name for old software and the full name in UTF-8 (RFC 6266). */
-function disposition(kind: 'inline' | 'attachment', name: string): string {
-  const ascii = name.replace(/[^\x20-\x7e]+/g, '_').replace(/["\\%]/g, '_');
-  const encoded = encodeURIComponent(name).replace(
-    /['()*]/g,
-    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
-  );
-  return `${kind}; filename="${ascii}"; filename*=UTF-8''${encoded}`;
 }
 
 /**
@@ -200,7 +190,7 @@ function libraryRoutes(inProject: boolean): Hono<AppEnv> {
       const { file, name } = await service(c).open(await at(c), documentId, versionId, download);
       const headers: Record<string, string> = {
         'Content-Type': file.row.contentType,
-        'Content-Disposition': disposition(download ? 'attachment' : 'inline', name),
+        'Content-Disposition': contentDisposition(download ? 'attachment' : 'inline', name),
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': FILE_CATEGORIES.document_file.cacheControl,
         ETag: file.etag,

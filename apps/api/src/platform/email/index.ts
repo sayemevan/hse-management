@@ -1,7 +1,6 @@
 export {
   collectStuckEmails,
   type EmailConsumerDeps,
-  type JobOutcome,
   MAX_EMAIL_ATTEMPTS,
   processEmailJob,
 } from './email.consumer';

@@ -12,6 +12,7 @@
  * Other modules use `RiskAssessmentDirectory` and `registerRiskAssessmentUsage` (permits,
  * Sprint 13) and never read the assessment tables.
  */
+import { riskAssessmentListExport } from "./risk-assessment-list-export";
 import { and, eq, or } from "drizzle-orm";
 
 import { registerActionSource } from "../action";
@@ -29,11 +30,21 @@ import {
 } from "./risk-assessment.service";
 import { RiskAssessmentContext } from "./risk-assessment-context";
 import { controlLabel } from "./risk-assessment-workflow";
+import { registerDashboardSource } from "../../platform/dashboard";
+import { registerReport } from "../../platform/reporting";
+import { riskAssessmentRegisterReport } from "./risk-assessment-list-report";
 import { registerSearchSource } from "../../platform/search";
 import { riskAssessmentSearchSource } from "./risk-assessment-search";
+import { riskAssessmentDashboardSource } from "./risk-assessment-dashboard";
 
 // PLT-44: one source of global search.
 registerSearchSource(riskAssessmentSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(riskAssessmentDashboardSource);
+// US-070: its list as an Excel file.
+registerReport(riskAssessmentListExport);
+// The reports about many records.
+registerReport(riskAssessmentRegisterReport);
 
 // T-39: a place used by any revision (cancelled included) can't be deleted.
 registerPlaceUsage({

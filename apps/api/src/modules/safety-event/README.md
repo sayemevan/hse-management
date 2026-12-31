@@ -38,3 +38,7 @@ workflow (mandatory investigation, minimum severity, risk rating).
 - Risk ratings are snapshots (matrix version, levels, score, band and label) from the `risk`
   module; editing the matrix never changes them.
 - Events and their child rows are never deleted (database triggers).
+- **PDF** (Sprint 18, `safety-event-report.ts`): once the event is reviewed, that is, its severity is
+  decided. The status can still be Reported then. Making it is noted in the event's own History.
+- **Reports** (Sprint 18, `safety-event-list-reports.ts`) read no table with people, injuries, witnesses or
+  files, whoever asks (O-339). Keep it so.

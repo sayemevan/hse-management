@@ -29,6 +29,8 @@ export type FilterDef =
       options: readonly FilterOption[] | null;
       /** Not every possible value is offered, so an unknown one stays in force. */
       partial?: boolean;
+      /** What the page shows when nothing is chosen; it takes the place of "Any". */
+      usual?: string;
     })
   | (Field & { kind: 'multi'; options: readonly FilterOption[] | null; partial?: boolean })
   | (Field & { kind: 'check' })
@@ -71,7 +73,9 @@ export function useFilterChips(
       return [{ id: def.from, label: def.label, value, clear }];
     }
     const value = values[def.name];
-    if (!value || value === 'all') return [];
+    const usual = def.kind === 'select' ? def.usual : undefined;
+    // "all" is no filter on a list; where a page starts narrower it is a choice of its own.
+    if (!value || value === (usual ?? 'all')) return [];
     if (def.kind === 'check') return [{ id: def.name, label: def.label, value: null, clear }];
     if (def.kind === 'text') return [{ id: def.name, label: def.label, value, clear }];
     const names = value
@@ -121,26 +125,23 @@ function flatten(places: readonly PlaceDto[], path = ''): FilterOption[] {
 }
 
 /** Areas, locations and work zones of a project, inactive ones too: old records keep them. */
+export const loadPlaces = (projectId: string): Promise<FilterOption[]> =>
+  placesService.tree(projectId, true).then((tree) => flatten(tree.areas));
+
 export function usePlaceDef(projectId: string): FilterDef {
   const t = useTranslations('filters');
   const options = useOptions(
-    useCallback(
-      () => placesService.tree(projectId, true).then((tree) => flatten(tree.areas)),
-      [projectId],
-    ),
+    useCallback(() => loadPlaces(projectId), [projectId]),
   );
   return useMemo(() => ({ kind: 'select', name: 'place', label: t('place'), options }), [t, options]);
 }
 
 /** The people the reader may see. */
-export function usePeopleOptions(): FilterOption[] | null {
-  return useOptions(
-    useCallback(
-      () =>
-        searchOptions().then(({ people }) =>
-          people.map((person) => ({ value: person.id, label: person.name })),
-        ),
-      [],
-    ),
+export const loadPeople = (): Promise<FilterOption[]> =>
+  searchOptions().then(({ people }) =>
+    people.map((person) => ({ value: person.id, label: person.name })),
   );
+
+export function usePeopleOptions(): FilterOption[] | null {
+  return useOptions(loadPeople);
 }

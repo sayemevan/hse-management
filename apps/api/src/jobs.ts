@@ -16,6 +16,7 @@ import { equipmentDueJob } from './modules/equipment';
 import { safetyEventDueJob } from './modules/safety-event';
 import { riskAssessmentReviewDueJob } from './modules/risk-assessment';
 import { permitExpiryJob } from './modules/permit';
+import { reportPurgeJob, reportRecoverJob } from './modules/report';
 
 /**
  * The daily jobs, in the order they run (PLT-09, T-25). Each one is independent: a failure is
@@ -29,6 +30,8 @@ const DAILY_JOBS: readonly ScheduledJob[] = [
       return NO_WORK;
     },
   },
+  // Sprint 18 (O-341): before the file purge, so that a removed report's 30 days start today
+  reportPurgeJob,
   {
     name: 'files.purge',
     async run({ db, env, clock }) {
@@ -87,6 +90,6 @@ export const dailyJobs = new JobRunner(DAILY_JOBS);
  * Sprint 13 (T-107): jobs on the 15-minute cron, after the email recovery. Permit expiry works
  * on instants, so it runs often rather than daily.
  */
-const FREQUENT_JOBS: readonly ScheduledJob[] = [permitExpiryJob];
+const FREQUENT_JOBS: readonly ScheduledJob[] = [permitExpiryJob, reportRecoverJob];
 
 export const frequentJobs = new JobRunner(FREQUENT_JOBS);

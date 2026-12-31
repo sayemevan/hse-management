@@ -10,6 +10,7 @@
  * company (time zones for the daily job), subscription (storage), platform/audit-log, activity,
  * notification, reminders, file-storage, comment, sync.
  */
+import { inspectionListExport } from './inspection-list-export';
 import { ENVIRONMENT_TEMPLATE_CATEGORY } from '@hse/shared';
 import { and, eq, or } from 'drizzle-orm';
 
@@ -24,11 +25,25 @@ import {
 } from './inspection.schema';
 import { inspectionItemSyncEntity, inspectionSyncEntity } from './inspection-sync';
 import { onFindingActionChanged } from './inspection-workflow';
+import { registerDashboardSource } from '../../platform/dashboard';
+import { inspectionFindingsReport, inspectionSummaryReport } from './inspection-list-reports';
+import { registerReport } from '../../platform/reporting';
 import { registerSearchSource } from '../../platform/search';
+import { inspectionRecordReport } from './inspection-report';
 import { inspectionSearchSource } from './inspection-search';
+import { inspectionDashboardSource } from './inspection-dashboard';
 
 // PLT-44: one source of global search.
 registerSearchSource(inspectionSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(inspectionDashboardSource);
+// US-070: its list as an Excel file.
+registerReport(inspectionListExport);
+// The reports about many records.
+registerReport(inspectionFindingsReport);
+registerReport(inspectionSummaryReport);
+// PLT-45: the PDF of one record.
+registerReport(inspectionRecordReport);
 
 // T-39: a place used by any inspection (cancelled included) can't be deleted.
 registerPlaceUsage({

@@ -11,6 +11,7 @@
  * daily job), subscription (storage), platform/audit-log, activity, notification, reminders,
  * file-storage, comment, sync.
  */
+import { safetyEventListExport } from "./safety-event-list-export";
 import { and, eq, isNull, or } from "drizzle-orm";
 
 import { registerSyncEntity } from "../../platform/sync";
@@ -26,11 +27,25 @@ import {
 import { mayView, safetyEventAccess } from "./safety-event.service";
 import { safetyEventSyncEntity } from "./safety-event-sync";
 import { onRecommendationActionChanged } from "./safety-event-workflow";
+import { registerDashboardSource } from "../../platform/dashboard";
+import { safetyEventRegisterReport, safetyEventSummaryReport } from "./safety-event-list-reports";
+import { registerReport } from "../../platform/reporting";
 import { registerSearchSource } from "../../platform/search";
+import { safetyEventRecordReport } from "./safety-event-report";
 import { safetyEventSearchSource } from "./safety-event-search";
+import { safetyEventDashboardSource } from "./safety-event-dashboard";
 
 // PLT-44: one source of global search.
 registerSearchSource(safetyEventSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(safetyEventDashboardSource);
+// US-070: its list as an Excel file.
+registerReport(safetyEventListExport);
+// The reports about many records.
+registerReport(safetyEventRegisterReport);
+registerReport(safetyEventSummaryReport);
+// PLT-45: the PDF of one record.
+registerReport(safetyEventRecordReport);
 
 // T-39: a place used by any event (voided included) can't be deleted.
 registerPlaceUsage({

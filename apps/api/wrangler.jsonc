@@ -46,6 +46,8 @@
     "BILLING_BANK_NAME": "Example Bank (placeholder)",
     "BILLING_BENEFICIARY": "HSE Platform (placeholder)",
     "BILLING_IBAN": "SA00 0000 0000 0000 0000 0000",
+    // PDFs in development: `npm run pdf:dev` (T-167). Refused in staging and production.
+    "PDF_RENDERER_URL": "http://127.0.0.1:8789/pdf",
   },
 
   // Bindings. IDs below are local-development placeholders; real IDs are set per
@@ -60,6 +62,10 @@
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "hse-files" }],
   "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
+  // US-069: photos of a PDF, at most 1,200 px on the long side. Works locally without an account.
+  "images": { "binding": "IMAGES" },
+  // PDFs outside development need Browser Run: "browser": { "binding": "BROWSER" }. It is added
+  // after its test at Cloudflare (docs/stories/sprint-18/PDF_SPIKE_RESULTS.md).
   // Per-IP limiter for sign-in and token refresh (T-7). namespace_id is any account-unique number.
   "ratelimits": [
     {
@@ -70,9 +76,9 @@
   ],
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "hse-jobs" }],
-    // Background jobs (PLT-05: email sending). Retries back off; see platform/jobs.
+    // Background jobs (PLT-05: email sending, PLT-45: reports). Retries back off; see platform/jobs.
     "consumers": [
-      { "queue": "hse-jobs", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5 },
+      { "queue": "hse-jobs", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 5 },
     ],
   },
 }

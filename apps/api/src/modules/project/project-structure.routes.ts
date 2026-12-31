@@ -22,7 +22,7 @@ import { NotFoundError } from '../../core/errors/app-error';
 import { requestMeta } from '../../core/http/request-meta';
 import { created, ok } from '../../core/http/response';
 import { validate } from '../../core/http/validation';
-import { createDatabase } from '../../database/client';
+import { createDatabase, type Database } from '../../database/client';
 import { ActivityService, parseActivityCursor } from '../../platform/activity';
 import {
   permissionResolverFor,
@@ -137,7 +137,7 @@ export const placeRoutes = new Hono<AppEnv>()
   );
 
 /** The timeline actions a reader may see, per group (PLT-18 FR-7). */
-function visibleActions(group: ActivityGroup | undefined, permissions: Set<string>): string[] {
+function visibleActions(group: ActivityGroup | undefined, permissions: ReadonlySet<string>): string[] {
   return Object.entries(ACTIVITY_ACTIONS)
     .filter(([, actionGroup]) => !group || actionGroup === group)
     .filter(
@@ -182,6 +182,42 @@ function visibleActions(group: ActivityGroup | undefined, permissions: Set<strin
     .map(([action]) => action);
 }
 
+/** One page of a project's timeline, as this reader sees it (PLT-18; the dashboard shows the start). */
+export async function projectTimeline(
+  db: Database,
+  companyId: string,
+  projectId: string,
+  permissions: ReadonlySet<string>,
+  query: { type?: ActivityGroup | undefined; before?: string | undefined; limit: number },
+): Promise<TimelinePageDto> {
+  const { rows, next } = await new ActivityService(db).listForProject(companyId, projectId, {
+    actions: visibleActions(query.type, permissions),
+    before: parseActivityCursor(query.before),
+    limit: query.limit,
+  });
+  const actors = await userSummaries(
+    db,
+    rows.flatMap((row) => (row.actorUserId ? [row.actorUserId] : [])),
+  );
+  return {
+    nextBefore: next,
+    items: rows.map((row): ActivityEntryDto => {
+      const actor = row.actorUserId ? actors.get(row.actorUserId) : undefined;
+      const action = row.action as ActivityEntryDto['action'];
+      return {
+        id: row.id,
+        action,
+        group: ACTIVITY_ACTIONS[action],
+        actorName: actor?.fullName ?? null,
+        actorFormer: actor ? actor.former || actor.companyId !== companyId : false,
+        occurredAt: row.occurredAt.getTime(),
+        changes: row.changes ? (JSON.parse(row.changes) as ActivityEntryDto['changes']) : null,
+        snapshot: row.snapshot ? (JSON.parse(row.snapshot) as ActivityEntryDto['snapshot']) : {},
+      };
+    }),
+  };
+}
+
 /** `/api/v1/projects/{id}/timeline` — PLT-18. */
 export const timelineRoutes = new Hono<AppEnv>().get(
   '/:id/timeline',
@@ -198,33 +234,10 @@ export const timelineRoutes = new Hono<AppEnv>().get(
       company.id,
       project.id,
     );
-    const { rows, next } = await new ActivityService(db).listForProject(company.id, project.id, {
-      actions: visibleActions(type, permissions),
-      before: parseActivityCursor(before),
-      limit,
-    });
-    const actors = await userSummaries(
-      db,
-      rows.flatMap((row) => (row.actorUserId ? [row.actorUserId] : [])),
+    return ok(
+      c,
+      await projectTimeline(db, company.id, project.id, permissions, { type, before, limit }),
     );
-    const body: TimelinePageDto = {
-      nextBefore: next,
-      items: rows.map((row): ActivityEntryDto => {
-        const actor = row.actorUserId ? actors.get(row.actorUserId) : undefined;
-        const action = row.action as ActivityEntryDto['action'];
-        return {
-          id: row.id,
-          action,
-          group: ACTIVITY_ACTIONS[action],
-          actorName: actor?.fullName ?? null,
-          actorFormer: actor ? actor.former || actor.companyId !== company.id : false,
-          occurredAt: row.occurredAt.getTime(),
-          changes: row.changes ? (JSON.parse(row.changes) as ActivityEntryDto['changes']) : null,
-          snapshot: row.snapshot ? (JSON.parse(row.snapshot) as ActivityEntryDto['snapshot']) : {},
-        };
-      }),
-    };
-    return ok(c, body);
   },
 );
 

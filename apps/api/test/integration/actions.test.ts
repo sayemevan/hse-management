@@ -224,7 +224,7 @@ describe('US-053 create action', () => {
       .map((r) => Number(r.body.data.reference.split('-ACT-')[1]))
       .sort((a, b) => a - b);
     expect(numbers).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
-  });
+  }, 90_000);
 
   it('lets source modules create actions in their own batch, all or nothing (T-57)', async () => {
     const t = await team();

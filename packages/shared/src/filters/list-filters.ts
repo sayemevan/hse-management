@@ -74,6 +74,8 @@ export const DATE_PERIODS = [
   "last_7_days",
   "last_30_days",
   "this_month",
+  "last_month",
+  "this_year",
 ] as const;
 export type DatePeriod = (typeof DATE_PERIODS)[number];
 
@@ -91,6 +93,12 @@ export function periodRange(
       return { from: addIsoDays(today, -29), to: today };
     case "this_month":
       return { from: `${today.slice(0, 8)}01`, to: today };
+    case "last_month": {
+      const to = addIsoDays(`${today.slice(0, 8)}01`, -1);
+      return { from: `${to.slice(0, 8)}01`, to };
+    }
+    case "this_year":
+      return { from: `${today.slice(0, 4)}-01-01`, to: today };
   }
 }
 

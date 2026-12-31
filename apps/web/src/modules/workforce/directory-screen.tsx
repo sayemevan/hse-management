@@ -23,6 +23,7 @@ import { type FilterDef, useOptions } from '@/modules/filters/filter-defs';
 import { searchOptions } from '@/modules/filters/filters.service';
 import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
+import { CompanyExportButton } from '@/modules/reports/export-button';
 import { cn } from '@/utils/cn';
 
 import { workforceService } from './workforce.service';
@@ -157,7 +158,14 @@ export function DirectoryScreen() {
         })}
       </div>
 
-      <FilterBar filters={filters} defs={defs} searchLabel={t('search')} />
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t('search')}
+        actions={
+          <CompanyExportButton reportKey="workforce.list" filters={query} total={data?.total} />
+        }
+      />
 
       {loaded.status === 'error' ? (
         <Alert tone="danger">{errorMessage(loaded.error)}</Alert>

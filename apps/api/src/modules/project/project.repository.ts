@@ -1,7 +1,8 @@
 import { normalizeSearchText, type ProjectStatus } from '@hse/shared';
 import { and, asc, count, eq, gte, inArray, lte, ne, sql } from 'drizzle-orm';
 
-import { normalizedColumn, searchCondition } from '../../platform/search';
+import { type ListRows } from '../../platform/reporting';
+import { inJson, normalizedColumn, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
 import { project, type ProjectRow } from './project.schema';
 
@@ -55,6 +56,31 @@ export interface ProjectListFilter {
 }
 
 /** The only code that reads or writes the `project` table. Always scoped to one company. */
+/** US-070: the projects of the list, and their order. */
+export function projectRows(
+  companyId: string,
+  filter: Omit<ProjectListFilter, 'limit' | 'offset'>,
+): ListRows {
+  return {
+    where: and(
+      eq(project.companyId, companyId),
+      filter.projectIds ? inJson(project.id, filter.projectIds) : undefined,
+      filter.statuses.length > 0
+        ? inArray(project.status, filter.statuses)
+        : ne(project.status, 'archived'),
+      searchCondition(project.searchKey, filter.search),
+      filter.client
+        ? searchCondition(normalizedColumn(project.clientName), filter.client)
+        : undefined,
+      filter.startFrom ? gte(project.startDate, filter.startFrom) : undefined,
+      filter.startTo ? lte(project.startDate, filter.startTo) : undefined,
+      filter.endFrom ? gte(project.expectedEndDate, filter.endFrom) : undefined,
+      filter.endTo ? lte(project.expectedEndDate, filter.endTo) : undefined,
+    ),
+    order: [asc(project.code)],
+  };
+}
+
 export class ProjectRepository {
   constructor(private readonly db: Database) {}
 
@@ -105,28 +131,14 @@ export class ProjectRepository {
     filter: ProjectListFilter,
   ): Promise<{ rows: ProjectRow[]; total: number }> {
     if (filter.projectIds?.length === 0) return { rows: [], total: 0 };
-    const where = and(
-      eq(project.companyId, companyId),
-      filter.projectIds ? inArray(project.id, filter.projectIds) : undefined,
-      filter.statuses.length > 0
-        ? inArray(project.status, filter.statuses)
-        : ne(project.status, 'archived'),
-      searchCondition(project.searchKey, filter.search),
-      filter.client
-        ? searchCondition(normalizedColumn(project.clientName), filter.client)
-        : undefined,
-      filter.startFrom ? gte(project.startDate, filter.startFrom) : undefined,
-      filter.startTo ? lte(project.startDate, filter.startTo) : undefined,
-      filter.endFrom ? gte(project.expectedEndDate, filter.endFrom) : undefined,
-      filter.endTo ? lte(project.expectedEndDate, filter.endTo) : undefined,
-    );
+    const { where, order } = projectRows(companyId, filter);
     const [totalRow, rows] = await Promise.all([
       this.db.select({ value: count() }).from(project).where(where).get(),
       this.db
         .select()
         .from(project)
         .where(where)
-        .orderBy(asc(project.code))
+        .orderBy(...order)
         .limit(filter.limit)
         .offset(filter.offset)
         .all(),
@@ -147,7 +159,7 @@ export class ProjectRepository {
         and(
           eq(project.companyId, companyId),
           ne(project.status, 'archived'),
-          filter.projectIds ? inArray(project.id, filter.projectIds) : undefined,
+          filter.projectIds ? inJson(project.id, filter.projectIds) : undefined,
           searchCondition(project.searchKey, filter.search),
         ),
       )

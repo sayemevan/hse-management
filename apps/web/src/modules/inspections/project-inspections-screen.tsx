@@ -34,6 +34,7 @@ import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { refreshModulePacks } from '@/modules/offline/offline-profile';
 import { useCurrentProject } from '@/modules/projects/project-context';
+import { ProjectExportButton } from '@/modules/reports/export-button';
 import { useCompany } from '@/modules/tenant/tenant-provider';
 import { FormDialog } from '@/modules/workforce/workforce-ui';
 import { cn } from '@/utils/cn';
@@ -171,7 +172,14 @@ export function ProjectInspectionsScreen() {
 
       {!project.acceptsRecords && (first?.canStart ?? false) ? <Alert tone="info">{t('notAccepting')}</Alert> : null}
 
-      <FilterBar filters={filters} defs={defs} searchLabel={t('searchLabel')}>
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t('searchLabel')}
+        actions={
+          <ProjectExportButton reportKey="inspections.list" filters={query} total={first?.total} />
+        }
+      >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {CHIPS.map((chip) => {
           const pressed = filter === chip;

@@ -27,6 +27,7 @@ import { type FilterDef, usePlaceDef } from "@/modules/filters/filter-defs";
 import { useListFilters } from "@/modules/filters/use-list-filters";
 import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { useCurrentProject } from "@/modules/projects/project-context";
+import { ProjectExportButton } from "@/modules/reports/export-button";
 import { FormDialog } from "@/modules/workforce/workforce-ui";
 import { cn } from "@/utils/cn";
 
@@ -129,7 +130,14 @@ export function ProjectRiskAssessmentsScreen() {
           </Button>
         ) : null}
       </div>
-      <FilterBar filters={filters} defs={defs} searchLabel={t("search")}>
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t("search")}
+        actions={
+          <ProjectExportButton reportKey="risk_assessments.list" filters={query} total={page?.total} />
+        }
+      >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("show")}>
         {RISK_ASSESSMENT_FILTERS.map((name) => (
           <button

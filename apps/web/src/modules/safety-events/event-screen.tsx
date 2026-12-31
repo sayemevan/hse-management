@@ -8,6 +8,7 @@ import {
   SAFETY_EVENT_LIMITS,
   SAFETY_SEVERITIES,
   SAFETY_VOID_KINDS,
+  safetyEventHasReport,
   type SafetyEventDto,
   type SafetyRecommendationDto,
   type SafetySettingsDto,
@@ -45,6 +46,7 @@ import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { SmallChip } from "@/modules/inspections/inspection-ui";
 import { useCurrentProject } from "@/modules/projects/project-context";
 import { useActivitySentence } from "@/modules/projects/timeline-screen";
+import { RecordPdfButton } from "@/modules/reports/record-pdf-button";
 import { useCompany } from "@/modules/tenant/tenant-provider";
 import { FormDialog } from "@/modules/workforce/workforce-ui";
 
@@ -238,6 +240,11 @@ export function SafetyEventScreen() {
             .filter(Boolean)
             .join(" · ")}
         </p>
+        <RecordPdfButton
+          reportKey="safety_events.record"
+          recordId={dto.id}
+          available={safetyEventHasReport(dto)}
+        />
       </div>
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}

@@ -1,3 +1,4 @@
+import { type ListRows } from '../../platform/reporting';
 import { searchCondition } from '../../platform/search';
 import {
   ACTIVITY_ACTIONS,
@@ -121,6 +122,68 @@ async function inChunks<T>(
   return (await Promise.all(parts)).flat();
 }
 
+/** PLT-40: the filters of the lists, their counts and the dashboards. */
+export function equipmentFilters(
+  today: string,
+): Record<'unavailable' | 'overdue' | 'due_soon' | 'certificates', SQL> {
+  const warnUntil = addIsoDays(today, EXPIRY_WARNING_DAYS);
+  return {
+    unavailable: sql`exists (select 1 from equipment_hold h where h.equipment_id = equipment.id and h.closed_at is null)`,
+    overdue: sql`exists (select 1 from equipment_schedule s where s.equipment_id = equipment.id and s.active = 1 and s.next_due_on < ${today})`,
+    due_soon: sql`exists (select 1 from equipment_schedule s where s.equipment_id = equipment.id and s.active = 1 and s.next_due_on >= ${today} and s.next_due_on <= date(${today}, '+' || s.notice_days || ' days'))`,
+    certificates: sql`(exists (select 1 from equipment_certificate c where c.equipment_id = equipment.id and c.voided_at is null and c.replaced_at is null and c.expires_on <= ${warnUntil}) or exists (select 1 from equipment_category g, json_each(g.required_certificates) r where g.id = equipment.category_id and not exists (select 1 from equipment_certificate c where c.equipment_id = equipment.id and c.voided_at is null and c.replaced_at is null and c.type = r.value)))`,
+  };
+}
+
+const onProject = (projectId: string, today: string): SQL =>
+  sql`exists (select 1 from equipment_assignment a where a.equipment_id = equipment.id and a.project_id = ${projectId} and a.from_on <= ${today} and (a.to_on is null or a.to_on >= ${today}))`;
+
+/** The items on a project today. */
+export const projectEquipment = (companyId: string, projectId: string, today: string): SQL[] => [
+  eq(equipment.companyId, companyId),
+  isNull(equipment.retiredAt),
+  onProject(projectId, today),
+];
+
+/** O-283: the items of the company, on any project or none. */
+export function companyEquipment(
+  companyId: string,
+  query: Pick<EquipmentRegisterQuery, 'project' | 'unassigned' | 'retired'>,
+  today: string,
+): SQL[] {
+  return [
+    eq(equipment.companyId, companyId),
+    query.retired ? sql`equipment.retired_at is not null` : isNull(equipment.retiredAt),
+    ...(query.project ? [onProject(query.project, today)] : []),
+    ...(query.unassigned
+      ? [
+          sql`not exists (select 1 from equipment_assignment a where a.equipment_id = equipment.id and a.from_on <= ${today} and (a.to_on is null or a.to_on >= ${today}))`,
+        ]
+      : []),
+  ];
+}
+
+/** US-070: the items of either list, and their order. */
+export function equipmentRows(
+  base: readonly SQL[],
+  query: Pick<EquipmentRegisterQuery, 'filter' | 'category' | 'search'>,
+  today: string,
+): ListRows {
+  const filters = equipmentFilters(today);
+  return {
+    where: and(
+      ...base,
+      query.filter ? filters[query.filter] : undefined,
+      query.category ? eq(equipment.categoryId, query.category) : undefined,
+      searchCondition(equipment.searchKey, query.search),
+    ),
+    order: [
+      sql`case when ${filters.unavailable} then 0 when ${filters.overdue} then 1 else 2 end`,
+      asc(equipment.codeKey),
+    ],
+  };
+}
+
 /** US-095, US-098, PLT-40: the register, assignments, the item's page and its history. */
 export class EquipmentService {
   readonly ctx: EquipmentContext;
@@ -139,22 +202,6 @@ export class EquipmentService {
 
   // ---- Lists (PLT-40) --------------------------------------------------------------------
 
-  private onProject(projectId: string, today: string): SQL {
-    return sql`exists (select 1 from equipment_assignment a where a.equipment_id = equipment.id and a.project_id = ${projectId} and a.from_on <= ${today} and (a.to_on is null or a.to_on >= ${today}))`;
-  }
-
-  private filters(
-    today: string,
-  ): Record<'unavailable' | 'overdue' | 'due_soon' | 'certificates', SQL> {
-    const warnUntil = addIsoDays(today, EXPIRY_WARNING_DAYS);
-    return {
-      unavailable: sql`exists (select 1 from equipment_hold h where h.equipment_id = equipment.id and h.closed_at is null)`,
-      overdue: sql`exists (select 1 from equipment_schedule s where s.equipment_id = equipment.id and s.active = 1 and s.next_due_on < ${today})`,
-      due_soon: sql`exists (select 1 from equipment_schedule s where s.equipment_id = equipment.id and s.active = 1 and s.next_due_on >= ${today} and s.next_due_on <= date(${today}, '+' || s.notice_days || ' days'))`,
-      certificates: sql`(exists (select 1 from equipment_certificate c where c.equipment_id = equipment.id and c.voided_at is null and c.replaced_at is null and c.expires_on <= ${warnUntil}) or exists (select 1 from equipment_category g, json_each(g.required_certificates) r where g.id = equipment.category_id and not exists (select 1 from equipment_certificate c where c.equipment_id = equipment.id and c.voided_at is null and c.replaced_at is null and c.type = r.value)))`,
-    };
-  }
-
   private async page(
     tenant: TenantCompany,
     base: SQL[],
@@ -162,30 +209,23 @@ export class EquipmentService {
     projectId: string | null,
   ): Promise<Omit<EquipmentPageDto, 'canManage'>> {
     const today = this.ctx.today(tenant);
-    const filters = this.filters(today);
-    const conditions = [...base];
-    if (query.filter) conditions.push(filters[query.filter]);
-    if (query.category) conditions.push(eq(equipment.categoryId, query.category));
-    const text = searchCondition(equipment.searchKey, query.search);
-    if (text) conditions.push(text);
+    const filters = equipmentFilters(today);
+    const { where, order } = equipmentRows(base, query, today);
     const n = (condition: SQL) =>
       sql<number>`coalesce(sum(case when ${condition} then 1 else 0 end), 0)`;
     const [rows, total, counts] = await Promise.all([
       this.db
         .select()
         .from(equipment)
-        .where(and(...conditions))
-        .orderBy(
-          sql`case when ${filters.unavailable} then 0 when ${filters.overdue} then 1 else 2 end`,
-          asc(equipment.codeKey),
-        )
+        .where(where)
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),
       this.db
         .select({ n: sql<number>`count(*)` })
         .from(equipment)
-        .where(and(...conditions))
+        .where(where)
         .get(),
       this.db
         .select({
@@ -220,11 +260,7 @@ export class EquipmentService {
   ): Promise<EquipmentPageDto> {
     const access = await this.projectAccess(tenant, project, principal);
     if (!access.view) throw new ForbiddenError();
-    const base = [
-      eq(equipment.companyId, tenant.id),
-      isNull(equipment.retiredAt),
-      this.onProject(project.id, this.ctx.today(tenant)),
-    ];
+    const base = projectEquipment(tenant.id, project.id, this.ctx.today(tenant));
     return {
       ...(await this.page(tenant, base, query, project.id)),
       canManage: access.manage && project.status !== 'archived',
@@ -242,15 +278,7 @@ export class EquipmentService {
   /** The company register; the route requires `equipment.manage`. */
   async register(tenant: TenantCompany, query: EquipmentRegisterQuery): Promise<EquipmentPageDto> {
     const today = this.ctx.today(tenant);
-    const base: SQL[] = [
-      eq(equipment.companyId, tenant.id),
-      query.retired ? sql`equipment.retired_at is not null` : isNull(equipment.retiredAt),
-    ];
-    if (query.project) base.push(this.onProject(query.project, today));
-    if (query.unassigned)
-      base.push(
-        sql`not exists (select 1 from equipment_assignment a where a.equipment_id = equipment.id and a.from_on <= ${today} and (a.to_on is null or a.to_on >= ${today}))`,
-      );
+    const base = companyEquipment(tenant.id, query, today);
     return { ...(await this.page(tenant, base, query, null)), canManage: true };
   }
 
@@ -1377,7 +1405,7 @@ export class EquipmentService {
           eq(equipment.companyId, tenant.id),
           eq(equipmentCategory.emergency, true),
           isNull(equipment.retiredAt),
-          this.onProject(projectId, today),
+          onProject(projectId, today),
         ),
       )
       .orderBy(asc(equipment.codeKey))

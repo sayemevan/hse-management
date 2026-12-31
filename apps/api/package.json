@@ -14,7 +14,8 @@
     "deploy": "wrangler deploy",
     "bootstrap:system-owner": "tsx scripts/bootstrap-system-owner.ts",
     "db:seed:dev": "tsx scripts/seed-dev.ts",
-    "job:run": "tsx scripts/run-job.ts"
+    "job:run": "tsx scripts/run-job.ts",
+    "pdf:dev": "tsx scripts/pdf-dev.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",

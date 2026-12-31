@@ -31,6 +31,7 @@ export const READ_ONLY_ALLOWED_WRITES: readonly AllowedWrite[] = [
   { path: '/me/last-project', reason: 'navigation memory, own account (PLT-19 FR-3)' },
   { path: '/me/saved-filters', reason: 'own saved filters (US-081)' },
   { path: '/me/saved-filters/', reason: 'own saved filters (US-081)' },
+  { path: '/report-runs', reason: 'D-18: a read-only company can still export (O-345)' },
 ];
 
 export function isAllowedInReadOnly(apiPath: string): boolean {

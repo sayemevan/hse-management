@@ -10,8 +10,13 @@ export const jobMessageSchema = z.discriminatedUnion('type', [
     // Secret values for links (T-10). They exist only in the queue message.
     secrets: z.record(z.string(), z.string()).optional(),
   }),
+  // PLT-45 (T-169): the run holds everything else.
+  z.object({ type: z.literal('report.generate'), runId: z.uuid() }),
 ]);
 export type JobMessage = z.infer<typeof jobMessageSchema>;
+
+/** What a consumer did with a message: finished with it, or the queue sends it again later. */
+export type JobOutcome = { kind: 'done' } | { kind: 'retry'; delaySeconds: number };
 
 /**
  * Publishes jobs after the database batch that created them has committed. A failed publish

@@ -117,6 +117,8 @@ describe('US-016 create project', () => {
       'projects.ppe.issue',
       'projects.ppe.stock',
       'projects.ppe.view',
+      // Sprint 18 (D-84: O-344)
+      'projects.reports.create',
       // Sprint 12 (D-66: O-196)
       'projects.risk_assessments.approve',
       'projects.risk_assessments.manage',
@@ -248,6 +250,8 @@ describe('US-016 list and view (PLT-16 project scope)', () => {
       'projects.ppe.issue',
       'projects.ppe.stock',
       'projects.ppe.view',
+      // Sprint 18 (D-84: O-344)
+      'projects.reports.create',
       'projects.risk_assessments.manage',
       'projects.risk_assessments.prepare',
       'projects.risk_assessments.view',

@@ -20,6 +20,7 @@ import { type FilterDef, usePeopleOptions, usePlaceDef } from "@/modules/filters
 import { useListFilters } from "@/modules/filters/use-list-filters";
 import { useErrorMessage } from "@/modules/i18n/use-error-message";
 import { useCurrentProject } from "@/modules/projects/project-context";
+import { ProjectExportButton } from "@/modules/reports/export-button";
 import { cn } from "@/utils/cn";
 
 import { eventHref, REPORT_ROUTE } from "./safety-event-offline";
@@ -147,7 +148,14 @@ export function ProjectSafetyEventsScreen() {
       {page && !page.canViewAll ? (
         <Alert tone="info">{t("ownOnly")}</Alert>
       ) : null}
-      <FilterBar filters={filters} defs={defs} searchLabel={t("search")}>
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t("search")}
+        actions={
+          <ProjectExportButton reportKey="safety_events.list" filters={query} total={page?.total} />
+        }
+      >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("show")}>
         {FILTERS.map((name) => (
           <button

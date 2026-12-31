@@ -44,11 +44,12 @@ import {
   RateLimitedError,
   ValidationError,
 } from '../../core/errors/app-error';
+import type { Database } from '../../database/client';
 import { type Statement, UnitOfWork } from '../../database/unit-of-work';
 import { changedFields, parseActivityCursor } from '../../platform/activity';
 import { type CommentTarget, parseCommentCursor } from '../../platform/comment';
 import type { OpenedFile } from '../../platform/file-storage';
-import { userSummaries } from '../identity';
+import { type PermissionResolver, userSummaries } from '../identity';
 import { ProjectArchivedError, ProjectDirectory, type ProjectRow, type ResolvedPlace } from '../project';
 import { type ActionContext } from './action-context';
 import { actionSource } from './action-sources';
@@ -73,7 +74,7 @@ import {
   TransitionNotAllowedError,
   VerifierIsParticipantError,
 } from './action.errors';
-import type { ActionFilters, ListScope } from './action.repository';
+import { type ActionFilters, ActionRepository, type ListScope } from './action.repository';
 import type { ActionRow, ActionUpdateRow } from './action.schema';
 import {
   deepestPlaceId,
@@ -97,6 +98,38 @@ interface Loaded {
 
 /** The SQLite error raised by the status guard (T-58: someone moved the action first). */
 const GUARD_MESSAGE = 'malformed JSON';
+
+/** Owners of open actions who can't open the project any more ("Owner has no access"). */
+export async function ownersWithoutAccess(
+  db: Database,
+  resolver: PermissionResolver,
+  companyId: string,
+  projectId: string,
+): Promise<string[]> {
+  const without: string[] = [];
+  for (const id of await new ActionRepository(db).ownersOf(projectId))
+    if (!(await resolver.projectPermissions(id, companyId, projectId)).has('projects.view'))
+      without.push(id);
+  return without;
+}
+
+/** The query of the list as its conditions (US-070: the file uses the same). */
+export const actionFilters = (
+  query: Omit<ListQuery, 'cursor'>,
+  ownerIds?: readonly string[],
+): ActionFilters => ({
+  statuses: query.status,
+  due: query.due,
+  priorities: query.priority,
+  types: query.type,
+  ownerId: query.owner,
+  ownerIds,
+  placeId: query.place,
+  source: query.source,
+  topic: query.topic,
+  voided: query.voided,
+  search: query.search,
+});
 
 /** US-053 – US-058 and PLT-24 on one project (T-45: the project comes from the URL). */
 export class ActionService {
@@ -250,25 +283,10 @@ export class ActionService {
     const viewer = await this.viewer(tenant, project, principal);
     const scope: ListScope = viewAll(viewer) ? { all: true } : { all: false, userId: viewer.userId };
     const today = this.ctx.today(tenant);
-    const filters: ActionFilters = {
-      statuses: query.status,
-      due: query.due,
-      priorities: query.priority,
-      types: query.type,
-      ownerId: query.owner,
-      placeId: query.place,
-      source: query.source,
-      topic: query.topic,
-      voided: query.voided,
-      search: query.search,
-    };
-    if (query.noAccess) {
-      const owners = await this.ctx.repo.ownersOf(project.id);
-      const without: string[] = [];
-      for (const id of owners) if (!(await this.ctx.eligible(tenant.id, project.id, id))) without.push(id);
-      if (without.length === 0) return { items: [], nextCursor: null };
-      filters.ownerIds = without;
-    }
+    const without = query.noAccess
+      ? await ownersWithoutAccess(this.ctx.db, this.ctx.resolver, tenant.id, project.id)
+      : undefined;
+    const filters = actionFilters(query, without);
     const { rows, next } = await this.ctx.repo.listForProject(
       tenant.id,
       project.id,

@@ -1,3 +1,4 @@
+import { type ListReader, type ListRows } from '../../platform/reporting';
 import { searchCondition } from '../../platform/search';
 import {
   acceptsRecords,
@@ -52,6 +53,7 @@ import {
 import { and, asc, desc, eq, inArray, isNull, lt, ne, or, type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 
+import { countIf } from '../../database/count-if';
 import type { Principal } from '../../core/auth/principal';
 import type { IdempotencyClaim } from '../../core/context/app-context';
 import type { TenantCompany } from '../../core/context/tenant';
@@ -153,6 +155,29 @@ export function inspectionVisibility(
   return or(eq(inspection.inspectorId, userId), eq(inspection.plannedBy, userId));
 }
 
+/** US-033: the filters of the list, its counts and the dashboards. Cancelled ones are left out apart. */
+export function inspectionFilter(
+  filter: 'today' | 'overdue' | 'in_progress' | 'to_review',
+  today: string,
+): SQL | undefined {
+  const open = inArray(inspection.status, ['draft', 'in_progress']);
+  switch (filter) {
+    case 'today':
+      return and(open, eq(inspection.plannedOn, today));
+    case 'overdue':
+      return and(open, lt(inspection.plannedOn, today));
+    case 'in_progress':
+      return eq(inspection.status, 'in_progress');
+    case 'to_review':
+      return eq(inspection.status, 'submitted');
+  }
+}
+
+/** Submitted inspections of others: what an approver may decide on. */
+export function waitsForApprover(userId: string): SQL | undefined {
+  return and(eq(inspection.status, 'submitted'), ne(inspection.inspectorId, userId));
+}
+
 function placeOf(row: Pick<InspectionRow, 'areaId' | 'locationId' | 'workZoneId'>): string | null {
   return row.workZoneId ?? row.locationId ?? row.areaId;
 }
@@ -163,6 +188,57 @@ function isUnique(error: unknown, text: string): boolean {
 }
 
 /** PLT-32, US-033 – US-039: the inspection workflow, capture, files and findings. */
+/** US-070: the inspections of the list, and their order. */
+export function inspectionRows(
+  query: Omit<InspectionListQuery, 'offset' | 'limit'>,
+  { company, projectId, userId, granted, today }: ListReader,
+): ListRows {
+  const conditions: (SQL | undefined)[] = [
+    eq(inspection.companyId, company.id),
+    eq(inspection.projectId, projectId),
+    inspectionVisibility(userId, granted),
+  ];
+  if (!query.cancelled) conditions.push(isNull(inspection.cancelledAt));
+  if (query.status.length > 0) conditions.push(inArray(inspection.status, query.status));
+  if (query.filter === 'mine') conditions.push(eq(inspection.inspectorId, userId));
+  else if (query.filter) conditions.push(inspectionFilter(query.filter, today));
+  if (query.template) conditions.push(eq(inspection.templateId, query.template));
+  if (query.category)
+    conditions.push(
+      sql`${inspection.templateId} in (select id from inspection_template where category_id = ${query.category} and company_id = ${company.id})`,
+    );
+  if (query.subject) {
+    const [module = '', subjectId = ''] = query.subject.split(':');
+    conditions.push(eq(inspection.subjectModule, module), eq(inspection.subjectId, subjectId));
+  }
+  if (query.inspector) conditions.push(eq(inspection.inspectorId, query.inspector));
+  if (query.place) {
+    conditions.push(
+      or(
+        eq(inspection.areaId, query.place),
+        eq(inspection.locationId, query.place),
+        eq(inspection.workZoneId, query.place),
+      ),
+    );
+  }
+  const dateOf = sql`coalesce(${inspection.inspectedOn}, ${inspection.plannedOn})`;
+  if (query.from) conditions.push(sql`${dateOf} >= ${query.from}`);
+  if (query.to) conditions.push(sql`${dateOf} <= ${query.to}`);
+  if (query.search) {
+    const number = recordNumberFor('inspection', query.search);
+    const text = searchCondition(inspection.searchKey, query.search);
+    conditions.push(number !== null ? or(eq(inspection.number, number), text) : text);
+  }
+  return {
+    where: and(...conditions),
+    order: [
+      sql`case when ${inspection.status} in ('draft','in_progress') then 0 else 1 end`,
+      asc(sql`coalesce(${inspection.plannedOn}, '9999-12-31')`),
+      desc(inspection.updatedAt),
+    ],
+  };
+}
+
 export class InspectionService {
   constructor(readonly ctx: InspectionContext) {}
 
@@ -553,10 +629,10 @@ export class InspectionService {
     );
     const row = await this.ctx.db
       .select({
-        today: sql<number>`sum(case when ${inspection.status} in ('draft','in_progress') and ${inspection.plannedOn} = ${today} then 1 else 0 end)`,
-        overdue: sql<number>`sum(case when ${inspection.status} in ('draft','in_progress') and ${inspection.plannedOn} < ${today} then 1 else 0 end)`,
-        inProgress: sql<number>`sum(case when ${inspection.status} = 'in_progress' then 1 else 0 end)`,
-        toReview: sql<number>`sum(case when ${inspection.status} = 'submitted' then 1 else 0 end)`,
+        today: countIf(inspectionFilter('today', today)),
+        overdue: countIf(inspectionFilter('overdue', today)),
+        inProgress: countIf(inspectionFilter('in_progress', today)),
+        toReview: countIf(inspectionFilter('to_review', today)),
       })
       .from(inspection)
       .where(base)
@@ -592,70 +668,20 @@ export class InspectionService {
   ): Promise<InspectionPageDto> {
     const viewer = await this.viewer(tenant, project, principal);
     const today = this.ctx.today(tenant);
-    const conditions: (SQL | undefined)[] = [
-      eq(inspection.companyId, tenant.id),
-      eq(inspection.projectId, project.id),
-      this.visibilityCondition(viewer),
-    ];
-    if (!query.cancelled) conditions.push(isNull(inspection.cancelledAt));
-    if (query.status.length > 0) conditions.push(inArray(inspection.status, query.status));
-    switch (query.filter) {
-      case 'today':
-        conditions.push(inArray(inspection.status, ['draft', 'in_progress']), eq(inspection.plannedOn, today));
-        break;
-      case 'overdue':
-        conditions.push(inArray(inspection.status, ['draft', 'in_progress']), lt(inspection.plannedOn, today));
-        break;
-      case 'in_progress':
-        conditions.push(eq(inspection.status, 'in_progress'));
-        break;
-      case 'to_review':
-        conditions.push(eq(inspection.status, 'submitted'));
-        break;
-      case 'mine':
-        conditions.push(eq(inspection.inspectorId, viewer.userId));
-        break;
-      default:
-        break;
-    }
-    if (query.template) conditions.push(eq(inspection.templateId, query.template));
-    if (query.category)
-      conditions.push(
-        sql`${inspection.templateId} in (select id from inspection_template where category_id = ${query.category} and company_id = ${tenant.id})`,
-      );
-    if (query.subject) {
-      const [module = '', subjectId = ''] = query.subject.split(':');
-      conditions.push(eq(inspection.subjectModule, module), eq(inspection.subjectId, subjectId));
-    }
-    if (query.inspector) conditions.push(eq(inspection.inspectorId, query.inspector));
-    if (query.place) {
-      conditions.push(
-        or(
-          eq(inspection.areaId, query.place),
-          eq(inspection.locationId, query.place),
-          eq(inspection.workZoneId, query.place),
-        ),
-      );
-    }
-    const dateOf = sql`coalesce(${inspection.inspectedOn}, ${inspection.plannedOn})`;
-    if (query.from) conditions.push(sql`${dateOf} >= ${query.from}`);
-    if (query.to) conditions.push(sql`${dateOf} <= ${query.to}`);
-    if (query.search) {
-      const number = recordNumberFor('inspection', query.search);
-      const text = searchCondition(inspection.searchKey, query.search);
-      conditions.push(number !== null ? or(eq(inspection.number, number), text) : text);
-    }
-    const where = and(...conditions);
+    const { where, order } = inspectionRows(query, {
+      company: tenant,
+      projectId: project.id,
+      userId: principal.userId,
+      granted: viewer.granted,
+      today,
+      now: this.ctx.now(),
+    });
     const [rows, total] = await Promise.all([
       this.ctx.db
         .select()
         .from(inspection)
         .where(where)
-        .orderBy(
-          sql`case when ${inspection.status} in ('draft','in_progress') then 0 else 1 end`,
-          asc(sql`coalesce(${inspection.plannedOn}, '9999-12-31')`),
-          desc(inspection.updatedAt),
-        )
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),
@@ -702,8 +728,7 @@ export class InspectionService {
         case 'to_review':
           return and(
             ...common,
-            eq(inspection.status, 'submitted'),
-            ne(inspection.inspectorId, principal.userId),
+            waitsForApprover(principal.userId),
             reviewScope,
           );
       }

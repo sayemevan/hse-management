@@ -12,6 +12,7 @@
  * comment.
  * Other modules use `PermitDirectory` and never read the permit tables.
  */
+import { permitListExport } from "./permit-list-export";
 import { and, eq, or } from "drizzle-orm";
 
 import { registerActionSource } from "../action";
@@ -21,11 +22,25 @@ import { registerRiskAssessmentUsage } from "../risk-assessment";
 import { permit, permitTemplate } from "./permit.schema";
 import { mayViewPermit, permitAccess } from "./permit.service";
 import { riskAssessmentChanged } from "./permit-usage";
+import { registerDashboardSource } from "../../platform/dashboard";
+import { permitRegisterReport, permitSummaryReport } from "./permit-list-reports";
+import { registerReport } from "../../platform/reporting";
 import { registerSearchSource } from "../../platform/search";
+import { permitRecordReport } from "./permit-report";
 import { permitSearchSource } from "./permit-search";
+import { permitDashboardSource } from "./permit-dashboard";
 
 // PLT-44: one source of global search.
 registerSearchSource(permitSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(permitDashboardSource);
+// US-070: its list as an Excel file.
+registerReport(permitListExport);
+// The reports about many records.
+registerReport(permitRegisterReport);
+registerReport(permitSummaryReport);
+// PLT-45: the PDF of one record.
+registerReport(permitRecordReport);
 
 // T-39: a place used by any permit (cancelled included) can't be deleted.
 registerPlaceUsage({

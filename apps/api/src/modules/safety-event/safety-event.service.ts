@@ -1,5 +1,7 @@
+import { type ListReader, type ListRows } from "../../platform/reporting";
 import { searchCondition } from "../../platform/search";
 import {
+  type ENVIRONMENT_FILTERS,
   ACTIVITY_ACTIONS,
   type ActivityEntryDto,
   allowedSafetyEventTransitions,
@@ -55,6 +57,7 @@ import {
   type SQL,
   sql,
   gte,
+  ne,
 } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -67,6 +70,7 @@ import {
   RateLimitedError,
   ValidationError,
 } from "../../core/errors/app-error";
+import { countIf } from "../../database/count-if";
 import { type Statement, UnitOfWork } from "../../database/unit-of-work";
 import { parseActivityCursor } from "../../platform/activity";
 import { type CommentTarget, parseCommentCursor } from "../../platform/comment";
@@ -266,7 +270,116 @@ export function safetyEventVisibility(
   return or(eq(safetyEvent.reportedBy, userId), teamEventIds(userId));
 }
 
+/** PLT-33: the filters of the list, its counts and the dashboards. Voided ones are left out apart. */
+export function safetyEventFilter(
+  filter: "open" | "critical_high" | "to_review" | "verification" | "overdue",
+  today: string,
+): SQL {
+  const open = ne(safetyEvent.status, "closed");
+  switch (filter) {
+    case "open":
+      return open;
+    case "critical_high":
+      return sql`(${open} and coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) in ('high','critical'))`;
+    case "to_review":
+      return eq(safetyEvent.status, "reported");
+    case "verification":
+      return eq(safetyEvent.status, "verification");
+    case "overdue":
+      return sql`(${eq(safetyEvent.status, "under_investigation")} and ${safetyEvent.id} in (select event_id from safety_event_investigation where due_on < ${today}))`;
+  }
+}
+
+/** US-101: environmental events, all or of one kind. */
+export function environmentCondition(
+  environment: (typeof ENVIRONMENT_FILTERS)[number] | undefined,
+): SQL | undefined {
+  switch (environment) {
+    case undefined:
+      return undefined;
+    case "true":
+      return sql`${safetyEvent.environmentKind} is not null`;
+    case "significant": {
+      const places = sql.join(
+        SIGNIFICANT_SPILL_PLACES.map((p) => sql`${p}`),
+        sql`, `,
+      );
+      return and(
+        eq(safetyEvent.environmentKind, "spill"),
+        sql`exists (select 1 from safety_event_spill s, json_each(s.reached) r where s.event_id = ${safetyEvent.id} and r.value in (${places}))`,
+      );
+    }
+    default:
+      return eq(safetyEvent.environmentKind, environment);
+  }
+}
+
 /** PLT-33, US-040 – US-046: reports, access, people, witnesses, files, lists, history. */
+/** US-070: the events of the list, and their order. */
+export function safetyEventRows(
+  query: Omit<SafetyEventListQuery, "offset" | "limit">,
+  { company, projectId, userId, granted, today }: ListReader,
+): ListRows {
+  const conditions: (SQL | undefined)[] = [
+    eq(safetyEvent.companyId, company.id),
+    eq(safetyEvent.projectId, projectId),
+    safetyEventVisibility(userId, granted),
+  ];
+  if (!query.voided) conditions.push(isNull(safetyEvent.voidedAt));
+  if (query.status) conditions.push(eq(safetyEvent.status, query.status));
+  if (query.filter === "mine")
+    conditions.push(eq(safetyEvent.reportedBy, userId));
+  else if (query.filter)
+    conditions.push(safetyEventFilter(query.filter, today));
+  if (query.type) conditions.push(eq(safetyEvent.typeId, query.type));
+  conditions.push(environmentCondition(query.environment));
+  if (query.from)
+    conditions.push(
+      gte(
+        safetyEvent.occurredAt,
+        new Date(zonedDayStart(query.from, company.timeZone)),
+      ),
+    );
+  if (query.to)
+    conditions.push(
+      lt(
+        safetyEvent.occurredAt,
+        new Date(zonedDayStart(addIsoDays(query.to, 1), company.timeZone)),
+      ),
+    );
+  if (query.reporter)
+    conditions.push(eq(safetyEvent.reportedBy, query.reporter));
+  if (query.family) conditions.push(eq(safetyEvent.family, query.family));
+  if (query.severity)
+    conditions.push(
+      sql`coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) = ${query.severity}`,
+    );
+  if (query.place) {
+    conditions.push(
+      or(
+        eq(safetyEvent.areaId, query.place),
+        eq(safetyEvent.locationId, query.place),
+        eq(safetyEvent.workZoneId, query.place),
+      ),
+    );
+  }
+  if (query.search) {
+    const number = recordNumberFor("safety_event", query.search);
+    const text = searchCondition(safetyEvent.searchKey, query.search);
+    conditions.push(
+      number !== null ? or(eq(safetyEvent.number, number), text) : text,
+    );
+  }
+  return {
+    where: and(...conditions),
+    order: [
+      sql`case when ${safetyEvent.status} = 'closed' then 1 else 0 end`,
+      sql`case coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) when 'critical' then 0 when 'high' then 1 when 'medium' then 2 else 3 end`,
+      desc(safetyEvent.occurredAt),
+    ],
+  };
+}
+
 export class SafetyEventService {
   readonly settings: SafetySettingsService;
 
@@ -1054,34 +1167,20 @@ export class SafetyEventService {
     );
     const row = await this.ctx.db
       .select({
-        open: sql<number>`sum(case when ${safetyEvent.status} <> 'closed' then 1 else 0 end)`,
-        criticalHigh: sql<number>`sum(case when ${safetyEvent.status} <> 'closed' and coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) in ('high','critical') then 1 else 0 end)`,
-        toReview: sql<number>`sum(case when ${safetyEvent.status} = 'reported' then 1 else 0 end)`,
-        verification: sql<number>`sum(case when ${safetyEvent.status} = 'verification' then 1 else 0 end)`,
+        open: countIf(safetyEventFilter("open", today)),
+        criticalHigh: countIf(safetyEventFilter("critical_high", today)),
+        toReview: countIf(safetyEventFilter("to_review", today)),
+        verification: countIf(safetyEventFilter("verification", today)),
+        overdueInvestigations: countIf(safetyEventFilter("overdue", today)),
       })
       .from(safetyEvent)
       .where(base)
-      .get();
-    const overdue = await this.ctx.db
-      .select({ n: sql<number>`count(*)` })
-      .from(safetyEvent)
-      .innerJoin(
-        safetyEventInvestigation,
-        eq(safetyEventInvestigation.eventId, safetyEvent.id),
-      )
-      .where(
-        and(
-          base,
-          eq(safetyEvent.status, "under_investigation"),
-          lt(safetyEventInvestigation.dueOn, today),
-        ),
-      )
       .get();
     return {
       open: row?.open ?? 0,
       criticalHigh: row?.criticalHigh ?? 0,
       toReview: row?.toReview ?? 0,
-      overdueInvestigations: overdue?.n ?? 0,
+      overdueInvestigations: row?.overdueInvestigations ?? 0,
       verification: row?.verification ?? 0,
     };
   }
@@ -1099,108 +1198,20 @@ export class SafetyEventService {
     );
     const visibility = safetyEventVisibility(principal.userId, granted);
     const today = this.ctx.today(tenant);
-    const conditions: (SQL | undefined)[] = [
-      eq(safetyEvent.companyId, tenant.id),
-      eq(safetyEvent.projectId, project.id),
-      visibility,
-    ];
-    if (!query.voided) conditions.push(isNull(safetyEvent.voidedAt));
-    if (query.status) conditions.push(eq(safetyEvent.status, query.status));
-    switch (query.filter) {
-      case "open":
-        conditions.push(sql`${safetyEvent.status} <> 'closed'`);
-        break;
-      case "critical_high":
-        conditions.push(
-          sql`${safetyEvent.status} <> 'closed'`,
-          sql`coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) in ('high','critical')`,
-        );
-        break;
-      case "to_review":
-        conditions.push(eq(safetyEvent.status, "reported"));
-        break;
-      case "verification":
-        conditions.push(eq(safetyEvent.status, "verification"));
-        break;
-      case "overdue":
-        conditions.push(
-          eq(safetyEvent.status, "under_investigation"),
-          sql`${safetyEvent.id} in (select event_id from safety_event_investigation where due_on < ${today})`,
-        );
-        break;
-      case "mine":
-        conditions.push(eq(safetyEvent.reportedBy, principal.userId));
-        break;
-      default:
-        break;
-    }
-    if (query.type) conditions.push(eq(safetyEvent.typeId, query.type));
-    if (query.environment === "true")
-      conditions.push(sql`${safetyEvent.environmentKind} is not null`);
-    else if (query.environment)
-      conditions.push(
-        eq(
-          safetyEvent.environmentKind,
-          query.environment === "significant" ? "spill" : query.environment,
-        ),
-      );
-    if (query.environment === "significant") {
-      const places = sql.join(
-        SIGNIFICANT_SPILL_PLACES.map((p) => sql`${p}`),
-        sql`, `,
-      );
-      conditions.push(
-        sql`exists (select 1 from safety_event_spill s, json_each(s.reached) r where s.event_id = ${safetyEvent.id} and r.value in (${places}))`,
-      );
-    }
-    if (query.from)
-      conditions.push(
-        gte(
-          safetyEvent.occurredAt,
-          new Date(zonedDayStart(query.from, tenant.timeZone)),
-        ),
-      );
-    if (query.to)
-      conditions.push(
-        lt(
-          safetyEvent.occurredAt,
-          new Date(zonedDayStart(addIsoDays(query.to, 1), tenant.timeZone)),
-        ),
-      );
-    if (query.reporter)
-      conditions.push(eq(safetyEvent.reportedBy, query.reporter));
-    if (query.family) conditions.push(eq(safetyEvent.family, query.family));
-    if (query.severity)
-      conditions.push(
-        sql`coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) = ${query.severity}`,
-      );
-    if (query.place) {
-      conditions.push(
-        or(
-          eq(safetyEvent.areaId, query.place),
-          eq(safetyEvent.locationId, query.place),
-          eq(safetyEvent.workZoneId, query.place),
-        ),
-      );
-    }
-    if (query.search) {
-      const number = recordNumberFor("safety_event", query.search);
-      const text = searchCondition(safetyEvent.searchKey, query.search);
-      conditions.push(
-        number !== null ? or(eq(safetyEvent.number, number), text) : text,
-      );
-    }
-    const where = and(...conditions);
+    const { where, order } = safetyEventRows(query, {
+      company: tenant,
+      projectId: project.id,
+      userId: principal.userId,
+      granted,
+      today,
+      now: this.ctx.now(),
+    });
     const [rows, total] = await Promise.all([
       this.ctx.db
         .select()
         .from(safetyEvent)
         .where(where)
-        .orderBy(
-          sql`case when ${safetyEvent.status} = 'closed' then 1 else 0 end`,
-          sql`case coalesce(${safetyEvent.severity}, ${safetyEvent.reportedSeverity}) when 'critical' then 0 when 'high' then 1 when 'medium' then 2 else 3 end`,
-          desc(safetyEvent.occurredAt),
-        )
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),

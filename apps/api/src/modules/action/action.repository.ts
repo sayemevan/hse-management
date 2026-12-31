@@ -21,14 +21,15 @@ import {
   lt,
   lte,
   ne,
-  notInArray,
   or,
   type SQL,
   sql,
 } from 'drizzle-orm';
 
-import { searchCondition } from '../../platform/search';
+import { type ListRows } from '../../platform/reporting';
+import { inJson, searchCondition } from '../../platform/search';
 import type { Database } from '../../database/client';
+import { countIf } from '../../database/count-if';
 import type { Statement } from '../../database/unit-of-work';
 import { file } from '../../platform/file-storage';
 import {
@@ -60,6 +61,14 @@ export function ownActions(userId: string): SQL {
   ))`;
 }
 
+/** Completed actions this person may verify: neither theirs nor one they work on. */
+export function waitsForVerifier(userId: string): SQL {
+  return sql`(${action.status} = 'completed' and ${action.ownerId} <> ${userId} and not exists (
+    select 1 from action_collaborator c
+    where c.action_id = ${action}.id and c.user_id = ${userId} and c.removed_at is null
+  ))`;
+}
+
 /** Who the list is for (T-65): everything, or only the caller's own actions. */
 export type ListScope = { all: true } | { all: false; userId: string };
 
@@ -77,7 +86,7 @@ export interface ActionFilters {
   search?: string | undefined;
 }
 
-const ACTIVE: ActionStatus[] = ['open', 'in_progress'];
+export const ACTIVE: ActionStatus[] = ['open', 'in_progress'];
 /** Overdue first (earliest due dates of active actions), then by due date and priority. */
 const ORDER = [
   sql`case when ${action.status} in ('open', 'in_progress') then 0 else 1 end`,
@@ -87,7 +96,7 @@ const ORDER = [
 ];
 
 /** T-59: a due state as a date condition on active actions. */
-function dueCondition(state: Exclude<ActionDueState, 'done'>, today: string): SQL | undefined {
+export function dueCondition(state: Exclude<ActionDueState, 'done'>, today: string): SQL | undefined {
   const active = inArray(action.status, ACTIVE);
   const soon = addIsoDays(today, ACTION_DUE_SOON_DAYS);
   switch (state) {
@@ -100,6 +109,59 @@ function dueCondition(state: Exclude<ActionDueState, 'done'>, today: string): SQ
     case 'on_track':
       return and(active, sql`${action.dueOn} > ${soon}`);
   }
+}
+
+function filterConditions(filters: ActionFilters, today: string): SQL[] {
+  const conditions: SQL[] = [];
+  if (!filters.voided) conditions.push(isNull(action.voidedAt));
+  if (filters.statuses.length > 0) conditions.push(inArray(action.status, [...filters.statuses]));
+  else if (!filters.voided) conditions.push(ne(action.status, 'closed'));
+  if (filters.due.length > 0) {
+    const due = or(...filters.due.map((state) => dueCondition(state, today)));
+    if (due) conditions.push(due);
+  }
+  if (filters.priorities.length > 0) {
+    conditions.push(inArray(action.priority, [...filters.priorities]));
+  }
+  if (filters.types.length > 0) conditions.push(inArray(action.type, [...filters.types]));
+  if (filters.ownerId) conditions.push(eq(action.ownerId, filters.ownerId));
+  if (filters.ownerIds) conditions.push(inJson(action.ownerId, filters.ownerIds));
+  if (filters.source) conditions.push(eq(action.sourceModule, filters.source));
+  if (filters.topic) conditions.push(eq(action.topic, filters.topic));
+  if (filters.placeId) {
+    const place = or(
+      eq(action.areaId, filters.placeId),
+      eq(action.locationId, filters.placeId),
+      eq(action.workZoneId, filters.placeId),
+    );
+    if (place) conditions.push(place);
+  }
+  if (filters.search) {
+    const number = recordNumberFor('action', filters.search);
+    const text = searchCondition(action.searchKey, filters.search);
+    const search = number === null ? text : or(text, eq(action.number, number));
+    if (search) conditions.push(search);
+  }
+  return conditions;
+}
+
+/** US-070: the actions of a project's list, and their order. */
+export function actionRows(
+  companyId: string,
+  projectId: string,
+  scope: ListScope,
+  filters: ActionFilters,
+  today: string,
+): ListRows {
+  return {
+    where: and(
+      eq(action.companyId, companyId),
+      eq(action.projectId, projectId),
+      scope.all ? undefined : ownActions(scope.userId),
+      ...filterConditions(filters, today),
+    ),
+    order: ORDER,
+  };
 }
 
 export class ActionRepository {
@@ -334,44 +396,6 @@ export class ActionRepository {
 
   // ---- Lists (PLT-24) -------------------------------------------------------------------
 
-  private filterConditions(filters: ActionFilters, today: string): SQL[] {
-    const conditions: SQL[] = [];
-    if (!filters.voided) conditions.push(isNull(action.voidedAt));
-    if (filters.statuses.length > 0) conditions.push(inArray(action.status, [...filters.statuses]));
-    else if (!filters.voided) conditions.push(ne(action.status, 'closed'));
-    if (filters.due.length > 0) {
-      const due = or(...filters.due.map((state) => dueCondition(state, today)));
-      if (due) conditions.push(due);
-    }
-    if (filters.priorities.length > 0) {
-      conditions.push(inArray(action.priority, [...filters.priorities]));
-    }
-    if (filters.types.length > 0) conditions.push(inArray(action.type, [...filters.types]));
-    if (filters.ownerId) conditions.push(eq(action.ownerId, filters.ownerId));
-    if (filters.ownerIds) conditions.push(inArray(action.ownerId, [...filters.ownerIds]));
-    if (filters.source) conditions.push(eq(action.sourceModule, filters.source));
-    if (filters.topic) conditions.push(eq(action.topic, filters.topic));
-    if (filters.placeId) {
-      const place = or(
-        eq(action.areaId, filters.placeId),
-        eq(action.locationId, filters.placeId),
-        eq(action.workZoneId, filters.placeId),
-      );
-      if (place) conditions.push(place);
-    }
-    if (filters.search) {
-      const number = recordNumberFor('action', filters.search);
-      const text = searchCondition(action.searchKey, filters.search);
-      const search = number === null ? text : or(text, eq(action.number, number));
-      if (search) conditions.push(search);
-    }
-    return conditions;
-  }
-
-  private scopeCondition(scope: ListScope): SQL | undefined {
-    return scope.all ? undefined : ownActions(scope.userId);
-  }
-
   async listForProject(
     companyId: string,
     projectId: string,
@@ -380,19 +404,12 @@ export class ActionRepository {
     today: string,
     offset: number,
   ): Promise<{ rows: ActionRow[]; next: number | null }> {
-    const scoped = this.scopeCondition(scope);
+    const { where, order } = actionRows(companyId, projectId, scope, filters, today);
     const rows = await this.db
       .select()
       .from(action)
-      .where(
-        and(
-          eq(action.companyId, companyId),
-          eq(action.projectId, projectId),
-          scoped,
-          ...this.filterConditions(filters, today),
-        ),
-      )
-      .orderBy(...ORDER)
+      .where(where)
+      .orderBy(...order)
       .limit(ACTION_PAGE_SIZE + 1)
       .offset(offset)
       .all();
@@ -413,14 +430,7 @@ export class ActionRepository {
     const row = await this.db
       .select({ n: sql<number>`count(*)` })
       .from(action)
-      .where(
-        and(
-          eq(action.companyId, companyId),
-          eq(action.projectId, projectId),
-          this.scopeCondition(scope),
-          ...this.filterConditions(filters, today),
-        ),
-      )
+      .where(actionRows(companyId, projectId, scope, filters, today).where)
       .get();
     return row?.n ?? 0;
   }
@@ -442,21 +452,12 @@ export class ActionRepository {
     today: string,
     verifyExcluding: string | null,
   ): Promise<{ open: number; overdue: number; dueToday: number; toVerify: number; closed: number }> {
-    const scoped = this.scopeCondition(scope);
-    const collaborating = verifyExcluding ? await this.collaboratingIds(verifyExcluding) : [];
-    const notMine = verifyExcluding
-      ? and(
-          ne(action.ownerId, verifyExcluding),
-          collaborating.length > 0 ? notInArray(action.id, collaborating) : undefined,
-        )
-      : undefined;
     const row = await this.db
       .select({
-        open: sql<number>`sum(case when ${action.status} in ('open', 'in_progress') then 1 else 0 end)`,
-        overdue: sql<number>`sum(case when ${action.status} in ('open', 'in_progress') and ${action.dueOn} < ${today} then 1 else 0 end)`,
-        dueToday: sql<number>`sum(case when ${action.status} in ('open', 'in_progress') and ${action.dueOn} = ${today} then 1 else 0 end)`,
-        completed: sql<number>`sum(case when ${action.status} = 'completed' then 1 else 0 end)`,
-        closed: sql<number>`sum(case when ${action.status} = 'closed' then 1 else 0 end)`,
+        open: countIf(inArray(action.status, ACTIVE)),
+        overdue: countIf(dueCondition('overdue', today)),
+        dueToday: countIf(dueCondition('due_today', today)),
+        closed: countIf(eq(action.status, 'closed')),
       })
       .from(action)
       .where(
@@ -464,7 +465,7 @@ export class ActionRepository {
           eq(action.companyId, companyId),
           eq(action.projectId, projectId),
           isNull(action.voidedAt),
-          scoped,
+          scope.all ? undefined : ownActions(scope.userId),
         ),
       )
       .get();
@@ -478,8 +479,7 @@ export class ActionRepository {
             eq(action.companyId, companyId),
             eq(action.projectId, projectId),
             isNull(action.voidedAt),
-            eq(action.status, 'completed'),
-            notMine,
+            waitsForVerifier(verifyExcluding),
           ),
         )
         .get();
@@ -556,9 +556,7 @@ export class ActionRepository {
         }
         return and(
           ...base,
-          eq(action.status, 'completed'),
-          ne(action.ownerId, userId),
-          collaborating.length > 0 ? notInArray(action.id, collaborating) : undefined,
+          waitsForVerifier(userId),
           options.verifyProjectIds === null
             ? undefined
             : inArray(action.projectId, [...options.verifyProjectIds]),

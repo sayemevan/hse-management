@@ -17,6 +17,7 @@ import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLocalized } from '@/modules/inspections/inspection-ui';
 import { useCurrentProject } from '@/modules/projects/project-context';
+import { ProjectExportButton } from '@/modules/reports/export-button';
 import { cn } from '@/utils/cn';
 
 import { wasteService } from './environment.service';
@@ -135,7 +136,14 @@ export function WasteListScreen() {
           </Button>
         ) : null}
       </div>
-      <FilterBar filters={filters} defs={defs} searchLabel={t('search')}>
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t('search')}
+        actions={
+          <ProjectExportButton reportKey="waste.register" filters={query} total={page?.total} />
+        }
+      >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {chip(t('all'), page?.counts.all, !proof, null)}
         {chip(t('proofMissing'), page?.counts.proofMissing, proof, 'missing')}

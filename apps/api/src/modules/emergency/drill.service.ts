@@ -40,6 +40,7 @@ import {
   ValidationError,
 } from '../../core/errors/app-error';
 import { type Statement, UnitOfWork } from '../../database/unit-of-work';
+import { type ListReader, type ListRows } from '../../platform/reporting';
 import type { OpenedFile } from '../../platform/file-storage';
 import { userSummaries } from '../identity';
 import { withRecordNumber } from '../project';
@@ -90,14 +91,14 @@ const ROWS_PER_INSERT = 5;
 const DRILL_ID = sql.raw('emergency_drill.id');
 const countOf = (condition: SQL) =>
   sql<number>`(select coalesce(sum(case when ${condition} then coalesce(p.head_count, 1) else 0 end), 0) from emergency_drill_participant p where p.drill_id = ${DRILL_ID})`;
-const COUNTS = {
+export const DRILL_COUNTS = {
   tookPart: countOf(sql`p.kind <> 'headcount' and p.result = 'took_part'`),
   missing: countOf(sql`p.result = 'missing'`),
   excused: countOf(sql`p.result = 'excused'`),
   notMarked: countOf(sql`p.kind <> 'headcount' and p.result = 'not_marked'`),
   headcount: countOf(sql`p.kind = 'headcount'`),
 };
-type Counts = { [K in keyof typeof COUNTS]: number };
+type Counts = { [K in keyof typeof DRILL_COUNTS]: number };
 
 const PLANNING_FIELDS = ['plannedAt', 'announced'] as const;
 const RESULT_FIELDS = [
@@ -113,6 +114,32 @@ const RESULT_FIELDS = [
   'wentWell',
   'wentBadly',
 ] as const;
+
+/** US-070: the drills of the register, and their order. */
+export function drillRows(
+  query: Omit<DrillListQuery, 'offset' | 'limit'>,
+  {
+    company,
+    projectId,
+    access,
+  }: Pick<ListReader, 'company' | 'projectId'> & { access: EmergencyScope['access'] },
+): ListRows {
+  const at = sql`coalesce(${emergencyDrill.heldAt}, ${emergencyDrill.plannedAt})`;
+  const day = (iso: string) => zonedDayStart(iso, company.timeZone);
+  return {
+    where: and(
+      eq(emergencyDrill.companyId, company.id),
+      eq(emergencyDrill.projectId, projectId),
+      drillVisibility(access),
+      query.cancelled ? undefined : isNull(emergencyDrill.cancelledAt),
+      query.type ? eq(emergencyDrill.type, query.type) : undefined,
+      query.status ? eq(emergencyDrill.status, query.status) : undefined,
+      query.from ? sql`${at} >= ${day(query.from)}` : undefined,
+      query.to ? sql`${at} < ${day(addIsoDays(query.to, 1))}` : undefined,
+    ),
+    order: [desc(at), desc(emergencyDrill.number)],
+  };
+}
 
 /** US-109 (T-148): drills, their roll call, results and improvements. */
 export class DrillService {
@@ -165,29 +192,24 @@ export class DrillService {
 
   async list(scope: EmergencyScope, query: DrillListQuery): Promise<DrillPageDto> {
     const { access, project } = scope;
-    const at = sql`coalesce(${emergencyDrill.heldAt}, ${emergencyDrill.plannedAt})`;
-    const day = (iso: string) => zonedDayStart(iso, scope.tenant.timeZone);
-    const conditions = [
-      ...this.base(scope),
-      ...(query.cancelled ? [] : [isNull(emergencyDrill.cancelledAt)]),
-      ...(query.type ? [eq(emergencyDrill.type, query.type)] : []),
-      ...(query.status ? [eq(emergencyDrill.status, query.status)] : []),
-      ...(query.from ? [sql`${at} >= ${day(query.from)}`] : []),
-      ...(query.to ? [sql`${at} < ${day(addIsoDays(query.to, 1))}`] : []),
-    ];
+    const { where, order } = drillRows(query, {
+      company: scope.tenant,
+      projectId: project.id,
+      access,
+    });
     const [rows, total, next] = await Promise.all([
       this.ctx.db
-        .select({ row: emergencyDrill, ...COUNTS })
+        .select({ row: emergencyDrill, ...DRILL_COUNTS })
         .from(emergencyDrill)
-        .where(and(...conditions))
-        .orderBy(desc(at), desc(emergencyDrill.number))
+        .where(where)
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),
       this.ctx.db
         .select({ n: sql<number>`count(*)` })
         .from(emergencyDrill)
-        .where(and(...conditions))
+        .where(where)
         .get(),
       this.next(scope),
     ]);
@@ -247,7 +269,7 @@ export class DrillService {
     const [next, last, planned] = await Promise.all([
       this.next(scope),
       this.ctx.db
-        .select({ row: emergencyDrill, ...COUNTS })
+        .select({ row: emergencyDrill, ...DRILL_COUNTS })
         .from(emergencyDrill)
         .where(and(...this.base(scope), sql`${emergencyDrill.status} in ('held', 'closed')`))
         .orderBy(desc(emergencyDrill.heldAt))

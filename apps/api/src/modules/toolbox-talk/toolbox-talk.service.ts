@@ -1,3 +1,4 @@
+import { type ListReader, type ListRows } from '../../platform/reporting';
 import { searchCondition } from '../../platform/search';
 import {
   ACTIVITY_ACTIONS,
@@ -181,6 +182,75 @@ function firstText(text: LocalizedText): string {
 }
 
 /** PLT-37, US-086 – US-090. */
+function awaitingSignatures(): SQL {
+  return sql`${toolboxTalk.status} = 'in_progress' and not exists (select 1 from toolbox_talk_file f where f.talk_id = ${toolboxTalk.id} and f.kind = 'paper_register' and f.removed_at is null) and exists (select 1 from toolbox_talk_attendee a where a.talk_id = ${toolboxTalk.id} and a.attendance = 'present' and not exists (select 1 from toolbox_talk_signature s where s.attendee_id = a.id and s.cleared_at is null))`;
+}
+
+function talkFilter(filter: ToolboxTalkListQuery['filter'], today: string, weekStart: number): SQL | undefined {
+  switch (filter) {
+    case 'today':
+      return eq(toolboxTalk.talkDate, today);
+    case 'in_progress':
+      return eq(toolboxTalk.status, 'in_progress');
+    case 'awaiting_signatures':
+      return awaitingSignatures();
+    case 'completed_week':
+      return and(eq(toolboxTalk.status, 'completed'), gte(toolboxTalk.completedAt, new Date(weekStart)));
+    case 'draft':
+      return eq(toolboxTalk.status, 'draft');
+    default:
+      return undefined;
+  }
+}
+
+/** The last seven days, with today. */
+const weekStartOf = (today: string, timeZone: string) =>
+  zonedDayStart(addIsoDays(today, -6), timeZone);
+
+/** US-070: the talks of the register, and their order. */
+export function toolboxTalkRows(
+  query: Omit<ToolboxTalkListQuery, 'offset' | 'limit'>,
+  { company, projectId, userId, granted, today }: ListReader,
+): ListRows {
+  const conditions: SQL[] = [
+    eq(toolboxTalk.companyId, company.id),
+    eq(toolboxTalk.projectId, projectId),
+    toolboxTalkVisibility(userId, granted),
+  ];
+  if (!query.all) conditions.push(isNull(toolboxTalk.cancelledAt));
+  const filter = talkFilter(query.filter, today, weekStartOf(today, company.timeZone));
+  if (filter) conditions.push(filter);
+  if (query.from) conditions.push(gte(toolboxTalk.talkDate, query.from));
+  if (query.to) conditions.push(sql`${toolboxTalk.talkDate} <= ${query.to}`);
+  if (query.topic) conditions.push(eq(toolboxTalk.topicId, query.topic));
+  if (query.category) conditions.push(eq(toolboxTalk.category, query.category));
+  if (query.place)
+    conditions.push(
+      or(eq(toolboxTalk.areaId, query.place), eq(toolboxTalk.locationId, query.place), eq(toolboxTalk.workZoneId, query.place)) ??
+        sql`0`,
+    );
+  if (query.conductor) conditions.push(eq(toolboxTalk.conductorId, query.conductor));
+  if (query.mine)
+    conditions.push(or(eq(toolboxTalk.conductorId, userId), eq(toolboxTalk.createdBy, userId)) ?? sql`0`);
+  if (query.attendee)
+    conditions.push(
+      sql`exists (select 1 from toolbox_talk_attendee a where a.talk_id = ${toolboxTalk.id} and a.workforce_member_id = ${query.attendee} and a.attendance = 'present')`,
+    );
+  if (query.search) {
+    const number = recordNumberFor('toolbox_talk', query.search);
+    conditions.push(
+      or(
+        number !== null ? eq(toolboxTalk.number, number) : sql`0`,
+        searchCondition(toolboxTalk.searchKey, query.search),
+      ) ?? sql`0`,
+    );
+  }
+  return {
+    where: and(...conditions),
+    order: [desc(toolboxTalk.talkDate), desc(toolboxTalk.startsAt), desc(toolboxTalk.number)],
+  };
+}
+
 export class ToolboxTalkService {
   readonly topics: ToolboxTalkTopicService;
 
@@ -678,27 +748,6 @@ export class ToolboxTalkService {
     return toolboxTalkVisibility(principal.userId, granted);
   }
 
-  private awaitingSignatures(): SQL {
-    return sql`${toolboxTalk.status} = 'in_progress' and not exists (select 1 from toolbox_talk_file f where f.talk_id = ${toolboxTalk.id} and f.kind = 'paper_register' and f.removed_at is null) and exists (select 1 from toolbox_talk_attendee a where a.talk_id = ${toolboxTalk.id} and a.attendance = 'present' and not exists (select 1 from toolbox_talk_signature s where s.attendee_id = a.id and s.cleared_at is null))`;
-  }
-
-  private filterCondition(filter: ToolboxTalkListQuery['filter'], today: string, weekStart: number): SQL | undefined {
-    switch (filter) {
-      case 'today':
-        return eq(toolboxTalk.talkDate, today);
-      case 'in_progress':
-        return eq(toolboxTalk.status, 'in_progress');
-      case 'awaiting_signatures':
-        return this.awaitingSignatures();
-      case 'completed_week':
-        return and(eq(toolboxTalk.status, 'completed'), gte(toolboxTalk.completedAt, new Date(weekStart)));
-      case 'draft':
-        return eq(toolboxTalk.status, 'draft');
-      default:
-        return undefined;
-    }
-  }
-
   async list(
     tenant: TenantCompany,
     project: TalkProject,
@@ -707,43 +756,21 @@ export class ToolboxTalkService {
   ): Promise<ToolboxTalkPageDto> {
     const granted = await this.ctx.resolver.projectPermissions(principal.userId, tenant.id, project.id);
     const today = this.ctx.today(tenant);
-    const weekStart = zonedDayStart(addIsoDays(today, -6), tenant.timeZone);
+    const weekStart = weekStartOf(today, tenant.timeZone);
     const base: SQL[] = [
       eq(toolboxTalk.companyId, tenant.id),
       eq(toolboxTalk.projectId, project.id),
       this.visibility(principal, granted),
     ];
     const notCancelled = isNull(toolboxTalk.cancelledAt);
-    const conditions = [...base];
-    if (!query.all) conditions.push(notCancelled);
-    const filter = this.filterCondition(query.filter, today, weekStart);
-    if (filter) conditions.push(filter);
-    if (query.from) conditions.push(gte(toolboxTalk.talkDate, query.from));
-    if (query.to) conditions.push(sql`${toolboxTalk.talkDate} <= ${query.to}`);
-    if (query.topic) conditions.push(eq(toolboxTalk.topicId, query.topic));
-    if (query.category) conditions.push(eq(toolboxTalk.category, query.category));
-    if (query.place)
-      conditions.push(
-        or(eq(toolboxTalk.areaId, query.place), eq(toolboxTalk.locationId, query.place), eq(toolboxTalk.workZoneId, query.place)) ??
-          sql`0`,
-      );
-    if (query.conductor) conditions.push(eq(toolboxTalk.conductorId, query.conductor));
-    if (query.mine)
-      conditions.push(or(eq(toolboxTalk.conductorId, principal.userId), eq(toolboxTalk.createdBy, principal.userId)) ?? sql`0`);
-    if (query.attendee)
-      conditions.push(
-        sql`exists (select 1 from toolbox_talk_attendee a where a.talk_id = ${toolboxTalk.id} and a.workforce_member_id = ${query.attendee} and a.attendance = 'present')`,
-      );
-    if (query.search) {
-      const number = recordNumberFor('toolbox_talk', query.search);
-      conditions.push(
-        or(
-          number !== null ? eq(toolboxTalk.number, number) : sql`0`,
-          searchCondition(toolboxTalk.searchKey, query.search),
-        ) ?? sql`0`,
-      );
-    }
-    const where = and(...conditions);
+    const { where, order } = toolboxTalkRows(query, {
+      company: tenant,
+      projectId: project.id,
+      userId: principal.userId,
+      granted,
+      today,
+      now: this.ctx.now(),
+    });
     const count = (extra: SQL | undefined) =>
       this.ctx.db
         .select({ count: sql<number>`count(*)` })
@@ -756,7 +783,7 @@ export class ToolboxTalkService {
         .select()
         .from(toolboxTalk)
         .where(where)
-        .orderBy(desc(toolboxTalk.talkDate), desc(toolboxTalk.startsAt), desc(toolboxTalk.number))
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),
@@ -766,11 +793,11 @@ export class ToolboxTalkService {
         .where(where)
         .get()
         .then((r) => r?.count ?? 0),
-      count(this.filterCondition('today', today, weekStart)),
-      count(this.filterCondition('in_progress', today, weekStart)),
-      count(this.filterCondition('awaiting_signatures', today, weekStart)),
-      count(this.filterCondition('completed_week', today, weekStart)),
-      count(this.filterCondition('draft', today, weekStart)),
+      count(talkFilter('today', today, weekStart)),
+      count(talkFilter('in_progress', today, weekStart)),
+      count(talkFilter('awaiting_signatures', today, weekStart)),
+      count(talkFilter('completed_week', today, weekStart)),
+      count(talkFilter('draft', today, weekStart)),
     ]);
     const counts: ToolboxTalkCountsDto = { today: todayCount, inProgress, awaitingSignatures: awaiting, completedWeek, draft };
     return { counts, items: await this.summaries(tenant.id, rows), total };

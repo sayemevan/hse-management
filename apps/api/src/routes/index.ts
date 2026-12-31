@@ -51,6 +51,7 @@ import {
   documentSettingsRoutes,
   projectDocumentRoutes,
 } from '../modules/document';
+import { dashboardRoutes, projectDashboardRoutes } from '../modules/dashboard';
 import { savedFilterRoutes, searchRoutes } from '../modules/search';
 import { projectEmergencyRoutes } from '../modules/emergency';
 import { environmentSettingsRoutes, projectEnvironmentRoutes } from '../modules/environment';
@@ -61,6 +62,7 @@ import {
   toolboxTalkMeRoutes,
   toolboxTalkSettingsRoutes,
 } from '../modules/toolbox-talk';
+import { reportRoutes, reportRunRoutes } from '../modules/report';
 import { syncProbeRoutes } from '../modules/sync-probe';
 import { healthRoutes } from './health.routes';
 import { platformJobRoutes } from './platform-jobs.routes';
@@ -154,6 +156,12 @@ export const v1Routes = new Hono<AppEnv>()
   .use('/document-settings/*', resolveTenant(), requireCompanyContext())
   .use('/search', resolveTenant(), requireCompanyContext())
   .use('/search/*', resolveTenant(), requireCompanyContext())
+  // Sprint 18
+  .use('/dashboard/*', resolveTenant(), requireCompanyContext())
+  .use('/reports', resolveTenant(), requireCompanyContext())
+  .use('/reports/*', resolveTenant(), requireCompanyContext())
+  .use('/report-runs', resolveTenant(), requireCompanyContext())
+  .use('/report-runs/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -195,9 +203,13 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/environment-settings', environmentSettingsRoutes)
   .route('/projects', projectEmergencyRoutes)
   .route('/projects', projectDocumentRoutes)
+  .route('/reports', reportRoutes)
+  .route('/report-runs', reportRunRoutes)
   .route('/documents', documentRoutes)
   .route('/document-settings', documentSettingsRoutes)
   .route('/search', searchRoutes)
+  .route('/dashboard', dashboardRoutes)
+  .route('/projects', projectDashboardRoutes)
   .route('/workforce', workforceRoutes)
   .route('/notifications', notificationRoutes)
   .route('/me', meRoutes)

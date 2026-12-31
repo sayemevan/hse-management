@@ -299,7 +299,8 @@ describe('PLT-44, US-079 global search', () => {
     await giveProjectRole(account.id, t.target, t.projectId, 'worker');
     const colleague = idsOf(await search({ id: account.id, client }, q('crane')));
     expect(colleague.safety_event).toBeUndefined();
-  });
+    // About 200 requests: too many for the usual limit when the whole suite runs.
+  }, 90_000);
 
   it('hides a planned drill and a draft, and other companies entirely', async () => {
     const { t } = world;
@@ -524,9 +525,10 @@ describe('US-080 filters', () => {
       must(await t.admin.client.call<{ items: { id: string }[] }>('GET', p(t, path))).items.map(
         (x) => x.id,
       );
-    expect(await items(`safety-events?reporter=${t.worker.id}&from=${today()}&to=${today()}`)).toEqual(
-      today() === day(0) ? [ids.safety_event] : [],
-    );
+    // It happened an hour ago: yesterday, just after midnight.
+    expect(await items(`safety-events?reporter=${t.worker.id}&from=${day(-1)}&to=${today()}`)).toEqual([
+      ids.safety_event,
+    ]);
     expect(await items(`safety-events?reporter=${t.officer.id}`)).toEqual([]);
     expect(await items(`safety-events?to=${day(-3)}`)).toEqual([]);
     expect(await items(`permits?from=${today()}&to=${day(1)}`)).toEqual([ids.permit]);

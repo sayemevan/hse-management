@@ -145,7 +145,14 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
   const pathname = usePathname();
   const base = `/projects/${project.id}`;
   const tabs = [
-    { href: base, label: t('overview'), show: true },
+    // Sprint 18 (US-065): an archived project opens on Details, unless its Dashboard tab is chosen.
+    {
+      href: base,
+      to: project.status === 'archived' ? `${base}?dashboard` : base,
+      label: t('dashboard'),
+      show: true,
+    },
+    { href: `${base}/details`, label: t('details'), show: true },
     { href: `${base}/structure`, label: t('structure'), show: true },
     {
       href: `${base}/members`,
@@ -226,7 +233,7 @@ function ProjectTabs({ project }: { project: ProjectDto }) {
           return (
             <li key={tab.href}>
               <Link
-                href={tab.href}
+                href={tab.to ?? tab.href}
                 ref={active ? showTab : undefined}
                 aria-current={active ? 'page' : undefined}
                 className={cn(

@@ -16,6 +16,7 @@ import { useLoad } from '@/modules/app/use-load';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useCurrentProject } from '@/modules/projects/project-context';
+import { ProjectExportButton } from '@/modules/reports/export-button';
 
 import { DrillFormDialog } from './drill-form';
 import { BackTo, DrillCard, NextDrills } from './emergency-ui';
@@ -105,14 +106,17 @@ export function DrillsScreen() {
           </label>
         ))}
       </div>
-      {first?.canRecord || first?.canPlan ? (
-        <Checkbox
-          id="drills-cancelled"
-          label={t('showCancelled')}
-          checked={filters.cancelled === 'true'}
-          onChange={(e) => set('cancelled', e.target.checked ? 'true' : '')}
-        />
-      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {first?.canRecord || first?.canPlan ? (
+          <Checkbox
+            id="drills-cancelled"
+            label={t('showCancelled')}
+            checked={filters.cancelled === 'true'}
+            onChange={(e) => set('cancelled', e.target.checked ? 'true' : '')}
+          />
+        ) : null}
+        <ProjectExportButton reportKey="drills.register" filters={filters} total={first?.total} />
+      </div>
       {loaded.status === 'error' ? <Alert tone="danger">{errorMessage(loaded.error)}</Alert> : null}
       {loaded.status === 'loading' ? <Spinner /> : null}
       {first && items.length === 0 ? <p className="text-muted-foreground">{t('empty')}</p> : null}

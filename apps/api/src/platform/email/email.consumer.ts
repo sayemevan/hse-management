@@ -2,7 +2,7 @@ import { and, eq, lt } from 'drizzle-orm';
 
 import type { Logger } from '../../core/logging/logger';
 import type { Database } from '../../database/client';
-import type { JobMessage } from '../jobs';
+import type { JobMessage, JobOutcome } from '../jobs';
 import { emailOutbox, type EmailOutboxRow } from './email-outbox.schema';
 import { EmailSendError, type EmailSender } from './email-senders';
 import { isEmailTemplateName, renderEmail } from './email-templates';
@@ -19,8 +19,6 @@ export interface EmailConsumerDeps {
   logger: Logger;
   clock?: () => number;
 }
-
-export type JobOutcome = { kind: 'done' } | { kind: 'retry'; delaySeconds: number };
 
 type EmailJob = Extract<JobMessage, { type: 'email.send' }>;
 
@@ -110,7 +108,7 @@ async function markFailed(deps: EmailConsumerDeps, row: EmailOutboxRow, reason: 
 export async function collectStuckEmails(
   db: Database,
   now: number = Date.now(),
-): Promise<JobMessage[]> {
+): Promise<EmailJob[]> {
   const stuck = await db
     .select()
     .from(emailOutbox)
@@ -123,7 +121,7 @@ export async function collectStuckEmails(
     )
     .all();
 
-  const jobs: JobMessage[] = [];
+  const jobs: EmailJob[] = [];
   for (const row of stuck) {
     if (row.hasSecrets) {
       await db

@@ -426,9 +426,10 @@ describe('O-116 sync probe outside development', () => {
   it('answers 404 in staging', async () => {
     const target = await company();
     const { account } = await signedIn(target, 'site_engineer');
+    const { PDF_RENDERER_URL: _local, ...env } = harness.env;
     const staging = new TestClient(
       {
-        ...harness.env,
+        ...env,
         APP_ENV: 'staging',
         EMAIL_PROVIDER: 'resend',
         RESEND_API_KEY: 'test-key',

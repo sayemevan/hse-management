@@ -8,9 +8,13 @@
  * and `requireProjectPermission` for routes at project scope. `project` (the table) is
  * exported for foreign-key references only.
  */
+import { registerReport } from '../../platform/reporting';
+import { projectListExport } from './project-list-export';
 import { registerSearchSource } from '../../platform/search';
 import { projectSearchSource } from './project-search';
 
+// US-070: its list as an Excel file.
+registerReport(projectListExport);
 // PLT-44: one source of global search.
 registerSearchSource(projectSearchSource);
 
@@ -20,9 +24,10 @@ export { recordCounter } from './record-counter.schema';
 export { ProjectCounter, ProjectDirectory, type ProjectFacts } from './project-directory';
 export { currentProject, requireProjectPermission } from './project-permission';
 export { projectRoutes } from './project.routes';
-export { meRoutes } from './project-structure.routes';
+export { meRoutes, projectTimeline } from './project-structure.routes';
 export { offlinePackRoutes, offlineProfileRoutes } from './project-offline.routes';
 export { PlaceDirectory, type ResolvedPlace } from './place-directory';
+export { placeName, placeNames } from './place-names';
 export { type PlaceUsage, registerPlaceUsage } from './place-usage';
 export { place, type PlaceRow } from './place.schema';
 export { project, type ProjectRow } from './project.schema';

@@ -9,6 +9,8 @@
  * (storage), platform/audit-log, activity, notification, reminders, jobs, file-storage. Only
  * the notifications module imports this one (`EmergencyDirectory`).
  */
+import { registerReport } from '../../platform/reporting';
+import { drillListExport } from './drill-list-export';
 import { drillReference, responseReference } from '@hse/shared';
 import { and, eq, or, sql } from 'drizzle-orm';
 
@@ -21,11 +23,17 @@ import {
   emergencyResponse,
 } from './emergency.schema';
 import { improvementLabel } from './record.service';
+import { registerDashboardSource } from '../../platform/dashboard';
 import { registerSearchSource } from '../../platform/search';
 import { drillSearchSource } from './drill-search';
+import { drillDashboardSource } from './drill-dashboard';
 
+// US-070: its list as an Excel file.
+registerReport(drillListExport);
 // PLT-44: one source of global search.
 registerSearchSource(drillSearchSource);
+// PLT-46: its figures on the dashboards.
+registerDashboardSource(drillDashboardSource);
 
 // T-39: a place used by a drill, a response log or an assembly point can't be deleted.
 registerPlaceUsage({

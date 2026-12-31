@@ -3,6 +3,7 @@
 import {
   Building2,
   Flame,
+  ChevronDown,
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
@@ -10,11 +11,14 @@ import {
   Megaphone,
   ShieldAlert,
   CreditCard,
+  ChartColumn,
+  FileDown,
   Files,
   FolderKanban,
   HardHat,
   ListChecks,
   KeyRound,
+  LayoutDashboard,
   MonitorSmartphone,
   Receipt,
   Recycle,
@@ -28,16 +32,20 @@ import {
 import type { SwitcherProjectDto } from '@hse/shared';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/modules/auth/auth-provider';
 import { hasPermission } from '@/modules/auth/require-permission';
+import { MyDay } from '@/modules/dashboard/my-day';
+import { useMayReport } from '@/modules/reports/report-ui';
 import { isSystemOwner } from '@/modules/platform/require-system-owner';
 import { projectContextService } from '@/modules/projects/structure.service';
 import { useCompany } from '@/modules/tenant/tenant-provider';
+import { cn } from '@/utils/cn';
 
-/** Placeholder home until the dashboard (US-064): account and company administration links. */
+/** US-064: My day for company users, then every link in groups. System Owners keep their home. */
 export function HomeScreen() {
   const t = useTranslations();
   const { user } = useAuth();
@@ -162,13 +170,12 @@ export function HomeScreen() {
     : [];
 
   // Sprint 5: every company user has a projects list (filtered by the API, PLT-16).
+  const mayReport = useMayReport();
   const workLinks = company
     ? [
         { href: '/projects', label: t('home.projects'), Icon: FolderKanban },
         // Sprint 10 (US-033): works offline too.
         { href: '/inspections', label: t('home.myInspections'), Icon: ClipboardCheck },
-        // Sprint 11 (PLT-33): report in one tap; works offline too.
-        { href: '/safety-events/report', label: t('home.report'), Icon: Megaphone },
         { href: '/safety-events', label: t('home.myReports'), Icon: ShieldAlert },
         // Sprint 12 (PLT-35)
         { href: '/risk-assessments', label: t('home.myRiskAssessments'), Icon: ClipboardList },
@@ -188,6 +195,13 @@ export function HomeScreen() {
         ...(hasPermission(user, 'workforce.view')
           ? [{ href: '/workforce', label: t('home.workforce'), Icon: HardHat }]
           : []),
+        // Sprint 18 (PLT-45)
+        ...(mayReport.reports
+          ? [{ href: '/reports', label: t('home.reports'), Icon: ChartColumn }]
+          : []),
+        ...(mayReport.files
+          ? [{ href: '/reports/runs', label: t('home.reportFiles'), Icon: FileDown }]
+          : []),
       ]
     : [];
 
@@ -203,24 +217,69 @@ export function HomeScreen() {
     { href: '/profile/sessions', label: t('userMenu.sessions'), Icon: MonitorSmartphone },
   ];
 
+  // US-064: the company's own pages apart from the lists and templates its records use.
+  const companyLinks = adminLinks.filter(({ href }) => COMPANY_PAGES.has(href));
+  const settingsLinks = adminLinks.filter(({ href }) => !COMPANY_PAGES.has(href));
+
+  if (!company)
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">
+            {t('home.welcome', { name: user?.fullName ?? '' })}
+          </h1>
+          <p className="text-muted-foreground">{t('home.intro')}</p>
+        </div>
+        {platformLinks.length > 0 ? (
+          <LinkCard title={t('home.platformTitle')} items={platformLinks} />
+        ) : null}
+        <LinkCard title={t('home.accountTitle')} items={links} />
+      </div>
+    );
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">
           {t('home.welcome', { name: user?.fullName ?? '' })}
         </h1>
-        <p className="text-muted-foreground">{t('home.intro')}</p>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {/* Sprint 11 (PLT-33): report in one tap; works offline too. */}
+          <Link href="/safety-events/report" className={buttonVariants({ className: 'min-h-14' })}>
+            <Megaphone aria-hidden className="size-5" />
+            {t('home.report')}
+          </Link>
+          {hasPermission(user, 'dashboard.company.view') ? (
+            <Link href="/overview" className={buttonVariants({ variant: 'secondary' })}>
+              <LayoutDashboard aria-hidden className="size-5" />
+              {t('home.overview')}
+            </Link>
+          ) : null}
+        </div>
       </div>
-      {platformLinks.length > 0 ? (
-        <LinkCard title={t('home.platformTitle')} items={platformLinks} />
+      <MyDay />
+      <ContinueInProject />
+      <LinkCard title={t('home.workTitle')} items={workLinks} />
+      {companyLinks.length > 0 ? (
+        <LinkCard title={t('home.adminTitle')} items={companyLinks} />
       ) : null}
-      {company ? <ContinueInProject /> : null}
-      {workLinks.length > 0 ? <LinkCard title={t('home.workTitle')} items={workLinks} /> : null}
-      {adminLinks.length > 0 ? <LinkCard title={t('home.adminTitle')} items={adminLinks} /> : null}
+      {settingsLinks.length > 0 ? (
+        <LinkCard title={t('home.settingsTitle')} items={settingsLinks} />
+      ) : null}
       <LinkCard title={t('home.accountTitle')} items={links} />
     </div>
   );
 }
+
+const COMPANY_PAGES = new Set([
+  '/settings/users',
+  '/settings/roles',
+  '/settings/company',
+  '/settings/preferences',
+  '/settings/subscription',
+]);
+/** Longer groups are closed on a phone. */
+const LONG_GROUP = 6;
 
 /** PLT-19 FR-4: back to the last project opened, while it is viewable and not archived. */
 function ContinueInProject() {
@@ -260,10 +319,29 @@ function LinkCard({
   title: string;
   items: { href: string; label: string; Icon: typeof KeyRound }[];
 }) {
+  const id = useId();
+  const long = items.length > LONG_GROUP;
+  const [open, setOpen] = useState(false);
   return (
     <Card className="p-2">
-      <h2 className="px-3 pb-1 pt-2 text-sm font-semibold text-muted-foreground">{title}</h2>
-      <ul>
+      <h2 className="text-sm font-semibold text-muted-foreground">
+        <span className={cn('block px-3 pb-1 pt-2', long && 'hidden sm:block')}>{title}</span>
+        {long ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => {
+              setOpen((current) => !current);
+            }}
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3 hover:bg-muted sm:hidden"
+          >
+            {title} ({items.length})
+            <ChevronDown aria-hidden className={cn('size-5', open && 'rotate-180')} />
+          </button>
+        ) : null}
+      </h2>
+      <ul id={id} className={cn(long && !open && 'hidden sm:block')}>
         {items.map(({ href, label, Icon }) => (
           <li key={href}>
             <Link

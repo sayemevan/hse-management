@@ -1,3 +1,4 @@
+import { type ListReader, type ListRows } from "../../platform/reporting";
 import { searchCondition } from "../../platform/search";
 import {
   ACTIVITY_ACTIONS,
@@ -47,6 +48,7 @@ import {
   type worksheetRequestSchema,
   normalizeSearchText,
   zonedDayStart,
+  type RiskAssessmentFilter,
 } from "@hse/shared";
 import {
   and,
@@ -60,6 +62,7 @@ import {
   sql,
   gte,
   lt,
+  ne,
 } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -72,6 +75,7 @@ import {
   RateLimitedError,
   ValidationError,
 } from "../../core/errors/app-error";
+import { countIf } from "../../database/count-if";
 import { type Statement, UnitOfWork } from "../../database/unit-of-work";
 import { parseActivityCursor } from "../../platform/activity";
 import { type CommentTarget, parseCommentCursor } from "../../platform/comment";
@@ -332,7 +336,106 @@ export function currentRiskAssessment(): SQL {
   ))`;
 }
 
+/** Submitted assessments this person took no part in: what an approver may decide on. */
+export function waitsForAssessor(userId: string): SQL | undefined {
+  return and(
+    eq(riskAssessment.status, "submitted"),
+    isNull(riskAssessment.cancelledAt),
+    ne(riskAssessment.ownerId, userId),
+    sql`coalesce(${riskAssessment.submittedBy}, '') <> ${userId}`,
+    sql`not (${teamAssessmentIds(userId)})`,
+  );
+}
+
+/** PLT-35: the filters of the register, its counts and the dashboards. */
+export function riskAssessmentFilter(
+  filter: RiskAssessmentFilter,
+  today: string,
+): SQL {
+  const approved = eq(riskAssessment.status, "approved");
+  const matches = (): (SQL | undefined)[] => {
+    switch (filter) {
+      case "draft":
+        return [eq(riskAssessment.status, "draft")];
+      case "awaiting_approval":
+        return [eq(riskAssessment.status, "submitted")];
+      case "approved":
+        return [approved];
+      case "review_overdue":
+        return [approved, sql`${riskAssessment.reviewDueOn} < ${today}`];
+      case "high_residual":
+        return [
+          approved,
+          inArray(riskAssessment.highestResidual, ["high", "critical"]),
+        ];
+    }
+  };
+  return and(
+    isNull(riskAssessment.cancelledAt),
+    isNull(riskAssessment.retiredAt),
+    ...matches(),
+  ) as SQL;
+}
+
 /** PLT-35, US-059 – US-062: assessments, access, worksheet, files, lists, history. */
+/** US-070: the assessments of the register, and their order. */
+export function riskAssessmentRows(
+  query: Omit<RiskAssessmentListQuery, "offset" | "limit">,
+  { company, projectId, userId, granted, today }: ListReader,
+): ListRows {
+  const conditions: (SQL | undefined)[] = [
+    eq(riskAssessment.companyId, company.id),
+    eq(riskAssessment.projectId, projectId),
+    riskAssessmentVisibility(userId, granted),
+  ];
+  // A filter says itself which revisions it shows: an open revision of an approved assessment
+  // is counted as a draft, so the draft list has it too (PLT-46 FR-2).
+  if (query.filter)
+    conditions.push(riskAssessmentFilter(query.filter, today));
+  else if (!query.all) conditions.push(currentRiskAssessment());
+  if (query.from)
+    conditions.push(
+      gte(
+        riskAssessment.approvedAt,
+        new Date(zonedDayStart(query.from, company.timeZone)),
+      ),
+    );
+  if (query.to)
+    conditions.push(
+      lt(
+        riskAssessment.approvedAt,
+        new Date(zonedDayStart(addIsoDays(query.to, 1), company.timeZone)),
+      ),
+    );
+  if (query.kind) conditions.push(eq(riskAssessment.kind, query.kind));
+  if (query.band)
+    conditions.push(eq(riskAssessment.highestResidual, query.band));
+  if (query.place) {
+    conditions.push(
+      or(
+        eq(riskAssessment.areaId, query.place),
+        eq(riskAssessment.locationId, query.place),
+        eq(riskAssessment.workZoneId, query.place),
+      ),
+    );
+  }
+  if (query.search) {
+    const number = recordNumberFor("risk_assessment", query.search);
+    const text = searchCondition(riskAssessment.searchKey, query.search);
+    conditions.push(
+      number !== null ? or(eq(riskAssessment.number, number), text) : text,
+    );
+  }
+  return {
+    where: and(...conditions),
+    order: [
+      sql`case ${riskAssessment.status} when 'submitted' then 0 when 'draft' then 1 when 'approved' then 2 else 3 end`,
+      desc(riskAssessment.number),
+      desc(riskAssessment.revision),
+    ],
+  };
+}
+
 export class RiskAssessmentService {
   readonly hazardTypes: HazardTypeService;
 
@@ -1032,11 +1135,11 @@ export class RiskAssessmentService {
     const today = this.ctx.today(tenant);
     const row = await this.ctx.db
       .select({
-        draft: sql<number>`sum(case when ${riskAssessment.status} = 'draft' then 1 else 0 end)`,
-        awaiting: sql<number>`sum(case when ${riskAssessment.status} = 'submitted' then 1 else 0 end)`,
-        approved: sql<number>`sum(case when ${riskAssessment.status} = 'approved' then 1 else 0 end)`,
-        overdue: sql<number>`sum(case when ${riskAssessment.status} = 'approved' and ${riskAssessment.reviewDueOn} < ${today} then 1 else 0 end)`,
-        high: sql<number>`sum(case when ${riskAssessment.status} = 'approved' and ${riskAssessment.highestResidual} in ('high', 'critical') then 1 else 0 end)`,
+        draft: countIf(riskAssessmentFilter("draft", today)),
+        awaiting: countIf(riskAssessmentFilter("awaiting_approval", today)),
+        approved: countIf(riskAssessmentFilter("approved", today)),
+        overdue: countIf(riskAssessmentFilter("review_overdue", today)),
+        high: countIf(riskAssessmentFilter("high_residual", today)),
       })
       .from(riskAssessment)
       .where(
@@ -1072,92 +1175,20 @@ export class RiskAssessmentService {
     );
     const visibility = riskAssessmentVisibility(principal.userId, granted);
     const today = this.ctx.today(tenant);
-    const conditions: (SQL | undefined)[] = [
-      eq(riskAssessment.companyId, tenant.id),
-      eq(riskAssessment.projectId, project.id),
-      visibility,
-    ];
-    if (!query.all) conditions.push(currentRiskAssessment());
-    switch (query.filter) {
-      case "draft":
-        conditions.push(
-          eq(riskAssessment.status, "draft"),
-          isNull(riskAssessment.cancelledAt),
-        );
-        break;
-      case "awaiting_approval":
-        conditions.push(
-          eq(riskAssessment.status, "submitted"),
-          isNull(riskAssessment.cancelledAt),
-        );
-        break;
-      case "approved":
-        conditions.push(
-          eq(riskAssessment.status, "approved"),
-          isNull(riskAssessment.retiredAt),
-        );
-        break;
-      case "review_overdue":
-        conditions.push(
-          eq(riskAssessment.status, "approved"),
-          isNull(riskAssessment.retiredAt),
-          sql`${riskAssessment.reviewDueOn} < ${today}`,
-        );
-        break;
-      case "high_residual":
-        conditions.push(
-          eq(riskAssessment.status, "approved"),
-          isNull(riskAssessment.retiredAt),
-          inArray(riskAssessment.highestResidual, ["high", "critical"]),
-        );
-        break;
-      default:
-        break;
-    }
-    if (query.from)
-      conditions.push(
-        gte(
-          riskAssessment.approvedAt,
-          new Date(zonedDayStart(query.from, tenant.timeZone)),
-        ),
-      );
-    if (query.to)
-      conditions.push(
-        lt(
-          riskAssessment.approvedAt,
-          new Date(zonedDayStart(addIsoDays(query.to, 1), tenant.timeZone)),
-        ),
-      );
-    if (query.kind) conditions.push(eq(riskAssessment.kind, query.kind));
-    if (query.band)
-      conditions.push(eq(riskAssessment.highestResidual, query.band));
-    if (query.place) {
-      conditions.push(
-        or(
-          eq(riskAssessment.areaId, query.place),
-          eq(riskAssessment.locationId, query.place),
-          eq(riskAssessment.workZoneId, query.place),
-        ),
-      );
-    }
-    if (query.search) {
-      const number = recordNumberFor("risk_assessment", query.search);
-      const text = searchCondition(riskAssessment.searchKey, query.search);
-      conditions.push(
-        number !== null ? or(eq(riskAssessment.number, number), text) : text,
-      );
-    }
-    const where = and(...conditions);
+    const { where, order } = riskAssessmentRows(query, {
+      company: tenant,
+      projectId: project.id,
+      userId: principal.userId,
+      granted,
+      today,
+      now: this.ctx.now(),
+    });
     const [rows, total] = await Promise.all([
       this.ctx.db
         .select()
         .from(riskAssessment)
         .where(where)
-        .orderBy(
-          sql`case ${riskAssessment.status} when 'submitted' then 0 when 'draft' then 1 when 'approved' then 2 else 3 end`,
-          desc(riskAssessment.number),
-          desc(riskAssessment.revision),
-        )
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),
@@ -1227,12 +1258,8 @@ export class RiskAssessmentService {
         case "to_approve":
           return and(
             ...common,
-            eq(riskAssessment.status, "submitted"),
-            isNull(riskAssessment.cancelledAt),
+            waitsForAssessor(me),
             approveScope,
-            sql`${riskAssessment.ownerId} <> ${me}`,
-            sql`coalesce(${riskAssessment.submittedBy}, '') <> ${me}`,
-            sql`not (${teamAssessmentIds(me)})`,
           );
         case "review_due":
           return and(

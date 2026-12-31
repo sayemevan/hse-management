@@ -135,6 +135,8 @@ const REVIEWED_ALLOWED = [
   'POST /me/saved-filters',
   'PATCH /me/saved-filters/:filterId',
   'DELETE /me/saved-filters/:filterId',
+  // Sprint 18: files of one's own records stay possible (PLT-45).
+  'POST /report-runs',
 ];
 
 /** Company write routes that read-only mode blocks (every other one). */

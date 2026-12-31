@@ -31,3 +31,13 @@ export function created<TData>(c: Context, data: TData, options: SuccessOptions 
 export function accepted<TData>(c: Context, data: TData, options: SuccessOptions = {}) {
   return c.json(envelope(data, { message: 'Accepted', ...options }), 202);
 }
+
+/** An ASCII name for old software and the full name in UTF-8 (RFC 6266). */
+export function contentDisposition(kind: 'inline' | 'attachment', name: string): string {
+  const ascii = name.replace(/[^\x20-\x7e]+/g, '_').replace(/["\\%]/g, '_');
+  const encoded = encodeURIComponent(name).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `${kind}; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}

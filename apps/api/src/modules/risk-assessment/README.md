@@ -32,3 +32,5 @@ steps → hazards → controls, rated on the company risk matrix (the `risk` mod
   residual refuses approval; a High residual needs a note.
 - **Actions** are raised from additional controls of approved revisions through `ActionEngine`
   (source `risk_assessment`, record = control id). The revision itself never changes.
+- **Report** (Sprint 18, `risk-assessment-list-report.ts`): approved revisions in force only, with the band
+  names kept with each rating.

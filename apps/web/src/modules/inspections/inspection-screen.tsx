@@ -5,6 +5,7 @@ import {
   FINDING_SEVERITIES,
   type FindingDto,
   type InspectionDto,
+  inspectionHasReport,
   type TimelinePageDto,
 } from '@hse/shared';
 import Link from 'next/link';
@@ -28,6 +29,7 @@ import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useCurrentProject } from '@/modules/projects/project-context';
 import { useActivitySentence } from '@/modules/projects/timeline-screen';
+import { RecordPdfButton } from '@/modules/reports/record-pdf-button';
 import { FormDialog } from '@/modules/workforce/workforce-ui';
 
 import { captureHref } from './inspection-offline';
@@ -177,6 +179,7 @@ export function InspectionScreen() {
         </dl>
         {dto.note ? <p className="text-sm">{t('note')}: {dto.note}</p> : null}
         {dto.cancelReason ? <Alert tone="info">{t('cancelledBecause', { reason: dto.cancelReason })}</Alert> : null}
+        <RecordPdfButton reportKey="inspections.record" recordId={dto.id} available={inspectionHasReport(dto)} />
       </div>
 
       {error ? <Alert tone="danger">{error}</Alert> : null}

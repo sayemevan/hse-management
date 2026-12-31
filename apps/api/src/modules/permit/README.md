@@ -36,3 +36,7 @@ The Permit to Work engine (T-103): company permit templates with immutable publi
   and their files are never deleted.
 - **Risk assessments** are read only through `RiskAssessmentDirectory`; activation, resume and
   extension re-check `isUsable` for every link.
+- **PDF** (Sprint 18, `permit-report.ts`): from the approval on, with "Copy made on …" on every page. It is
+  separate from Print and never replaces the permit in the app. Permits have no History entry for it.
+- **Reports** (Sprint 18, `permit-list-reports.ts`): the summary counts a permit once, by its last submission.
+  Step times use every round; a turn starts at the submission or at the approval of the step before.

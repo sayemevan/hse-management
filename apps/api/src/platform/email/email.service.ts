@@ -25,7 +25,7 @@ export interface EnqueuedEmail {
   /** Add to the caller's UnitOfWork so the email exists only if the change succeeds. */
   statement: Statement;
   /** Publish after the commit (`publishJobs`). */
-  job: JobMessage;
+  job: Extract<JobMessage, { type: 'email.send' }>;
 }
 
 /** The single entry point for sending email (Master Rules §6, PLT-05). */

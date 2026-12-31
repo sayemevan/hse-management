@@ -225,6 +225,27 @@
       "when": 1798658169264,
       "tag": "0031_sprint17_seed_triggers_search_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798700400000,
+      "tag": "0032_sprint18_seed_dashboard_report_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1798786800000,
+      "tag": "0033_sprint18_report_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1798873200000,
+      "tag": "0034_sprint18_report_needs",
+      "breakpoints": true
     }
   ]
 }

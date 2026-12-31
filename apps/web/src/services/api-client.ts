@@ -2,6 +2,7 @@ import {
   type ApiFailure,
   type ApiSuccess,
   ErrorCode,
+  IDEMPOTENCY_KEY_HEADER,
   isApiFailure,
   type ValidationIssue,
 } from '@hse/shared';
@@ -42,6 +43,8 @@ export interface ApiRequestOptions {
   body?: unknown;
   accessToken?: string | null;
   signal?: AbortSignal;
+  /** The same key sent twice does the work once (PLT-29). */
+  idempotencyKey?: string;
 }
 
 /**
@@ -58,6 +61,8 @@ export async function apiRequest<TData>(
   const isForm = options.body instanceof FormData;
   if (options.body !== undefined && !isForm) headers['content-type'] = 'application/json';
   if (options.accessToken) headers.authorization = `Bearer ${options.accessToken}`;
+
+  if (options.idempotencyKey) headers[IDEMPOTENCY_KEY_HEADER] = options.idempotencyKey;
 
   let response: Response;
   try {

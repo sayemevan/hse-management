@@ -121,6 +121,11 @@ export class FileStorageService {
       .get();
   }
 
+  /** Removes the bytes of a stored file whose metadata was never saved. */
+  async discard(stored: StoredFile): Promise<void> {
+    await this.bucket.delete(stored.row.storageKey);
+  }
+
   /** Soft delete; the bytes are removed by `purgeDeletedFiles` after the retention period. */
   remove(fileId: string, actorId: string | null): Statement {
     const now = new Date(this.clock());

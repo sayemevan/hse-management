@@ -22,6 +22,7 @@ import { useListFilters } from '@/modules/filters/use-list-filters';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 import { useLocalized } from '@/modules/inspections/inspection-ui';
 import { useCurrentProject } from '@/modules/projects/project-context';
+import { CompanyExportButton, ProjectExportButton } from '@/modules/reports/export-button';
 import { cn } from '@/utils/cn';
 
 import { equipmentService } from './equipment.service';
@@ -131,7 +132,18 @@ function EquipmentList({
 
   return (
     <>
-      <FilterBar filters={filters} defs={defs} searchLabel={t('search')}>
+      <FilterBar
+        filters={filters}
+        defs={defs}
+        searchLabel={t('search')}
+        actions={
+          projectId ? (
+            <ProjectExportButton reportKey="equipment.list" filters={query} total={page?.total} />
+          ) : (
+            <CompanyExportButton reportKey="equipment.register" filters={query} total={page?.total} />
+          )
+        }
+      >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('show')}>
         {chip(null, t('filters.all'), page?.counts.all)}
         {EQUIPMENT_FILTERS.map((f) => chip(f, t(`filters.${f}`), page?.counts[COUNT_OF[f]]))}

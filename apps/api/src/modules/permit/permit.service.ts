@@ -1,4 +1,5 @@
-import { searchCondition } from "../../platform/search";
+import { type ListReader, type ListRows } from "../../platform/reporting";
+import { inJson, searchCondition, type SearchViewer } from "../../platform/search";
 import {
   ACTIVITY_ACTIONS,
   type ActivityEntryDto,
@@ -50,6 +51,7 @@ import {
   zonedIsoDate,
   normalizeSearchText,
   addIsoDays,
+  type PermitFilter,
 } from "@hse/shared";
 import {
   and,
@@ -74,6 +76,7 @@ import {
   RateLimitedError,
   ValidationError,
 } from "../../core/errors/app-error";
+import { countIf } from "../../database/count-if";
 import { type Statement, UnitOfWork } from "../../database/unit-of-work";
 import { parseActivityCursor } from "../../platform/activity";
 import { type CommentTarget, parseCommentCursor } from "../../platform/comment";
@@ -82,7 +85,7 @@ import {
   type OpenedFile,
 } from "../../platform/file-storage";
 import { ActionDirectory } from "../action";
-import { userSummaries } from "../identity";
+import { accessOverview, userSummaries } from "../identity";
 import { ProjectArchivedError, withRecordNumber } from "../project";
 import { RiskAssessmentDirectory } from "../risk-assessment";
 import { WorkforceDirectory } from "../workforce";
@@ -285,7 +288,173 @@ export function permitVisibility(
   return or(...conditions);
 }
 
+/** PLT-36: the filters of the register, its counts and the dashboards. A permit that ended by cancelling or rejecting meets none. */
+export function permitFilter(
+  filter: PermitFilter,
+  time: { now: number; dayStart: number },
+): SQL {
+  const { now, dayStart } = time;
+  const running = sql`${permit.endsAt} > ${now}`;
+  const active = eq(permit.status, "active");
+  const matches = (): (SQL | undefined)[] => {
+    switch (filter) {
+      case "in_force":
+        return [active, eq(permit.suspended, false), running];
+      case "suspended":
+        return [active, eq(permit.suspended, true), running];
+      case "pending":
+        return [eq(permit.status, "pending")];
+      case "approved":
+        return [eq(permit.status, "approved"), running];
+      case "expiring":
+        return [
+          active,
+          running,
+          sql`${permit.endsAt} <= ${now + PERMIT_LIMITS.expiringWindowMinutes * MINUTE_MS}`,
+        ];
+      case "expired_open":
+        return [
+          isNotNull(permit.activatedAt),
+          or(
+            eq(permit.status, "expired"),
+            and(active, sql`${permit.endsAt} <= ${now}`),
+          ),
+        ];
+      case "closed_today":
+        return [
+          eq(permit.status, "closed"),
+          sql`${permit.closedAt} >= ${dayStart}`,
+        ];
+      case "draft":
+        return [eq(permit.status, "draft")];
+    }
+  };
+  return and(
+    isNull(permit.cancelledAt),
+    isNull(permit.rejectedAt),
+    ...matches(),
+  ) as SQL;
+}
+
+/**
+ * O-213 in SQL, the same rule as `signerFacts`: the current step names a role this person has in
+ * the project, they neither asked for the permit nor are in charge, and signed no other step of
+ * this round. Null = they may sign nowhere.
+ */
+export function permitsToSign(
+  viewer: Pick<SearchViewer, "userId" | "groups">,
+): SQL | null {
+  const { userId, groups } = viewer;
+  const byRole = groups
+    .filter((group) => group.granted.has("projects.permits.approve"))
+    .map(
+      (group) =>
+        sql`(${group.projectIds ? inJson(permit.projectId, group.projectIds) : sql`1`} and exists (
+          select 1 from permit_template_version v,
+            json_each(v.content, '$.steps[' || ${permit.currentStep} || '].roles') r
+          where v.id = ${permit.templateVersionId}
+            and r.value in (select value from json_each(${JSON.stringify(group.roles)}))))`,
+    );
+  if (byRole.length === 0) return null;
+  return and(
+    permitFilter("pending", { now: 0, dayStart: 0 }),
+    or(...byRole),
+    ne(permit.requesterId, userId),
+    sql`coalesce(${permit.personInChargeId}, '') <> ${userId}`,
+    sql`not exists (select 1 from permit_approval a
+      where a.permit_id = ${permit.id} and a.round = ${permit.round} and a.voided_at is null
+        and a.decision = 'approved' and a.step_index <> ${permit.currentStep} and a.decided_by = ${userId})`,
+  ) as SQL;
+}
+
 /** PLT-36, US-047, US-048: permits, access, lists, request editing, files, history, comments. */
+/** US-070: the permits of the register, and their order. */
+export function permitRows(
+  query: Omit<PermitListQuery, "offset" | "limit">,
+  { company, projectId, userId, granted, today, now }: ListReader,
+): ListRows {
+  const conditions: (SQL | undefined)[] = [
+    eq(permit.companyId, company.id),
+    eq(permit.projectId, projectId),
+    permitVisibility(userId, granted),
+  ];
+  if (!query.all && !query.filter) {
+    const recent = now - PERMIT_LIMITS.recentDays * DAY_MS;
+    conditions.push(
+      isNull(permit.cancelledAt),
+      isNull(permit.rejectedAt),
+      or(
+        inArray(permit.status, ["draft", "pending", "approved", "active"]),
+        and(
+          eq(permit.status, "closed"),
+          sql`${permit.closedAt} >= ${recent}`,
+        ),
+        and(
+          eq(permit.status, "expired"),
+          or(
+            isNotNull(permit.activatedAt),
+            sql`${permit.expiredAt} >= ${recent}`,
+          ),
+        ),
+      ),
+    );
+  }
+  if (query.filter)
+    conditions.push(
+      permitFilter(query.filter, {
+        now,
+        dayStart: zonedDayStart(today, company.timeZone),
+      }),
+    );
+  if (query.category) conditions.push(eq(permit.category, query.category));
+  if (query.template) conditions.push(eq(permit.templateId, query.template));
+  if (query.place)
+    conditions.push(
+      or(
+        eq(permit.areaId, query.place),
+        eq(permit.locationId, query.place),
+        eq(permit.workZoneId, query.place),
+      ),
+    );
+  if (query.date) {
+    const from = zonedDayStart(query.date, company.timeZone);
+    conditions.push(
+      sql`${permit.startsAt} < ${from + DAY_MS}`,
+      sql`${permit.endsAt} > ${from}`,
+    );
+  }
+  // US-080: the working window touches the days, as `date` does for one day.
+  if (query.from)
+    conditions.push(
+      sql`${permit.endsAt} > ${zonedDayStart(query.from, company.timeZone)}`,
+    );
+  if (query.to)
+    conditions.push(
+      sql`${permit.startsAt} < ${zonedDayStart(addIsoDays(query.to, 1), company.timeZone)}`,
+    );
+  if (query.mine)
+    conditions.push(
+      or(
+        eq(permit.requesterId, userId),
+        eq(permit.personInChargeId, userId),
+      ),
+    );
+  if (query.search) {
+    const number = recordNumberFor("permit", query.search);
+    const text = searchCondition(permit.searchKey, query.search);
+    conditions.push(
+      number !== null ? or(eq(permit.number, number), text) : text,
+    );
+  }
+  return {
+    where: and(...conditions),
+    order: [
+      sql`case ${permit.status} when 'active' then 0 when 'pending' then 1 when 'approved' then 2 when 'draft' then 3 when 'expired' then 4 else 5 end`,
+      desc(permit.number),
+    ],
+  };
+}
+
 export class PermitService {
   readonly templates: PermitTemplateService;
 
@@ -1211,19 +1380,20 @@ export class PermitService {
     project: PermitProject,
     visibility: SQL | undefined,
   ): Promise<PermitCountsDto> {
-    const now = this.ctx.now();
-    const soon = now + PERMIT_LIMITS.expiringWindowMinutes * MINUTE_MS;
-    const dayStart = zonedDayStart(this.ctx.today(tenant), tenant.timeZone);
+    const time = {
+      now: this.ctx.now(),
+      dayStart: zonedDayStart(this.ctx.today(tenant), tenant.timeZone),
+    };
     const row = await this.ctx.db
       .select({
-        inForce: sql<number>`sum(case when ${permit.status} = 'active' and ${permit.suspended} = 0 and ${permit.endsAt} > ${now} then 1 else 0 end)`,
-        suspended: sql<number>`sum(case when ${permit.status} = 'active' and ${permit.suspended} = 1 and ${permit.endsAt} > ${now} then 1 else 0 end)`,
-        pending: sql<number>`sum(case when ${permit.status} = 'pending' and ${permit.rejectedAt} is null then 1 else 0 end)`,
-        approved: sql<number>`sum(case when ${permit.status} = 'approved' and ${permit.endsAt} > ${now} then 1 else 0 end)`,
-        expiring: sql<number>`sum(case when ${permit.status} = 'active' and ${permit.endsAt} > ${now} and ${permit.endsAt} <= ${soon} then 1 else 0 end)`,
-        expiredOpen: sql<number>`sum(case when ${permit.activatedAt} is not null and (${permit.status} = 'expired' or (${permit.status} = 'active' and ${permit.endsAt} <= ${now})) then 1 else 0 end)`,
-        closedToday: sql<number>`sum(case when ${permit.status} = 'closed' and ${permit.closedAt} >= ${dayStart} then 1 else 0 end)`,
-        draft: sql<number>`sum(case when ${permit.status} = 'draft' then 1 else 0 end)`,
+        inForce: countIf(permitFilter("in_force", time)),
+        suspended: countIf(permitFilter("suspended", time)),
+        pending: countIf(permitFilter("pending", time)),
+        approved: countIf(permitFilter("approved", time)),
+        expiring: countIf(permitFilter("expiring", time)),
+        expiredOpen: countIf(permitFilter("expired_open", time)),
+        closedToday: countIf(permitFilter("closed_today", time)),
+        draft: countIf(permitFilter("draft", time)),
       })
       .from(permit)
       .where(
@@ -1260,141 +1430,20 @@ export class PermitService {
       project.id,
     );
     const visibility = this.visibilityCondition(principal.userId, granted);
-    const now = this.ctx.now();
-    const conditions: (SQL | undefined)[] = [
-      eq(permit.companyId, tenant.id),
-      eq(permit.projectId, project.id),
-      visibility,
-    ];
-    if (!query.all && !query.filter) {
-      const recent = now - PERMIT_LIMITS.recentDays * DAY_MS;
-      conditions.push(
-        isNull(permit.cancelledAt),
-        isNull(permit.rejectedAt),
-        or(
-          inArray(permit.status, ["draft", "pending", "approved", "active"]),
-          and(
-            eq(permit.status, "closed"),
-            sql`${permit.closedAt} >= ${recent}`,
-          ),
-          and(
-            eq(permit.status, "expired"),
-            or(
-              isNotNull(permit.activatedAt),
-              sql`${permit.expiredAt} >= ${recent}`,
-            ),
-          ),
-        ),
-      );
-    }
-    const soon = now + PERMIT_LIMITS.expiringWindowMinutes * MINUTE_MS;
-    switch (query.filter) {
-      case "in_force":
-        conditions.push(
-          eq(permit.status, "active"),
-          eq(permit.suspended, false),
-          sql`${permit.endsAt} > ${now}`,
-        );
-        break;
-      case "suspended":
-        conditions.push(
-          eq(permit.status, "active"),
-          eq(permit.suspended, true),
-          sql`${permit.endsAt} > ${now}`,
-        );
-        break;
-      case "pending":
-        conditions.push(
-          eq(permit.status, "pending"),
-          isNull(permit.cancelledAt),
-          isNull(permit.rejectedAt),
-        );
-        break;
-      case "approved":
-        conditions.push(
-          eq(permit.status, "approved"),
-          isNull(permit.cancelledAt),
-          sql`${permit.endsAt} > ${now}`,
-        );
-        break;
-      case "expiring":
-        conditions.push(
-          eq(permit.status, "active"),
-          sql`${permit.endsAt} > ${now}`,
-          sql`${permit.endsAt} <= ${soon}`,
-        );
-        break;
-      case "expired_open":
-        conditions.push(
-          isNotNull(permit.activatedAt),
-          or(
-            eq(permit.status, "expired"),
-            and(eq(permit.status, "active"), sql`${permit.endsAt} <= ${now}`),
-          ),
-        );
-        break;
-      case "closed_today":
-        conditions.push(
-          eq(permit.status, "closed"),
-          sql`${permit.closedAt} >= ${zonedDayStart(this.ctx.today(tenant), tenant.timeZone)}`,
-        );
-        break;
-      case "draft":
-        conditions.push(eq(permit.status, "draft"), isNull(permit.cancelledAt));
-        break;
-      default:
-        break;
-    }
-    if (query.category) conditions.push(eq(permit.category, query.category));
-    if (query.template) conditions.push(eq(permit.templateId, query.template));
-    if (query.place)
-      conditions.push(
-        or(
-          eq(permit.areaId, query.place),
-          eq(permit.locationId, query.place),
-          eq(permit.workZoneId, query.place),
-        ),
-      );
-    if (query.date) {
-      const from = zonedDayStart(query.date, tenant.timeZone);
-      conditions.push(
-        sql`${permit.startsAt} < ${from + DAY_MS}`,
-        sql`${permit.endsAt} > ${from}`,
-      );
-    }
-    // US-080: the working window touches the days, as `date` does for one day.
-    if (query.from)
-      conditions.push(
-        sql`${permit.endsAt} > ${zonedDayStart(query.from, tenant.timeZone)}`,
-      );
-    if (query.to)
-      conditions.push(
-        sql`${permit.startsAt} < ${zonedDayStart(addIsoDays(query.to, 1), tenant.timeZone)}`,
-      );
-    if (query.mine)
-      conditions.push(
-        or(
-          eq(permit.requesterId, principal.userId),
-          eq(permit.personInChargeId, principal.userId),
-        ),
-      );
-    if (query.search) {
-      const number = recordNumberFor("permit", query.search);
-      const text = searchCondition(permit.searchKey, query.search);
-      conditions.push(
-        number !== null ? or(eq(permit.number, number), text) : text,
-      );
-    }
-    const where = and(...conditions);
+    const { where, order } = permitRows(query, {
+      company: tenant,
+      projectId: project.id,
+      userId: principal.userId,
+      granted,
+      today: this.ctx.today(tenant),
+      now: this.ctx.now(),
+    });
     const [rows, total] = await Promise.all([
       this.ctx.db
         .select()
         .from(permit)
         .where(where)
-        .orderBy(
-          sql`case ${permit.status} when 'active' then 0 when 'pending' then 1 when 'approved' then 2 when 'draft' then 3 when 'expired' then 4 else 5 end`,
-          desc(permit.number),
-        )
+        .orderBy(...order)
         .limit(query.limit)
         .offset(query.offset)
         .all(),
@@ -1502,10 +1551,11 @@ export class PermitService {
         ? (inArray(permit.projectId, access.projectIds) as SQL)
         : sql`0`;
     };
-    const [approveScope, controlScope] = await Promise.all([
-      scope("projects.permits.approve"),
+    const [access, controlScope] = await Promise.all([
+      accessOverview(this.ctx.resolver, principal.userId, tenant.id),
       scope("projects.permits.control"),
     ]);
+    const toSign = permitsToSign(access) ?? sql`0`;
     const me = principal.userId;
     const now = this.ctx.now();
     const conditionsFor = (tab: MyPermitTab) => {
@@ -1518,15 +1568,7 @@ export class PermitService {
             or(eq(permit.requesterId, me), eq(permit.personInChargeId, me)),
           );
         case "to_approve":
-          return and(
-            common,
-            eq(permit.status, "pending"),
-            isNull(permit.cancelledAt),
-            isNull(permit.rejectedAt),
-            approveScope,
-            ne(permit.requesterId, me),
-            sql`coalesce(${permit.personInChargeId}, '') <> ${me}`,
-          );
+          return and(common, toSign);
         case "to_control":
           return and(
             common,
@@ -1543,63 +1585,24 @@ export class PermitService {
           );
       }
     };
-    // "To approve" depends on the step's roles (O-213): filtered here, not in SQL.
-    const approvable = async (rows: PermitRow[]): Promise<PermitRow[]> => {
-      const result: PermitRow[] = [];
-      for (const row of rows) {
-        const { version } = await this.templateAndVersion(row);
-        const granted = await this.ctx.projectPermissions(
-          me,
-          row.companyId,
-          row.projectId,
-        );
-        const facts = await this.signerFacts({
-          row,
-          access: permitAccess(me, granted, row, false),
-          content: version.content,
-        });
-        if (facts.signer) result.push(row);
-      }
-      return result;
-    };
-    const fetch = (tab: MyPermitTab, limit: number) =>
-      this.ctx.db
-        .select()
-        .from(permit)
-        .where(conditionsFor(tab))
-        .orderBy(
-          tab === "to_control" ? asc(permit.endsAt) : desc(permit.updatedAt),
-        )
-        .limit(limit)
-        .all();
     const count = async (tab: MyPermitTab) =>
-      tab === "to_approve"
-        ? (await approvable(await fetch(tab, 200))).length
-        : ((
-            await this.ctx.db
-              .select({ n: sql<number>`count(*)` })
-              .from(permit)
-              .where(conditionsFor(tab))
-              .get()
-          )?.n ?? 0);
-    let rows =
-      query.tab === "to_approve"
-        ? (await approvable(await fetch("to_approve", 200))).slice(
-            query.offset,
-            query.offset + query.limit,
-          )
-        : await this.ctx.db
-            .select()
-            .from(permit)
-            .where(conditionsFor(query.tab))
-            .orderBy(
-              query.tab === "to_control"
-                ? asc(permit.endsAt)
-                : desc(permit.updatedAt),
-            )
-            .limit(query.limit)
-            .offset(query.offset)
-            .all();
+      (
+        await this.ctx.db
+          .select({ n: sql<number>`count(*)` })
+          .from(permit)
+          .where(conditionsFor(tab))
+          .get()
+      )?.n ?? 0;
+    let rows = await this.ctx.db
+      .select()
+      .from(permit)
+      .where(conditionsFor(query.tab))
+      .orderBy(
+        query.tab === "to_control" ? asc(permit.endsAt) : desc(permit.updatedAt),
+      )
+      .limit(query.limit)
+      .offset(query.offset)
+      .all();
     const [mineCount, toApprove, toControl] = await Promise.all([
       count("mine"),
       count("to_approve"),

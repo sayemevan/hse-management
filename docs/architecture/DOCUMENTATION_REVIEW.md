@@ -102,8 +102,8 @@ Status key: **RESOLVED** = decided · **BLOCKING** = must be answered before the
 
 - **Q-31** Maximum upload size and allowed file types per category? _Answered for workforce files: D-50; action files: D-53; inspection files: D-60 (O-136); safety event files: D-63 (O-162); risk assessment files: D-66 (O-198); permit files: D-69 (O-225); toolbox talk and PPE files: D-72 (O-246, O-257); equipment files: D-75 (O-280); waste and emergency files: D-78 (O-303); other categories with their modules; documents: D-81 (O-313)._
 - **Q-32** Do videos need support in Phase 1? (Marked "Future" in Docs 10 and 11.)
-- **Q-33** PDF report look: is there a reference template or branding guideline?
-- **Q-34** "Scheduled report generation/delivery" (Docs 10, 11, 13) — Phase 1 or later?
+- **Q-33** PDF report look: is there a reference template or branding guideline? _Answered: D-84 (O-330)._
+- **Q-34** "Scheduled report generation/delivery" (Docs 10, 11, 13) — Phase 1 or later? _Answered: D-84 (O-331) — later._
 - **Q-35** Global search: which entities and fields are indexed in Phase 1? Is Arabic text search required? _Answered: D-81 (O-320)._
 
 ### Operations

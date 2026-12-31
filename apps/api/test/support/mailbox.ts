@@ -4,17 +4,29 @@ import { createDatabase } from '../../src/database/client';
 import { type EmailSender, type OutgoingEmail, processEmailJob } from '../../src/platform/email';
 import { type JobMessage, jobMessageSchema } from '../../src/platform/jobs';
 
+type EmailJob = Extract<JobMessage, { type: 'email.send' }>;
+type ReportJob = Extract<JobMessage, { type: 'report.generate' }>;
+
 /** A JOBS queue that only collects messages, so tests decide when jobs run. */
 export class CapturingQueue {
-  readonly messages: JobMessage[] = [];
+  /** Emails to send. */
+  readonly messages: EmailJob[] = [];
+  /** Reports to build (`support/reports.ts`). */
+  readonly reports: ReportJob[] = [];
+
+  private take(body: unknown): void {
+    const job = jobMessageSchema.parse(body);
+    if (job.type === 'email.send') this.messages.push(job);
+    else this.reports.push(job);
+  }
 
   send(body: unknown): Promise<void> {
-    this.messages.push(jobMessageSchema.parse(body));
+    this.take(body);
     return Promise.resolve();
   }
 
   sendBatch(batch: Iterable<{ body: unknown }>): Promise<void> {
-    for (const item of batch) this.messages.push(jobMessageSchema.parse(item.body));
+    for (const item of batch) this.take(item.body);
     return Promise.resolve();
   }
 

@@ -14,6 +14,10 @@ export type Bindings = EnvVars & {
   JOBS: Queue;
   /** Per-IP limiter for sign-in and token refresh (T-7). */
   AUTH_RATE_LIMITER: RateLimit;
+  /** Cloudflare Images: smaller photos in PDFs (US-069). Without it photos keep their size. */
+  IMAGES?: ImagesBinding;
+  /** Cloudflare Browser Run: turns reports into PDFs (T-167). Not set up yet. */
+  BROWSER?: BrowserRun;
 };
 
 /** Per-request values set by middleware and read through `c.get(...)`. */

@@ -487,6 +487,40 @@ export function permitTemplateIssues(
 // ---- Effective status (T-107) ----------------------------------------------------------------
 
 /** Approved or Active past the end time is Expired, before and after the job records it. */
+/** The status people see, one word per permit (PLT-36, T-107). */
+export type PermitDisplayStatus =
+  | "draft"
+  | "pending"
+  | "underReview"
+  | "approved"
+  | "inForce"
+  | "suspended"
+  | "expired"
+  | "closed"
+  | "closedOut"
+  | "cancelled"
+  | "rejected";
+
+export function permitDisplayStatus(item: {
+  cancelled: boolean;
+  rejected: boolean;
+  effectiveStatus: PermitStatus;
+  expiredAt: number | null;
+  suspended: boolean;
+  underReview: boolean;
+}): PermitDisplayStatus {
+  if (item.cancelled) return "cancelled";
+  if (item.rejected) return "rejected";
+  if (item.effectiveStatus === "closed")
+    return item.expiredAt !== null ? "closedOut" : "closed";
+  if (item.effectiveStatus === "expired") return "expired";
+  if (item.effectiveStatus === "active")
+    return item.suspended ? "suspended" : "inForce";
+  if (item.effectiveStatus === "pending")
+    return item.underReview ? "underReview" : "pending";
+  return item.effectiveStatus === "approved" ? "approved" : "draft";
+}
+
 export function effectivePermitStatus(
   permit: { status: PermitStatus; endsAt: number },
   now: number,

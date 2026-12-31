@@ -258,7 +258,13 @@ export function TimelineScreen() {
 }
 
 /** Entries grouped by day (also the workforce profile History tab, T-56). */
-export function TimelineDays({ items }: { items: ActivityEntryDto[] }) {
+export function TimelineDays({
+  items,
+  heading: Heading = 'h2',
+}: {
+  items: ActivityEntryDto[];
+  heading?: 'h2' | 'h3';
+}) {
   const t = useTranslations('timeline');
   const { date, dateTime } = useDateFormat();
   const sentence = useActivitySentence();
@@ -277,7 +283,7 @@ export function TimelineDays({ items }: { items: ActivityEntryDto[] }) {
     <div className="flex flex-col gap-6">
       {days.map((day) => (
         <section key={day.label} className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">{day.label}</h2>
+          <Heading className="text-sm font-semibold text-muted-foreground">{day.label}</Heading>
           <ol className="flex flex-col gap-2">
             {day.entries.map((entry) => {
               const Icon = GROUP_ICONS[entry.group];

@@ -210,6 +210,27 @@ export class NotificationService {
       .run();
   }
 
+  /** A record's notifications, when its reader sees the news on the page itself. */
+  async markEntityRead(
+    userId: string,
+    companyId: string,
+    entity: { type: string; id: string },
+  ): Promise<void> {
+    await this.db
+      .update(notification)
+      .set({ readAt: new Date(this.clock()) })
+      .where(
+        and(
+          eq(notification.recipientUserId, userId),
+          eq(notification.companyId, companyId),
+          eq(notification.entityType, entity.type),
+          eq(notification.entityId, entity.id),
+          isNull(notification.readAt),
+        ),
+      )
+      .run();
+  }
+
   async markAllRead(userId: string, companyId: string): Promise<number> {
     const result = await this.db
       .update(notification)

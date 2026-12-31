@@ -91,6 +91,9 @@ export const envSchema = z.object({
   BILLING_BANK_NAME: z.string().trim().min(1),
   BILLING_BENEFICIARY: z.string().trim().min(1),
   BILLING_IBAN: z.string().trim().min(1),
+
+  // Reports (T-167): the PDF service of `npm run pdf:dev`. Refused outside development and tests.
+  PDF_RENDERER_URL: z.url().optional(),
 });
 
 /** Raw string values as Wrangler provides them. */
@@ -131,4 +134,5 @@ export interface EnvVars {
   BILLING_BANK_NAME: string;
   BILLING_BENEFICIARY: string;
   BILLING_IBAN: string;
+  PDF_RENDERER_URL?: string;
 }
