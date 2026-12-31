@@ -1,10 +1,16 @@
 import {
   addProjectRoleRequestSchema,
+  adminPasswordResetRequestSchema,
   changeCompanyRoleRequestSchema,
+  endAccessRequestSchema,
+  giveAccessRequestSchema,
   type ProjectRoleAssignmentDto,
   resetRolePermissionsRequestSchema,
+  type RoleHolderDto,
+  roleHoldersQuerySchema,
   updateProjectRoleRequestSchema,
   updateRolePermissionsRequestSchema,
+  updateUserDetailsRequestSchema,
   type UserDetailDto,
 } from '@hse/shared';
 import type { Context } from 'hono';
@@ -16,22 +22,30 @@ import type { AppEnv } from '../../core/context/app-context';
 import type { TenantCompany } from '../../core/context/tenant';
 import { NotFoundError } from '../../core/errors/app-error';
 import { requestMeta } from '../../core/http/request-meta';
-import { created, ok } from '../../core/http/response';
+import { accepted, created, ok } from '../../core/http/response';
 import { validate } from '../../core/http/validation';
 import { createDatabase } from '../../database/client';
 import {
+  identityContextFor,
+  permissionResolverFor,
   type ProjectRoleView,
   requireCompanyPermission,
+  RoleInsightService,
   RoleAssignmentService,
   RolePermissionService,
+  UserAdministrationService,
+  userNames,
   type UserRolesView,
   validateIdentitySession,
 } from '../identity';
 import { ProjectDirectory, type ProjectFacts } from '../project';
+import { userOpenWork } from './open-work';
 
 const signedIn = authenticate(validateIdentitySession);
 const idParam = z.object({ id: z.uuid() });
 const assignmentParam = z.object({ id: z.uuid(), assignmentId: z.uuid() });
+const sessionParam = z.object({ id: z.uuid(), sessionId: z.uuid() });
+const historyQuery = z.object({ before: z.string().max(100).optional() });
 const roleParam = z.object({ roleCode: z.string().min(1).max(40) });
 
 function deps(c: Context<AppEnv>) {
@@ -54,6 +68,15 @@ async function projectOf(c: Context<AppEnv>, projectId: string): Promise<Project
   return facts;
 }
 
+function administrationOf(c: Context<AppEnv>): UserAdministrationService {
+  return new UserAdministrationService(
+    identityContextFor(c),
+    tenantCompany(c),
+    c.get('principal'),
+    permissionResolverFor(c),
+  );
+}
+
 async function toDetail(c: Context<AppEnv>, view: UserRolesView): Promise<UserDetailDto> {
   const all = [...view.projectRoles, ...view.pastProjectRoles];
   const projects = await new ProjectDirectory(createDatabase(c.env.DB)).getMany(
@@ -69,16 +92,30 @@ async function toDetail(c: Context<AppEnv>, view: UserRolesView): Promise<UserDe
       projectStatus: project?.status ?? 'archived',
     };
   };
+  const changedBy = view.user.statusChangedBy;
+  const administration = administrationOf(c);
+  const [allowed, mine] = await Promise.all([
+    administration.allowed(view.user),
+    permissionResolverFor(c).companyPermissions(c.get('principal').userId, tenantCompany(c).id),
+  ]);
   return {
     id: view.user.id,
     fullName: view.user.fullName,
-    email: view.user.email,
+    email: view.user.archivedEmail ?? view.user.email,
     phone: view.user.phone,
     status: view.user.status,
     lastLoginAt: view.user.lastLoginAt?.getTime() ?? null,
     companyRole: view.companyRole,
     projectRoles: view.projectRoles.map(withProject),
     pastProjectRoles: view.pastProjectRoles.map(withProject),
+    statusReason: view.user.statusReason,
+    statusChangedAt: view.user.statusChangedAt?.getTime() ?? null,
+    statusChangedByName: changedBy
+      ? ((await userNames(createDatabase(c.env.DB), [changedBy])).get(changedBy) ?? null)
+      : null,
+    lockedUntil: mine.has('users.access.reset') ? administration.lockedUntil(view.user) : null,
+    actions: allowed.actions,
+    blockedBy: allowed.blockedBy,
   };
 }
 
@@ -173,6 +210,141 @@ export const userAccessRoutes = new Hono<AppEnv>()
       await service.removeProjectRole(company, c.get('principal'), id, assignmentId, project);
       return c.body(null, 204);
     },
+  )
+  // ---- US-082 ----------------------------------------------------------------------------
+  .get(
+    '/:id/open-work',
+    signedIn,
+    requireCompanyPermission('users.status.change'),
+    validate('param', idParam),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const company = tenantCompany(c);
+      // 404 for a user of another company.
+      await new RoleAssignmentService(deps(c)).view(company, id);
+      return ok(
+        c,
+        await userOpenWork(createDatabase(c.env.DB), permissionResolverFor(c), company.id, id),
+      );
+    },
+  )
+  .patch(
+    '/:id',
+    signedIn,
+    requireCompanyPermission('users.status.change'),
+    validate('param', idParam),
+    validate('json', updateUserDetailsRequestSchema),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      await administrationOf(c).updateDetails(id, c.req.valid('json'));
+      return ok(c, await detailFor(c, id), { message: 'User saved' });
+    },
+  )
+  .post(
+    '/:id/suspend',
+    signedIn,
+    requireCompanyPermission('users.status.change'),
+    validate('param', idParam),
+    validate('json', endAccessRequestSchema),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      await administrationOf(c).suspend(id, c.req.valid('json'));
+      return ok(c, await detailFor(c, id), { message: 'User suspended' });
+    },
+  )
+  .post(
+    '/:id/reactivate',
+    signedIn,
+    requireCompanyPermission('users.status.change'),
+    validate('param', idParam),
+    validate('json', giveAccessRequestSchema),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      await administrationOf(c).reactivate(id, c.req.valid('json'));
+      return ok(c, await detailFor(c, id), { message: 'User reactivated' });
+    },
+  )
+  .post(
+    '/:id/archive',
+    signedIn,
+    requireCompanyPermission('users.status.change'),
+    validate('param', idParam),
+    validate('json', endAccessRequestSchema),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const directory = new ProjectDirectory(createDatabase(c.env.DB));
+      await administrationOf(c).archive(id, c.req.valid('json'), (projectIds) =>
+        directory.getMany(tenantCompany(c).id, projectIds),
+      );
+      return ok(c, await detailFor(c, id), { message: 'User archived' });
+    },
+  )
+  .post(
+    '/:id/restore',
+    signedIn,
+    requireCompanyPermission('users.status.change'),
+    validate('param', idParam),
+    validate('json', giveAccessRequestSchema),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      await administrationOf(c).restore(id, c.req.valid('json'));
+      return ok(c, await detailFor(c, id), { message: 'User restored' });
+    },
+  )
+  // ---- US-115 ----------------------------------------------------------------------------
+  .post(
+    '/:id/unlock',
+    signedIn,
+    requireCompanyPermission('users.access.reset'),
+    validate('param', idParam),
+    async (c) => {
+      await administrationOf(c).unlock(c.req.valid('param').id);
+      return c.body(null, 204);
+    },
+  )
+  .post(
+    '/:id/password-reset',
+    signedIn,
+    requireCompanyPermission('users.access.reset'),
+    validate('param', idParam),
+    validate('json', adminPasswordResetRequestSchema),
+    async (c) =>
+      accepted(
+        c,
+        await administrationOf(c).sendPasswordReset(
+          c.req.valid('param').id,
+          c.req.valid('json').blockCurrent,
+        ),
+        { message: 'Link sent' },
+      ),
+  )
+  .get(
+    '/:id/sessions',
+    signedIn,
+    requireCompanyPermission('users.access.reset'),
+    validate('param', idParam),
+    async (c) => ok(c, await administrationOf(c).devices(c.req.valid('param').id)),
+  )
+  .delete(
+    '/:id/sessions',
+    signedIn,
+    requireCompanyPermission('users.access.reset'),
+    validate('param', idParam),
+    async (c) => {
+      await administrationOf(c).signOut(c.req.valid('param').id);
+      return c.body(null, 204);
+    },
+  )
+  .delete(
+    '/:id/sessions/:sessionId',
+    signedIn,
+    requireCompanyPermission('users.access.reset'),
+    validate('param', sessionParam),
+    async (c) => {
+      const { id, sessionId } = c.req.valid('param');
+      await administrationOf(c).signOut(id, sessionId);
+      return c.body(null, 204);
+    },
   );
 
 /** `/api/v1/roles` — US-009 permission assignment. */
@@ -191,6 +363,53 @@ export const roleRoutes = new Hono<AppEnv>()
         await new RolePermissionService(deps(c)).detail(
           tenantCompany(c),
           c.req.valid('param').roleCode,
+        ),
+      ),
+  )
+  // US-083: the people behind the number. Needs both rights.
+  .get(
+    '/:roleCode/holders',
+    signedIn,
+    requireCompanyPermission('roles.view'),
+    requireCompanyPermission('users.view'),
+    validate('param', roleParam),
+    validate('query', roleHoldersQuerySchema),
+    async (c) => {
+      const company = tenantCompany(c);
+      const db = createDatabase(c.env.DB);
+      const { items, meta } = await new RoleInsightService(db).holders(
+        company,
+        c.req.valid('param').roleCode,
+        c.req.valid('query'),
+      );
+      const projects = await new ProjectDirectory(db).getMany(
+        company.id,
+        items.flatMap((item) => item.projectId ?? []),
+      );
+      const holders = items.map(({ projectId, ...item }): RoleHolderDto => {
+        const project = projectId ? projects.get(projectId) : undefined;
+        return {
+          ...item,
+          project: project ? { id: project.id, code: project.code, name: project.name } : null,
+        };
+      });
+      return ok(c, holders, { meta: { ...meta } });
+    },
+  )
+  // US-084
+  .get(
+    '/:roleCode/history',
+    signedIn,
+    requireCompanyPermission('roles.view'),
+    validate('param', roleParam),
+    validate('query', historyQuery),
+    async (c) =>
+      ok(
+        c,
+        await new RoleInsightService(createDatabase(c.env.DB)).history(
+          tenantCompany(c),
+          c.req.valid('param').roleCode,
+          c.req.valid('query').before,
         ),
       ),
   )

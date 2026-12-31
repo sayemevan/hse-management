@@ -1,10 +1,11 @@
 import { generateId } from '@hse/shared';
-import { and, desc, eq, gte } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray } from 'drizzle-orm';
 
 import { redact } from '../../core/security/redaction';
 import type { Database } from '../../database/client';
 import { type Statement, UnitOfWork } from '../../database/unit-of-work';
 import { type AuditAction, isAuditAction } from './audit-actions';
+import { auditCursorOf, olderThan } from './audit-cursor';
 import { auditLog } from './audit-log.schema';
 
 /** Maximum stored size of `old_value` / `new_value` (PLT-01 validation rules). */
@@ -102,6 +103,44 @@ export class AuditLogService {
       actorUserId: row.actorUserId,
       newValue: JSON.parse(row.newValue ?? '{}') as Record<string, unknown>,
     }));
+  }
+
+  /** One record's entries of the given actions, newest first, by page (US-084). */
+  async entityHistory(
+    companyId: string,
+    entity: { type: string; id: string },
+    actions: readonly AuditAction[],
+    page: { before?: string | undefined; limit: number },
+  ) {
+    const rows = await this.db
+      .select()
+      .from(auditLog)
+      .where(
+        and(
+          eq(auditLog.entityType, entity.type),
+          eq(auditLog.entityId, entity.id),
+          eq(auditLog.companyId, companyId),
+          inArray(auditLog.action, [...actions]),
+          eq(auditLog.outcome, 'success'),
+          olderThan(page.before),
+        ),
+      )
+      .orderBy(desc(auditLog.occurredAt), desc(auditLog.id))
+      .limit(page.limit + 1)
+      .all();
+    const items = rows.slice(0, page.limit);
+    const last = items.at(-1);
+    return {
+      items: items.map((row) => ({
+        id: row.id,
+        at: row.occurredAt.getTime(),
+        action: row.action,
+        actorUserId: row.actorUserId,
+        oldValue: JSON.parse(row.oldValue ?? '{}') as Record<string, unknown>,
+        newValue: JSON.parse(row.newValue ?? '{}') as Record<string, unknown>,
+      })),
+      nextBefore: rows.length > page.limit && last ? auditCursorOf(last) : null,
+    };
   }
 
   async record(event: AuditEvent): Promise<void> {

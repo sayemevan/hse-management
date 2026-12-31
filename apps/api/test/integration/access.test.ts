@@ -85,6 +85,8 @@ describe('PLT-16 permission catalogue', () => {
     const me = await client.call<CurrentUserDto>('GET', '/auth/me');
     expect(me.body.data.companyRole).toBe('hse_director');
     expect(me.body.data.permissions).toEqual([
+      // Sprint 19 (D-88: O-386)
+      'audit.view',
       'company.view',
       // Sprint 18 (D-84: O-344)
       'dashboard.company.view',

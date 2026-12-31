@@ -4,12 +4,13 @@ import { ErrorCode, type TenantDto } from '@hse/shared';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { cacheTenant, cachedTenant } from '@/modules/offline/device-store';
-import { ApiClientError, apiRequest } from '@/services/api-client';
+import { ApiClientError, apiRequest, onCompanySuspended } from '@/services/api-client';
 
 export type TenantState =
   | { status: 'loading' }
   | { status: 'ready'; tenant: TenantDto }
   | { status: 'not-found' }
+  | { status: 'suspended' }
   | { status: 'error' };
 
 const TenantContext = createContext<TenantState>({ status: 'loading' });
@@ -22,6 +23,9 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<TenantState>({ status: 'loading' });
   // Bumped after the company changes its name, language or logo (US-012 – US-014).
   const [version, setVersion] = useState(0);
+
+  // US-117: also in the middle of work, at the first refused request.
+  useEffect(() => onCompanySuspended(() => setState({ status: 'suspended' })), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,7 +48,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
           error instanceof ApiClientError && error.code === ErrorCode.TENANT_NOT_FOUND;
         // A failed reload keeps what is already shown.
         setState((current) =>
-          current.status === 'ready' ? current : { status: notFound ? 'not-found' : 'error' },
+          current.status === 'ready' || current.status === 'suspended' ? current : { status: notFound ? 'not-found' : 'error' },
         );
       });
     return () => {

@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm';
+
 import type { Database } from '../../database/client';
 import { inJson } from '../../platform/search';
 import { user } from './identity.schema';
@@ -30,7 +32,7 @@ export async function userSummaries(
     .select({
       id: user.id,
       fullName: user.fullName,
-      email: user.email,
+      email: sql<string>`coalesce(${user.archivedEmail}, ${user.email})`,
       phone: user.phone,
       status: user.status,
       companyId: user.companyId,

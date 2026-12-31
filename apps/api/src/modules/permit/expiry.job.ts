@@ -2,6 +2,7 @@ import { and, eq, gt, inArray, lte } from "drizzle-orm";
 
 import type { JobContext, JobResult, ScheduledJob } from "../../platform/jobs";
 import { ReminderService } from "../../platform/reminders";
+import { CompanyRepository } from "../company";
 import { PermissionResolver } from "../identity";
 import { ProjectDirectory } from "../project";
 import { PermitContext } from "./permit-context";
@@ -53,6 +54,14 @@ export const permitExpiryJob: ScheduledJob = {
       }
       return projects.get(projectId);
     };
+    const operating = async (companyIds: readonly string[]) =>
+      new Set(
+        (
+          await new CompanyRepository(db).findOperatingByIds([
+            ...new Set(companyIds),
+          ])
+        ).map(({ id }) => id),
+      );
     const controlHolders = (companyId: string, projectId: string) =>
       ctx.audience.projectPermissionHolders(
         companyId,
@@ -74,6 +83,7 @@ export const permitExpiryJob: ScheduledJob = {
       )
       .limit(BATCH)
       .all();
+    const endedOperating = await operating(ended.map(({ row }) => row.companyId));
     for (const { row, template } of ended) {
       result.processed += 1;
       try {
@@ -95,7 +105,8 @@ export const permitExpiryJob: ScheduledJob = {
             at: expiredAt.getTime(),
           }),
         );
-        if (row.cancelledAt === null)
+        // T-179: the permit still expires, but a suspended company hears nothing.
+        if (row.cancelledAt === null && endedOperating.has(row.companyId))
           statements.push(
             ...(await ctx.notify(
               "permit.expired",
@@ -148,8 +159,10 @@ export const permitExpiryJob: ScheduledJob = {
       )
       .limit(BATCH)
       .all();
+    const soonOperating = await operating(soon.map(({ row }) => row.companyId));
     for (const { row, template, version } of soon) {
       if (!row.endsAt || row.cancelledAt !== null) continue;
+      if (!soonOperating.has(row.companyId)) continue;
       if (
         row.endsAt.getTime() - now >
         version.content.validity.noticeMinutes * MINUTE_MS

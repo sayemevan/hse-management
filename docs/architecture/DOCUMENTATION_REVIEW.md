@@ -96,7 +96,7 @@ Status key: **RESOLVED** = decided · **BLOCKING** = must be answered before the
 - **Q-27** Email notifications in Phase 1 (C-11)? Which provider and sender domain?
 - **Q-28** Please renumber epics and user stories (C-07, C-08, C-09) and supply Document 19 (Inspection epic). _Answered for inspections: D-60 (O-132) — Doc 14 numbering, content from Doc 10; C-08 and C-09 stay open for their sprints; for safety events in D-63 (O-156); for risk assessments in D-66 (O-183); for permits in D-69 (O-206); for toolbox talks and PPE in D-72 (O-233), which also closes C-08 and C-09 for these modules; for equipment in D-75 (O-263); for environmental and emergency management in D-78 (O-285), which closes this question._
 - **Q-29** Is Arabic/RTL in Phase 1 or Version 2? (Doc 02 says Version 2; Doc 00 says "Arabic Ready".) We will build i18n-ready from day one either way.
-- **Q-30** Hijri calendar: display only, or also input?
+- **Q-30** Hijri calendar: display only, or also input? _Answered: D-88._
 
 ### Files, reports & search
 

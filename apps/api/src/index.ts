@@ -12,6 +12,7 @@ import {
   ResendEmailSender,
 } from './platform/email';
 import { jobMessageSchema, type JobMessage, type JobOutcome, publishJobs } from './platform/jobs';
+import { CompanyRepository } from './modules/company';
 import { processReportJob } from './modules/report';
 import { pdfRendererFor } from './platform/reporting';
 import type { Database } from './database/client';
@@ -34,7 +35,13 @@ function runJob(
   switch (job.type) {
     case 'email.send':
       return processEmailJob(
-        { db, sender: emailSenderFor(config, logger), from: config.email.from, logger },
+        {
+          db,
+          sender: emailSenderFor(config, logger),
+          from: config.email.from,
+          logger,
+          mayContact: (companyId) => new CompanyRepository(db).mayBeContacted(companyId),
+        },
         job,
       );
     case 'report.generate':

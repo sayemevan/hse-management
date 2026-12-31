@@ -2,7 +2,7 @@ import type { SessionDto } from '@hse/shared';
 
 import type { Principal } from '../../core/auth/principal';
 import { UnitOfWork } from '../../database/unit-of-work';
-import { TenantAccessDeniedError } from '../company';
+import { CompanySuspendedError, TenantAccessDeniedError } from '../company';
 import { belongsToTenant, type IdentityContext } from './identity.context';
 import {
   AccountInactiveError,
@@ -26,6 +26,7 @@ export class SessionService {
     if (found?.session.userId !== principal.userId) throw new SessionExpiredError();
 
     const { session, user: account } = found;
+    if (found.companyStatus === 'suspended') throw new CompanySuspendedError();
     if (!isActive(session, now)) throw new SessionExpiredError();
     if (account.status !== 'active' || account.deletedAt) throw new AccountInactiveError();
 

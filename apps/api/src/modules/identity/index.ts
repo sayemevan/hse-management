@@ -28,7 +28,7 @@ export {
   PermissionResolver,
   permissionResolverFor,
 } from './permission-matrix';
-export { currentAccount, validateIdentitySession } from './identity.factory';
+export { currentAccount, identityContextFor, validateIdentitySession } from './identity.factory';
 export { invitationRoutes, userRoutes } from './users.routes';
 export { UserCounter } from './user-counter';
 export { companyUserName, userNames, type UserSummary, userSummaries } from './user-names';
@@ -45,7 +45,9 @@ export {
 export { ProjectAudience } from './project-audience';
 export { WorkforceUserLinks } from './workforce-link';
 export { UserPreferences } from './user-preferences';
+export { RoleInsightService } from './role-insight.service';
 export { RolePermissionService } from './role-permission.service';
+export { type ProjectLabel, UserAdministrationService } from './user-administration.service';
 export { purgeEndedSessionTokens } from './session-maintenance';
 export { authRoutes } from './identity.routes';
 export {

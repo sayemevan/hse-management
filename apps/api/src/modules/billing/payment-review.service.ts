@@ -335,6 +335,8 @@ export class PaymentReviewService {
         if (!company) return [];
         return [
           {
+            companyId: company.id,
+            suspended: company.status === 'suspended',
             companyName: company.name,
             companySlug: company.slug,
             planName: planName(access.plan, language),

@@ -1,5 +1,5 @@
 import type { ActionStatus } from '@hse/shared';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import type { Principal } from '../../core/auth/principal';
 import type { Database } from '../../database/client';
@@ -7,7 +7,7 @@ import { inJson } from '../../platform/search';
 import type { PermissionResolver } from '../identity';
 import { ProjectDirectory } from '../project';
 import { mayView } from './action-access';
-import { ActionRepository } from './action.repository';
+import { ACTIVE, ActionRepository } from './action.repository';
 import { action } from './action.schema';
 
 /** One action of a source record (Sprint 10). */
@@ -32,6 +32,23 @@ export class ActionDirectory {
     private readonly db: Database,
     private readonly resolver: PermissionResolver,
   ) {}
+
+  /** US-082 FR-7: open actions the person owns, by project. */
+  openCountsFor(companyId: string, userId: string) {
+    return this.db
+      .select({ projectId: action.projectId, count: sql<number>`count(*)` })
+      .from(action)
+      .where(
+        and(
+          eq(action.companyId, companyId),
+          eq(action.ownerId, userId),
+          inArray(action.status, ACTIVE),
+          isNull(action.voidedAt),
+        ),
+      )
+      .groupBy(action.projectId)
+      .all();
+  }
 
   async summaryForSource(
     companyId: string,

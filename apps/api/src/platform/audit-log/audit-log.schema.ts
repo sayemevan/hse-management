@@ -29,6 +29,8 @@ export const auditLog = sqliteTable(
   (table) => [
     index('audit_log_occurred_at_idx').on(table.occurredAt),
     index('audit_log_company_occurred_idx').on(table.companyId, table.occurredAt),
+    // T-182: one person's entries in a period.
+    index('audit_log_company_actor_idx').on(table.companyId, table.actorUserId, table.occurredAt),
     index('audit_log_action_idx').on(table.action),
     index('audit_log_entity_idx').on(table.entityType, table.entityId),
   ],

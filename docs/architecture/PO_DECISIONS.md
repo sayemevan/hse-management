@@ -196,6 +196,14 @@ Answers to [DOCUMENTATION_REVIEW.md](DOCUMENTATION_REVIEW.md). Decided 2026-11-1
 | ---- | -------- |
 | D-85 | **First deployment on a subdomain of `amarform.com`, on Cloudflare** (answers F-01a, amends D-06 and D-26): the platform at `hse.amarform.com`, each company at `<slug>-hse.amarform.com`. One subdomain level is covered by Cloudflare's free certificate; `<slug>.hse.amarform.com` is not. The form is a setting, `COMPANY_HOST_SEPARATOR` (`-` or `.`), so an own domain can later use `<slug>.<domain>`. Development stays on `<slug>.localhost`. |
 
+## Sprint 19 approvals (2026-12-31)
+
+| ID | Decision |
+| --- | --- |
+| D-87 | Sprint 19 specifications approved as written ([overview](../stories/sprint-19/00_SPRINT_19_OVERVIEW.md)), to be built in one sprint of three parts, including technical decisions T-175 to T-191: one service for administering users, with everything in one batch (T-175); the last administrator checked inside the batch (T-176); nobody administers somebody with more rights (T-177); a company suspension ends all sessions, and sign-in reads the status from the database (T-178); no reminders and emails for suspended companies (T-179); a trial extension moves one date only (T-180); audit values masked when read (T-181), audit log by cursor over at most 92 days (T-182); notification categories (T-183), emails made from stored notifications (T-184), sentences in the shared package (T-185); document expiry on the document (T-186); one calendar engine (T-187 to T-189); activity center from the timeline table (T-190); one commit per part at least (T-191) |
+| D-88 | Open points O-352 to O-387 accepted with the proposed answers. In particular: US-115 to US-119 added (O-353); suspend keeps the seat, archive frees it, no deletion (O-355); reset by link only, with the option to block the present password (O-359); trials extended by 1 to 30 days at a time and at most 60 in total (O-362); company suspension for misuse, legal and security cases, never for late payment (O-364); audit log read by Company Administrator, HSE Director and Auditor (O-368); the System Owner sees no work records (O-369); audit log kept as long as the company's data, with Q-05 still open (O-371); urgent emails at once, tasks and reminders as a daily summary (O-374); Hijri dates for display in the calendar only, off by default, answering **Q-30** (O-382); eight older items postponed again (O-385); eight new permissions with the proposed defaults (O-386) |
+| D-89 | Sprint 19 **Part 1, Administration, accepted as built** on 2026-12-31, including the differences from the specs listed in the [overview](../stories/sprint-19/00_SPRINT_19_OVERVIEW.md#implementation-notes-part-1-administration-2026-12-31). Part 2, Notifications, follows. |
+
 ## Still open
 
 - **F-08** Terms of Service and Privacy Policy texts (O-14), needed before go-live.

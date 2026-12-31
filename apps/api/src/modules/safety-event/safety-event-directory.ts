@@ -14,6 +14,31 @@ export class SafetyEventDirectory {
     private readonly resolver: PermissionResolver = new PermissionResolver(db),
   ) {}
 
+  /** US-082 FR-7: open investigations the person leads, by project. */
+  openInvestigationCountsFor(companyId: string, userId: string) {
+    return this.db
+      .select({
+        projectId: safetyEvent.projectId,
+        count: sql<number>`count(*)`,
+      })
+      .from(safetyEventInvestigation)
+      .innerJoin(
+        safetyEvent,
+        eq(safetyEvent.id, safetyEventInvestigation.eventId),
+      )
+      .where(
+        and(
+          eq(safetyEvent.companyId, companyId),
+          eq(safetyEvent.status, "under_investigation"),
+          isNull(safetyEvent.voidedAt),
+          eq(safetyEventInvestigation.leadId, userId),
+          isNull(safetyEventInvestigation.completedAt),
+        ),
+      )
+      .groupBy(safetyEvent.projectId)
+      .all();
+  }
+
   /** The event's project, if the principal may see the event now (notification links, T-41, T-93). */
   async viewableProject(
     principal: Principal,

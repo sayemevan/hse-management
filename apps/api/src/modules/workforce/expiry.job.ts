@@ -65,7 +65,7 @@ export const workforceExpiryJob: ScheduledJob = {
       addIsoDays(utcToday, ASSIGNMENT_ENDING_NOTICE_DAYS + 1),
     );
     const companyIds = [...new Set([...records, ...assignments].map((row) => row.companyId))];
-    const companies = await new CompanyRepository(db).findManyByIds(companyIds);
+    const companies = await new CompanyRepository(db).findOperatingByIds(companyIds);
 
     for (const company of companies) {
       try {

@@ -208,6 +208,114 @@ export const SUBSCRIPTION_EMAIL_TEMPLATES = {
     },
   }),
 
+  // Sprint 19 (US-116)
+  'subscription.trial_extended': define({
+    data: z.object({
+      fullName: z.string(),
+      companyName: z.string(),
+      trialEndsAt: z.number(),
+      timeZone: z.string(),
+      subscriptionUrl: z.url(),
+    }),
+    secrets: null,
+    content: (language, data) => {
+      const until = formatDate(language, data.trialEndsAt, data.timeZone);
+      return language === 'ar'
+        ? {
+            subject: `تم تمديد الفترة التجريبية حتى ${until} — ${data.companyName}`,
+            heading: `مرحبًا ${data.fullName}،`,
+            paragraphs: [
+              `مدّدنا الفترة التجريبية لـ ${data.companyName} حتى نهاية يوم ${until}. يمكن لفريقك إضافة السجلات وتعديلها من الآن.`,
+              `بعد ذلك تصبح مساحة العمل للقراءة فقط ما لم يُؤكَّد دفع. ${KEPT_AR}`,
+            ],
+            action: { label: 'فتح صفحة الاشتراك', url: data.subscriptionUrl },
+            footer: footer.ar,
+          }
+        : {
+            subject: `Your trial is extended to ${until} — ${data.companyName}`,
+            heading: `Hello ${data.fullName},`,
+            paragraphs: [
+              `We have extended the trial of ${data.companyName} to the end of ${until}. Your team can add and change records from now on.`,
+              `After that the workspace becomes read-only unless a payment is confirmed. ${KEPT_EN}`,
+            ],
+            action: { label: 'Open the subscription page', url: data.subscriptionUrl },
+            footer: footer.en,
+          };
+    },
+  }),
+
+  // Sprint 19 (US-117): the reason only when the System Owner chose to send it (O-365)
+  'company.suspended': define({
+    data: z.object({
+      fullName: z.string(),
+      companyName: z.string(),
+      reason: z.string().nullable(),
+    }),
+    secrets: null,
+    content: (language, data) =>
+      language === 'ar'
+        ? {
+            subject: `تم تعليق مساحة عمل ${data.companyName}`,
+            heading: `مرحبًا ${data.fullName}،`,
+            paragraphs: [
+              `علّقنا مساحة عمل ${data.companyName}. تم تسجيل خروج جميع المستخدمين ولا يمكن لأحد تسجيل الدخول. بياناتك محفوظة كما هي.`,
+              data.reason === null ? 'تواصل مع دعم المنصة لمعرفة المزيد.' : 'السبب:',
+            ],
+            ...(data.reason === null ? {} : { quote: data.reason }),
+            footer: footer.ar,
+          }
+        : {
+            subject: `The workspace of ${data.companyName} is suspended`,
+            heading: `Hello ${data.fullName},`,
+            paragraphs: [
+              `We have suspended the workspace of ${data.companyName}. All users are signed out and nobody can sign in. Your data is kept unchanged.`,
+              data.reason === null
+                ? "Contact the platform's support to find out more."
+                : 'The reason:',
+            ],
+            ...(data.reason === null ? {} : { quote: data.reason }),
+            footer: footer.en,
+          },
+  }),
+
+  'company.suspension_lifted': define({
+    data: z.object({
+      fullName: z.string(),
+      companyName: z.string(),
+      readOnly: z.boolean(),
+      signInUrl: z.url(),
+    }),
+    secrets: null,
+    content: (language, data) =>
+      language === 'ar'
+        ? {
+            subject: `عادت مساحة عمل ${data.companyName}`,
+            heading: `مرحبًا ${data.fullName}،`,
+            paragraphs: [
+              `رفعنا التعليق عن مساحة عمل ${data.companyName}. يمكن لجميع المستخدمين تسجيل الدخول من جديد.`,
+              ...(data.readOnly
+                ? ['انتهى الاشتراك في هذه الأثناء، لذا فإن مساحة العمل للقراءة فقط حتى يُؤكَّد الدفع.']
+                : []),
+            ],
+            action: { label: 'تسجيل الدخول', url: data.signInUrl },
+            footer: footer.ar,
+          }
+        : {
+            subject: `The workspace of ${data.companyName} is open again`,
+            heading: `Hello ${data.fullName},`,
+            paragraphs: [
+              `We have lifted the suspension of ${data.companyName}. All users can sign in again.`,
+              ...(data.readOnly
+                ? [
+                    'The subscription has ended in the meantime, so the workspace is read-only until a payment is confirmed.',
+                  ]
+                : []),
+            ],
+            action: { label: 'Sign in', url: data.signInUrl },
+            footer: footer.en,
+          },
+  }),
+
   'payment.rejected': define({
     data: z.object({
       fullName: z.string(),

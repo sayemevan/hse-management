@@ -298,6 +298,21 @@ Migration `0032_sprint18_seed_dashboard_report_permissions.sql` adds `dashboard.
 
 Migration `0033_sprint18_report_run.sql` adds the table, its indexes and triggers. Migration `0034_sprint18_report_needs.sql` adds `needs` (JSON): permissions the content depends on beside the report's own, such as `workforce.personal.view` for medical dates. They are checked again when the file is built and downloaded, and can't be changed after the request.
 
+## Sprint 19
+
+Part 1, administration:
+
+| Table                    | Module       | Purpose                              | Notes                                                                                                                                                                    |
+| ------------------------ | ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `company_suspension`     | company      | Each suspension of a company (US-117) | Reason, whether it was emailed, who and when; then who lifted it, when and a note. One open row per company (unique index). Triggers: only the "lifted" columns can be filled, once; never deleted |
+| `subscription_extension` | subscription | Each extension of a trial (US-116)   | Previous end, new end, days, reason. Unique per subscription and previous end, so two requests at the same time give one extension. Append-only (triggers)                |
+
+`user` gained `status_reason`, `status_changed_at`, `status_changed_by` and `archived_email`: an archived user's address moves there, so that it is free for a new invitation. `audit_log` has an index on company, actor and time; its rows are untouched.
+
+Migrations: `0035_sprint19_administration.sql` (tables, columns, indexes) and `0036_sprint19_seed_permissions_triggers.sql` (the permissions with their default rows, triggers).
+
+A change that must fail when the data changed meanwhile ends its batch with a guard (`src/database/guard.ts`, T-176, T-179): D1 has no transaction that could read first.
+
 ## TODO
 
 - [ ] ERD for company and project (Sprints 2–5)

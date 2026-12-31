@@ -150,3 +150,40 @@ export class PermissionLockedError extends AppError {
     });
   }
 }
+
+/** US-082 FR-10: the status changed since the page was loaded, or doesn't allow this. */
+export class UserStatusConflictError extends AppError {
+  constructor(status: string) {
+    super(ErrorCode.USER_STATUS_CONFLICT, 409, "This user's status has changed. Reload the page.", {
+      params: { status },
+    });
+  }
+}
+
+/** O-358: one's own account is managed on the profile. */
+export class CannotActOnSelfError extends AppError {
+  constructor() {
+    super(ErrorCode.CANNOT_ACT_ON_SELF, 409, "You can't do this with your own account.");
+  }
+}
+
+/** T-177: nobody administers somebody who may do more than themselves. */
+export class UserHasMoreRightsError extends AppError {
+  constructor() {
+    super(ErrorCode.USER_HAS_MORE_RIGHTS, 403, 'This user has more rights than you.');
+  }
+}
+
+/** O-356: the address of an archived user was given to another account. */
+export class EmailTakenSinceError extends AppError {
+  constructor() {
+    super(ErrorCode.EMAIL_TAKEN_SINCE, 409, 'This address is used by another account.');
+  }
+}
+
+/** US-115 FR-4. */
+export class AdminResetLimitError extends AppError {
+  constructor() {
+    super(ErrorCode.RATE_LIMITED, 429, 'Too many links were sent to this user. Try again later.');
+  }
+}

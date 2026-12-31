@@ -1,5 +1,6 @@
 import { and, desc, eq, gt, isNotNull, isNull, lte, ne, or } from 'drizzle-orm';
 
+import { company, type CompanyStatus } from '../company';
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
 import {
@@ -23,6 +24,8 @@ export interface NewSession {
 }
 
 export interface SessionWithUser {
+  /** Null for the System Owner. */
+  companyStatus: CompanyStatus | null;
   session: UserSessionRow;
   user: UserRow;
 }
@@ -48,27 +51,33 @@ export class SessionRepository {
 
   async findWithUser(sessionId: string): Promise<SessionWithUser | undefined> {
     return this.db
-      .select({ session: userSession, user })
+      .select({ session: userSession, user, companyStatus: company.status })
       .from(userSession)
       .innerJoin(user, eq(user.id, userSession.userId))
+      // T-178: every request learns the company's status from the database.
+      .leftJoin(company, eq(company.id, user.companyId))
       .where(eq(userSession.id, sessionId))
       .get();
   }
 
   async findWithUserByRefreshHash(hash: string): Promise<SessionWithUser | undefined> {
     return this.db
-      .select({ session: userSession, user })
+      .select({ session: userSession, user, companyStatus: company.status })
       .from(userSession)
       .innerJoin(user, eq(user.id, userSession.userId))
+      // T-178: every request learns the company's status from the database.
+      .leftJoin(company, eq(company.id, user.companyId))
       .where(eq(userSession.refreshTokenHash, hash))
       .get();
   }
 
   async findWithUserByPreviousRefreshHash(hash: string): Promise<SessionWithUser | undefined> {
     return this.db
-      .select({ session: userSession, user })
+      .select({ session: userSession, user, companyStatus: company.status })
       .from(userSession)
       .innerJoin(user, eq(user.id, userSession.userId))
+      // T-178: every request learns the company's status from the database.
+      .leftJoin(company, eq(company.id, user.companyId))
       .where(eq(userSession.previousRefreshTokenHash, hash))
       .get();
   }
@@ -188,6 +197,14 @@ export class SessionRepository {
       )
       .run();
     return result.meta.changes;
+  }
+
+  /** Ends every session of a user in one statement, also one started a moment ago (T-175). */
+  revokeAllForUser(userId: string, reason: SessionRevokeReason, now: number): Statement {
+    return this.db
+      .update(userSession)
+      .set({ revokedAt: new Date(now), revokedReason: reason })
+      .where(and(eq(userSession.userId, userId), isNull(userSession.revokedAt)));
   }
 
   /** Revokes a session. Already-revoked sessions keep their original reason. */

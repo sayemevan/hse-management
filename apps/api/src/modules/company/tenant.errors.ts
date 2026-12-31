@@ -9,6 +9,17 @@ export class TenantNotFoundError extends AppError {
   }
 }
 
+/** US-117, O-365: no reason here; that goes to the administrators by email. */
+export class CompanySuspendedError extends AppError {
+  constructor() {
+    super(
+      ErrorCode.COMPANY_SUSPENDED,
+      403,
+      "This workspace is suspended. Contact the platform's support.",
+    );
+  }
+}
+
 /** The signed-in user does not belong to this subdomain's company. */
 export class TenantAccessDeniedError extends AppError {
   constructor() {

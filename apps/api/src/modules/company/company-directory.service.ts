@@ -1,10 +1,8 @@
 import type { TenantCompany } from '../../core/context/tenant';
 import type { Logger } from '../../core/logging/logger';
 import type { CompanyRepository } from './company.repository';
-import type { CompanyRow, CompanyStatus } from './company.schema';
-
-/** Statuses whose subdomain resolves. `read_only` still signs in (D-18). */
-const ACCESSIBLE_STATUSES: readonly CompanyStatus[] = ['active', 'read_only'];
+import { type CompanyRow, type CompanyStatus, isOperating } from './company.schema';
+import { CompanySuspendedError } from './tenant.errors';
 
 const cacheKey = (slug: string) => `tenant:slug:${slug}`;
 
@@ -30,10 +28,14 @@ export class CompanyDirectory {
     private readonly logger: Logger,
   ) {}
 
-  /** Returns the company if its subdomain may be used, otherwise null. */
-  async findAccessibleBySlug(slug: string): Promise<TenantCompany | null> {
-    const record = await this.load(slug);
-    if (!record || !ACCESSIBLE_STATUSES.includes(record.status)) return null;
+  /**
+   * Returns the company if its subdomain may be used, otherwise null; a suspended company is
+   * refused with its own error (US-117). `fresh` reads the database, not the cache (T-178).
+   */
+  async findAccessibleBySlug(slug: string, fresh = false): Promise<TenantCompany | null> {
+    const record = fresh ? await this.companies.findBySlug(slug) : await this.load(slug);
+    if (record?.status === 'suspended') throw new CompanySuspendedError();
+    if (!record || !isOperating(record.status)) return null;
     return {
       id: record.id,
       name: record.name,

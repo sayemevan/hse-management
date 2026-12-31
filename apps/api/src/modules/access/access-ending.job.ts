@@ -4,6 +4,7 @@ import { ActivityService } from '../../platform/activity';
 import type { JobContext, JobResult, ScheduledJob } from '../../platform/jobs';
 import { NotificationService } from '../../platform/notification';
 import { ReminderService } from '../../platform/reminders';
+import { CompanyRepository } from '../company';
 import { ProjectAudience } from '../identity';
 import { ProjectDirectory } from '../project';
 
@@ -34,10 +35,20 @@ export const accessEndingJob: ScheduledJob = {
     const result: JobResult = { processed: 0, changed: 0, failed: 0 };
 
     // Ending soon: last day within the next three days (a missed run still sends it once).
-    for (const row of await audience.projectRolesEndingBetween(
+    const endingSoon = await audience.projectRolesEndingBetween(
       now,
       now + (NOTICE_DAYS + 1) * DAY_MS,
-    )) {
+    );
+    // T-179: nobody in a suspended company is told.
+    const operating = new Set(
+      (
+        await new CompanyRepository(db).findOperatingByIds([
+          ...new Set(endingSoon.map((row) => row.companyId)),
+        ])
+      ).map(({ id }) => id),
+    );
+    for (const row of endingSoon) {
+      if (!operating.has(row.companyId)) continue;
       const lastDay = zonedIsoDate(row.validUntil.getTime() - 1, row.timeZone);
       const today = zonedIsoDate(now, row.timeZone);
       if (lastDay < today || lastDay > addDays(today, NOTICE_DAYS)) continue;

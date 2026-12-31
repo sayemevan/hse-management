@@ -91,6 +91,10 @@ export async function processReportJob(
   if (!(run as ReportRunRow | undefined)) return { kind: 'done' };
 
   try {
+    // US-117 FR-7: a report that waited in the queue isn't built for a suspended company.
+    if (!(await new CompanyRepository(deps.db).mayBeContacted(run.companyId))) {
+      throw new ReportFailedError('access_changed');
+    }
     if (run.attempts > REPORT_ATTEMPTS) throw new ReportFailedError('unexpected');
     await build(deps, run);
     return { kind: 'done' };
@@ -137,6 +141,8 @@ export async function failRun(
   run: ReportRunRow,
   failure: ReportFailure,
 ): Promise<void> {
+  // T-179: a suspended company hears nothing; the run itself ends all the same.
+  const tell = await new CompanyRepository(deps.db).mayBeContacted(run.companyId);
   await new UnitOfWork(deps.db)
     .add(
       endRun(deps.db, run.id, {
@@ -144,7 +150,7 @@ export async function failRun(
         errorCode: failure,
         finishedAt: new Date(deps.clock()),
       }),
-      ...notice(deps, run, 'report.failed'),
+      ...(tell ? notice(deps, run, 'report.failed') : []),
     )
     .commit();
 }

@@ -10,7 +10,9 @@ import {
 import { projectMemberRoutes, roleRoutes, userAccessRoutes } from '../modules/access';
 import {
   enforceSubscriptionAccess,
+  platformCompanyRoutes,
   platformPaymentRoutes,
+  platformPlanRoutes,
   platformSubscriptionRoutes,
   subscriptionRoutes,
 } from '../modules/billing';
@@ -62,6 +64,7 @@ import {
   toolboxTalkMeRoutes,
   toolboxTalkSettingsRoutes,
 } from '../modules/toolbox-talk';
+import { auditLogRoutes, platformAuditLogRoutes } from '../modules/audit';
 import { reportRoutes, reportRunRoutes } from '../modules/report';
 import { syncProbeRoutes } from '../modules/sync-probe';
 import { healthRoutes } from './health.routes';
@@ -95,15 +98,15 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/health', healthRoutes)
   .route('/plans', planRoutes)
   .use('/tenant', resolveTenant())
-  .use('/auth/*', resolveTenant())
+  .use('/auth/*', resolveTenant({ fresh: true }))
   .use('/registrations', resolveTenant(), requirePlatformContext())
   .use('/registrations/*', resolveTenant(), requirePlatformContext())
   .use('/platform/*', resolveTenant(), requirePlatformContext())
   // Sprint 3: company subdomains only.
   .use('/users', resolveTenant(), requireCompanyContext())
   .use('/users/*', resolveTenant(), requireCompanyContext())
-  .use('/invitations', resolveTenant(), requireCompanyContext())
-  .use('/invitations/*', resolveTenant(), requireCompanyContext())
+  .use('/invitations', resolveTenant({ fresh: true }), requireCompanyContext())
+  .use('/invitations/*', resolveTenant({ fresh: true }), requireCompanyContext())
   .use('/company', resolveTenant(), requireCompanyContext())
   .use('/company/*', resolveTenant(), requireCompanyContext())
   .use('/files/*', resolveTenant(), requireCompanyContext())
@@ -162,6 +165,9 @@ export const v1Routes = new Hono<AppEnv>()
   .use('/reports/*', resolveTenant(), requireCompanyContext())
   .use('/report-runs', resolveTenant(), requireCompanyContext())
   .use('/report-runs/*', resolveTenant(), requireCompanyContext())
+  // Sprint 19
+  .use('/audit-log', resolveTenant(), requireCompanyContext())
+  .use('/audit-log/*', resolveTenant(), requireCompanyContext())
   // Sprint 9
   .use('/dev/*', resolveTenant(), requireCompanyContext())
   // PLT-11: after tenant resolution, before every handler. Refuses company writes in
@@ -228,4 +234,8 @@ export const v1Routes = new Hono<AppEnv>()
   .route('/roles', roleRoutes)
   .route('/platform/payments', platformPaymentRoutes)
   .route('/platform/subscriptions', platformSubscriptionRoutes)
+  .route('/audit-log', auditLogRoutes)
+  .route('/platform/audit-log', platformAuditLogRoutes)
+  .route('/platform/companies', platformCompanyRoutes)
+  .route('/platform/plans', platformPlanRoutes)
   .route('/platform/jobs', platformJobRoutes);

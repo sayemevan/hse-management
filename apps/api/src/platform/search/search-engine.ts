@@ -314,3 +314,65 @@ export async function runSearch(
   }
   return { hits, unavailable };
 }
+
+/** A record as this reader may see it now: its number or name, and where it opens. */
+export interface DescribedRecord {
+  projectId: string | null;
+  reference: (projectCode: string | null) => string;
+  path: string;
+}
+
+/**
+ * PLT-47: the records behind entries of the audit log, by `{type}:{id}`. Uses each module's own
+ * visibility condition, so a record the reader can't open is simply not in the answer.
+ */
+export async function describeRecords(
+  db: Database,
+  viewer: SearchViewer,
+  wanted: readonly { type: SearchType; ids: readonly string[] }[],
+): Promise<Map<string, DescribedRecord>> {
+  const found = new Map<string, DescribedRecord>();
+  await Promise.all(
+    wanted.map(async ({ type, ids }) => {
+      const source = sources.get(type);
+      const visible = source?.visible(viewer);
+      if (!source || !visible || ids.length === 0) return;
+      const rows = (await db
+        .select({
+          id: sql<string>`${source.id}`.as('hit_id'),
+          projectId: (source.projectId
+            ? sql<string | null>`${source.projectId}`
+            : sql<null>`null`
+          ).as('hit_project'),
+          number: (source.number ? sql<number | null>`${source.number}` : sql<null>`null`).as(
+            'hit_number',
+          ),
+          ...Object.fromEntries(
+            Object.entries(source.select(viewer)).map(([name, value]) => [
+              name,
+              sql`${value}`.as(`x_${name}`),
+            ]),
+          ),
+        })
+        .from(source.table)
+        .where(and(eq(source.companyId, viewer.companyId), inJson(source.id, ids), visible))
+        .all()) as SourceRow[];
+      for (const row of rows) {
+        const result = source.toResult(row);
+        const number = row.number as number | null;
+        found.set(`${type}:${String(row.id)}`, {
+          projectId: result.projectId ?? (row.projectId as string | null),
+          path: result.path,
+          reference: (code) => {
+            if (typeof result.reference === 'string') return result.reference;
+            if (result.reference) return result.reference(code ?? '');
+            const own = SEARCH_NUMBER_CODES[type];
+            if (number === null || !own) return result.title.en ?? result.title.ar ?? '';
+            return [code, own, String(number).padStart(4, '0')].filter(Boolean).join('-');
+          },
+        });
+      }
+    }),
+  );
+  return found;
+}

@@ -56,7 +56,7 @@ export const riskAssessmentReviewDueJob: ScheduledJob = {
         ),
       )
       .all();
-    const companies = await new CompanyRepository(db).findManyByIds([
+    const companies = await new CompanyRepository(db).findOperatingByIds([
       ...new Set(due.map((r) => r.companyId)),
     ]);
     for (const company of companies) {

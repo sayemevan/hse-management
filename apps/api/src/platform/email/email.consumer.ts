@@ -18,7 +18,12 @@ export interface EmailConsumerDeps {
   from: string;
   logger: Logger;
   clock?: () => number;
+  /** T-179: whether the company may be written to; false for a suspended one. */
+  mayContact?: (companyId: string) => Promise<boolean>;
 }
+
+/** Sent although the company is suspended: it says so (US-117). */
+const SENT_WHILE_SUSPENDED: readonly string[] = ['company.suspended'];
 
 type EmailJob = Extract<JobMessage, { type: 'email.send' }>;
 
@@ -45,6 +50,16 @@ export async function processEmailJob(deps: EmailConsumerDeps, job: EmailJob): P
   }
   if (row.hasSecrets && !job.secrets) {
     await markFailed(deps, row, 'secret link no longer available');
+    return { kind: 'done' };
+  }
+
+  if (
+    row.companyId &&
+    !SENT_WHILE_SUSPENDED.includes(row.template) &&
+    deps.mayContact &&
+    !(await deps.mayContact(row.companyId))
+  ) {
+    await markFailed(deps, row, 'company suspended');
     return { kind: 'done' };
   }
 

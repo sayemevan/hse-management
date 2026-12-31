@@ -18,16 +18,18 @@ export {
   toSettingsDto,
 } from './company-settings.repository';
 export { CompanyRepository } from './company.repository';
+export { CompanySuspensionRepository } from './company-suspension.repository';
 export {
   company,
   type CompanyRow,
   companySettings,
   COMPANY_STATUSES,
   type CompanyStatus,
+  isOperating,
 } from './company.schema';
 export { logoUrlFor } from './logo-url';
 export { resolveHost } from './tenant-host';
-export { TenantAccessDeniedError, TenantNotFoundError } from './tenant.errors';
+export { CompanySuspendedError, TenantAccessDeniedError, TenantNotFoundError } from './tenant.errors';
 export { requirePlatformContext } from './platform-context.middleware';
 export { createCompanyDirectory, resolveTenant } from './tenant.middleware';
 export { tenantRoutes } from './tenant.routes';

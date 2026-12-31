@@ -58,3 +58,37 @@ export class PaymentAlreadyReviewedError extends AppError {
     super(ErrorCode.PAYMENT_ALREADY_REVIEWED, 409, 'This payment has already been reviewed.');
   }
 }
+
+/** US-116, US-117: the company changed since the page was loaded. */
+export class CompanyStatusConflictError extends AppError {
+  constructor(status: string) {
+    super(ErrorCode.COMPANY_STATUS_CONFLICT, 409, 'This company has changed. Reload the page.', {
+      params: { status },
+    });
+  }
+}
+
+/** O-363. */
+export class TrialNotExtendableError extends AppError {
+  constructor(reason: 'paid' | 'suspended') {
+    super(ErrorCode.TRIAL_NOT_EXTENDABLE, 409, "This company's trial can't be extended.", {
+      params: { reason },
+    });
+  }
+}
+
+/** O-362. */
+export class TrialExtensionLimitError extends AppError {
+  constructor(daysLeft: number) {
+    super(ErrorCode.TRIAL_EXTENSION_LIMIT, 422, 'Trials can be extended by 60 days in total.', {
+      params: { daysLeft },
+    });
+  }
+}
+
+/** US-085 FR-5. */
+export class PlanChangedError extends AppError {
+  constructor() {
+    super(ErrorCode.PLAN_CHANGED, 409, 'Somebody else changed this plan. Reload the page.');
+  }
+}

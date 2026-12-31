@@ -34,9 +34,27 @@ export const READ_ONLY_ALLOWED_WRITES: readonly AllowedWrite[] = [
   { path: '/report-runs', reason: 'D-18: a read-only company can still export (O-345)' },
 ];
 
+/**
+ * O-360: ending or securing somebody's access never waits for a payment. Exact patterns, so
+ * that roles, details and invitations under `/users/` stay blocked.
+ */
+const USER_ID = '/users/[^/]+';
+export const READ_ONLY_ALLOWED_PATTERNS: readonly { pattern: RegExp; reason: string }[] = [
+  {
+    pattern: new RegExp(`^${USER_ID}/(suspend|reactivate|archive)$`),
+    reason: 'US-082: access ends when a person leaves, also in read-only mode',
+  },
+  {
+    pattern: new RegExp(`^${USER_ID}/(unlock|password-reset|sessions|sessions/[^/]+)$`),
+    reason: 'US-115: a user can sign in again, a stolen session ends',
+  },
+];
+
 export function isAllowedInReadOnly(apiPath: string): boolean {
-  return READ_ONLY_ALLOWED_WRITES.some(({ path }) =>
-    path.endsWith('/') ? apiPath.startsWith(path) : apiPath === path,
+  return (
+    READ_ONLY_ALLOWED_WRITES.some(({ path }) =>
+      path.endsWith('/') ? apiPath.startsWith(path) : apiPath === path,
+    ) || READ_ONLY_ALLOWED_PATTERNS.some(({ pattern }) => pattern.test(apiPath))
   );
 }
 

@@ -34,7 +34,7 @@ export interface RolePermissionDeps {
 /** Company and project permissions: the ones a company may change (never platform ones). */
 const EDITABLE = PERMISSIONS.filter((entry) => entry.scope !== 'platform');
 
-function isCompanyRole(code: string): code is CompanyRole {
+export function isCompanyRole(code: string): code is CompanyRole {
   return (COMPANY_ROLES as readonly string[]).includes(code);
 }
 

@@ -89,7 +89,8 @@ describe('texts and links', () => {
     }
   });
   it('keeps every link of the old home screen', () => {
-    const home = read('src/modules/app/home-screen.tsx');
+    // The settings links are a list of their own since Sprint 19 (US-085).
+    const home = read('src/modules/app/home-screen.tsx') + read('src/modules/app/settings-links.ts');
     for (const href of [
       '/projects', '/inspections', '/safety-events/report', '/safety-events', '/risk-assessments',
       '/permits', '/toolbox-talks', '/me/ppe', '/equipment', '/documents', '/workforce', '/profile',

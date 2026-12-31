@@ -15,6 +15,7 @@ export {
   platformSubscriptionRoutes,
   subscriptionRoutes,
 } from './billing.routes';
+export { platformCompanyRoutes, platformPlanRoutes } from './platform-company.routes';
 export { SUBSCRIPTION_LIFECYCLE_JOB, subscriptionLifecycleJob } from './lifecycle.job';
 export {
   enforceSubscriptionAccess,

@@ -27,7 +27,7 @@ import {
 } from './identity.errors';
 import type { UserInvitationRow, UserRow } from './identity.schema';
 import { tenantUrl } from './tenant-urls';
-import type { CompanyUserRow } from './user.repository';
+import type { CompanyUserRow, UserListFilter } from './user.repository';
 
 const DAY_MS = 24 * 3_600_000;
 /** US-006 FR-5: five resends per invitation per day, on top of the first email. */
@@ -51,16 +51,18 @@ export class InvitationService {
 
   /** FR-9: the company's users with their invitation state. */
   async list(
-    search: string | undefined,
+    filter: UserListFilter,
     page: { page: number; pageSize: number },
+    /** Locks are shown to holders of `users.access.reset` only (US-115). */
+    showLocks: boolean,
   ): Promise<UserListResult> {
     const company = this.company();
-    const { rows, total } = await this.ctx.users.listForCompany(company.id, search, {
+    const { rows, total } = await this.ctx.users.listForCompany(company.id, filter, {
       limit: page.pageSize,
       offset: (page.page - 1) * page.pageSize,
     });
     const now = this.ctx.now();
-    return { total, items: rows.map((row) => toListItem(row, now)) };
+    return { total, items: rows.map((row) => toListItem(row, now, showLocks)) };
   }
 
   /** FR-1 to FR-4. */
@@ -141,6 +143,7 @@ export class InvitationService {
       invitationSentAt: now,
       invitationExpiresAt: expiresAt,
       lastLoginAt: null,
+      lockedUntil: null,
     };
   }
 
@@ -348,7 +351,7 @@ export class InvitationService {
   }
 }
 
-function toListItem(row: CompanyUserRow, now: number): UserListItemDto {
+function toListItem(row: CompanyUserRow, now: number, showLocks: boolean): UserListItemDto {
   const { user: account, invitation } = row;
   let status: UserListStatus;
   if (account.status === 'pending_invitation') {
@@ -356,7 +359,7 @@ function toListItem(row: CompanyUserRow, now: number): UserListItemDto {
       invitation && invitation.expiresAt.getTime() > now
         ? 'invitation_pending'
         : 'invitation_expired';
-  } else if (account.status === 'suspended' || account.status === 'locked') {
+  } else if (account.status !== 'active') {
     status = account.status;
   } else {
     status = 'active';
@@ -364,12 +367,16 @@ function toListItem(row: CompanyUserRow, now: number): UserListItemDto {
   return {
     id: account.id,
     fullName: account.fullName,
-    email: account.email,
+    email: account.archivedEmail ?? account.email,
     roleCodes: row.roleCodes,
     projectCount: row.projectCount,
     status,
     invitationSentAt: invitation?.lastSentAt.getTime() ?? null,
     invitationExpiresAt: invitation?.expiresAt.getTime() ?? null,
     lastLoginAt: account.lastLoginAt?.getTime() ?? null,
+    lockedUntil:
+      showLocks && account.lockedUntil && account.lockedUntil.getTime() > now
+        ? account.lockedUntil.getTime()
+        : null,
   };
 }

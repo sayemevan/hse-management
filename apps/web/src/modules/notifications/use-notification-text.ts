@@ -61,6 +61,12 @@ export function useNotificationText(): (notification: NotificationDto) => string
           return p.reset ? t('permissionsReset', { role }) : t('permissionsChanged', { role });
         case 'user.locked':
           return t('userLocked', { user: p.userName ?? '' });
+        case 'user.suspended':
+          return t('userSuspended', { user: p.userName ?? '' });
+        case 'user.archived':
+          return t('userArchived', { user: p.userName ?? '' });
+        case 'subscription.trial_extended':
+          return t('trialExtended', { date: date(p.deadline ?? null) });
         case 'subscription.reminder':
           return t('subscriptionReminder', {
             reminder: (p.reminder ?? '').replace('subscription.', ''),

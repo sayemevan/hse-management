@@ -2,32 +2,30 @@
 
 import {
   Building2,
-  Flame,
+  ChartColumn,
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
-  Grid3x3,
-  Megaphone,
-  ShieldAlert,
   CreditCard,
-  ChartColumn,
   FileDown,
   Files,
+  Flame,
   FolderKanban,
   HardHat,
-  ListChecks,
+  History,
   KeyRound,
   LayoutDashboard,
+  Megaphone,
+  MessagesSquare,
   MonitorSmartphone,
   Receipt,
-  Recycle,
-  ShieldCheck,
-  SlidersHorizontal,
-  Truck, UserRound,
-  Users,
-  MessagesSquare,
+  Settings,
+  ShieldAlert,
   Shirt,
+  Tags,
+  Truck,
+  UserRound,
 } from 'lucide-react';
 import type { SwitcherProjectDto } from '@hse/shared';
 import Link from 'next/link';
@@ -44,6 +42,8 @@ import { isSystemOwner } from '@/modules/platform/require-system-owner';
 import { projectContextService } from '@/modules/projects/structure.service';
 import { useCompany } from '@/modules/tenant/tenant-provider';
 import { cn } from '@/utils/cn';
+
+import { SETTINGS_LINKS } from './settings-links';
 
 /** US-064: My day for company users, then every link in groups. System Owners keep their home. */
 export function HomeScreen() {
@@ -64,109 +64,19 @@ export function HomeScreen() {
             label: t('home.subscriptions'),
             Icon: CreditCard,
           },
+          // Sprint 19 (US-117, US-085, PLT-47)
+          { href: '/platform/companies', label: t('home.companies'), Icon: Building2 },
+          { href: '/platform/plans', label: t('home.plans'), Icon: Tags },
+          { href: '/platform/audit-log', label: t('home.auditLog'), Icon: History },
         ]
       : [];
 
   // PLT-08: the menu follows the permissions the server reported; the API checks again.
   const adminLinks = company
-    ? [
-        { permission: 'users.view', href: '/settings/users', label: t('home.users'), Icon: Users },
-        {
-          permission: 'roles.view',
-          href: '/settings/roles',
-          label: t('home.roles'),
-          Icon: ShieldCheck,
-        },
-        {
-          permission: 'company.edit',
-          href: '/settings/company',
-          label: t('home.companyProfile'),
-          Icon: Building2,
-        },
-        {
-          permission: 'company.settings.edit',
-          href: '/settings/preferences',
-          label: t('home.preferences'),
-          Icon: SlidersHorizontal,
-        },
-        {
-          permission: 'workforce.lists.manage',
-          href: '/settings/workforce-lists',
-          label: t('home.workforceLists'),
-          Icon: ListChecks,
-        },
-        {
-          permission: 'inspections.templates.manage',
-          href: '/settings/inspection-templates',
-          label: t('home.inspectionTemplates'),
-          Icon: ClipboardList,
-        },
-        {
-          permission: 'safety_events.settings.manage',
-          href: '/settings/safety-events',
-          label: t('home.safetySettings'),
-          Icon: ShieldAlert,
-        },
-        {
-          permission: 'risk_assessments.settings.manage',
-          href: '/settings/risk-assessments',
-          label: t('home.hazardTypes'),
-          Icon: ListChecks,
-        },
-        // Sprint 13 (US-047)
-        {
-          permission: 'permits.settings.manage',
-          href: '/settings/permits',
-          label: t('home.permitTemplates'),
-          Icon: Flame,
-        },
-        // Sprint 14 (US-086, US-091)
-        {
-          permission: 'toolbox_talks.settings.manage',
-          href: '/settings/toolbox-talks',
-          label: t('home.toolboxTopics'),
-          Icon: MessagesSquare,
-        },
-        {
-          permission: 'ppe.settings.manage',
-          href: '/settings/ppe',
-          label: t('home.ppeCatalogue'),
-          Icon: Shirt,
-        },
-        // Sprint 15 (US-095)
-        {
-          permission: 'equipment.settings.manage',
-          href: '/settings/equipment',
-          label: t('home.equipmentCategories'),
-          Icon: Truck,
-        },
-        // Sprint 16 (US-103)
-        {
-          permission: 'environment.settings.manage',
-          href: '/settings/environment',
-          label: t('home.wasteTypes'),
-          Icon: Recycle,
-        },
-        // Sprint 17 (US-076)
-        {
-          permission: 'documents.settings.manage',
-          href: '/settings/documents',
-          label: t('home.documentCategories'),
-          Icon: Files,
-        },
-        {
-          permission: 'risk.matrix.manage',
-          href: '/settings/risk-matrix',
-          label: t('home.riskMatrix'),
-          Icon: Grid3x3,
-        },
-        {
-          permission: 'subscription.view',
-          href: '/settings/subscription',
-          label: t('home.subscription'),
-          Icon: CreditCard,
-        },
-      ].filter((link) => hasPermission(user, link.permission))
+    ? SETTINGS_LINKS.filter((link) => hasPermission(user, link.permission)).map((link) => ({
+        ...link,
+        label: t(`home.${link.label}`),
+      }))
     : [];
 
   // Sprint 5: every company user has a projects list (filtered by the API, PLT-16).
@@ -219,7 +129,12 @@ export function HomeScreen() {
 
   // US-064: the company's own pages apart from the lists and templates its records use.
   const companyLinks = adminLinks.filter(({ href }) => COMPANY_PAGES.has(href));
-  const settingsLinks = adminLinks.filter(({ href }) => !COMPANY_PAGES.has(href));
+  const settingsLinks = [
+    ...adminLinks.filter(({ href }) => !COMPANY_PAGES.has(href)),
+    ...(adminLinks.length > 0
+      ? [{ href: '/settings', label: t('home.allSettings'), Icon: Settings }]
+      : []),
+  ];
 
   if (!company)
     return (

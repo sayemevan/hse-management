@@ -1,6 +1,8 @@
 export { normalizedColumn, searchCondition } from './search-condition';
 export {
   acrossProjects,
+  type DescribedRecord,
+  describeRecords,
   inJson,
   missingFilter,
   registerSearchSource,

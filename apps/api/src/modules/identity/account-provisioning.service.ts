@@ -1,9 +1,9 @@
 import { generateId, type Language } from '@hse/shared';
-import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm';
+import { and, count, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
-import { user, userRole } from './identity.schema';
+import { user, userRole, userSession } from './identity.schema';
 
 export interface NewCompanyAdministrator {
   userId: string;
@@ -117,6 +117,37 @@ export class AccountProvisioning {
       )
       .all();
     return rows.map((row) => ({ ...row, language: row.language ?? fallbackLanguage }));
+  }
+
+  /** US-117: sessions that end when the company is suspended, for the audit entry. */
+  async countCompanySessions(companyId: string, now: number): Promise<number> {
+    const row = await this.db
+      .select({ value: count() })
+      .from(userSession)
+      .where(
+        and(
+          inArray(userSession.userId, this.usersOf(companyId)),
+          isNull(userSession.revokedAt),
+          gt(userSession.idleExpiresAt, new Date(now)),
+          gt(userSession.absoluteExpiresAt, new Date(now)),
+        ),
+      )
+      .get();
+    return row?.value ?? 0;
+  }
+
+  /** US-117 FR-2: every session of the company, in one statement. */
+  endCompanySessions(companyId: string, now: number): Statement {
+    return this.db
+      .update(userSession)
+      .set({ revokedAt: new Date(now), revokedReason: 'company_suspended' })
+      .where(
+        and(inArray(userSession.userId, this.usersOf(companyId)), isNull(userSession.revokedAt)),
+      );
+  }
+
+  private usersOf(companyId: string) {
+    return this.db.select({ id: user.id }).from(user).where(eq(user.companyId, companyId));
   }
 
   /** Display names for user ids (e.g. "decided by" in review history). */

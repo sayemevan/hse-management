@@ -23,6 +23,7 @@ import {
   ValidationError,
 } from '../../core/errors/app-error';
 import type { Database } from '../../database/client';
+import { isGuardFailure } from '../../database/guard';
 import { type Statement, UnitOfWork } from '../../database/unit-of-work';
 import { ActivityService } from '../../platform/activity';
 import { AuditLogService } from '../../platform/audit-log';
@@ -110,9 +111,10 @@ export class RoleAssignmentService {
     this.audience = new ProjectAudience(deps.db, deps.clock);
   }
 
-  /** The user's roles, or 404 for a user outside the company (FR-1). */
+  /** The user's roles, or 404 for a user outside the company (FR-1). Archived people too (US-082). */
   async view(company: TenantCompany, userId: string): Promise<UserRolesView> {
-    const account = await this.member(company, userId);
+    const account = await this.users.findForAdministration(userId, company.id);
+    if (!account) throw new NotFoundError();
     const now = this.deps.clock();
     const rows = await this.roles.listAllForUser(account.id, company.id);
     const current = rows.filter((row) => !ended(row, now));
@@ -164,6 +166,10 @@ export class RoleAssignmentService {
         createdBy: principal.userId,
       }),
     );
+    if (wasAdministrator && roleCode !== 'company_administrator' && account.status === 'active') {
+      // T-176: two administrators may give up the role in the same second.
+      statements.push(this.roles.guardAdministratorRemains(company.id, now));
+    }
     if (account.status === 'pending_invitation') {
       const invitation = await this.invitations.findOpenForUser(account.id);
       if (invitation) {
@@ -192,7 +198,11 @@ export class RoleAssignmentService {
           recipients: account.status === 'active' ? [account.id] : [],
         }),
       )
-      .commit();
+      .commit()
+      .catch((error: unknown) => {
+        if (isGuardFailure(error)) throw new LastAdministratorError();
+        throw error;
+      });
   }
 
   /** FR-4. */

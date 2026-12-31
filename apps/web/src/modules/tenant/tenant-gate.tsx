@@ -32,6 +32,25 @@ export function TenantGate({ children }: { children: ReactNode }) {
     );
   }
 
+  if (state.status === 'suspended') {
+    return (
+      <FullPageMessage
+        title={t('tenant.suspendedTitle')}
+        body={t('tenant.suspendedBody')}
+        action={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              window.location.reload();
+            }}
+          >
+            {t('common.retry')}
+          </Button>
+        }
+      />
+    );
+  }
+
   if (state.status === 'error') {
     return (
       <FullPageMessage

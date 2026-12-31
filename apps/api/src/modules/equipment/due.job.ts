@@ -78,7 +78,7 @@ export const equipmentDueJob: ScheduledJob = {
         )
         .all(),
     ]);
-    const companies = await new CompanyRepository(db).findManyByIds([
+    const companies = await new CompanyRepository(db).findOperatingByIds([
       ...new Set([...schedules, ...certificates].map(({ row }) => row.companyId)),
     ]);
 

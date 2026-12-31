@@ -21,9 +21,13 @@ export function createCompanyDirectory(c: Context<AppEnv>): CompanyDirectory {
 
 /**
  * Resolves the tenant context once per request and stores it as `tenant` (PLT-02).
- * Unknown or inactive companies get 404 before any handler runs.
+ * Unknown or inactive companies get 404 before any handler runs, suspended ones 403.
+ *
+ * `fresh` (T-178): sign-in, refresh, password links and invitations decide about access, so
+ * they read the company's status from the database. Every signed-in request does so with its
+ * session.
  */
-export const resolveTenant = () =>
+export const resolveTenant = ({ fresh = false }: { fresh?: boolean } = {}) =>
   createMiddleware<AppEnv>(async (c, next) => {
     const { baseDomain, companyHostSeparator } = c.get('config').tenancy;
     const resolution = resolveHost(requestHost(c), baseDomain, companyHostSeparator);
@@ -31,7 +35,7 @@ export const resolveTenant = () =>
     if (resolution.kind === 'platform') {
       c.set('tenant', { kind: 'platform' });
     } else if (resolution.kind === 'company') {
-      const company = await createCompanyDirectory(c).findAccessibleBySlug(resolution.slug);
+      const company = await createCompanyDirectory(c).findAccessibleBySlug(resolution.slug, fresh);
       if (!company) throw new TenantNotFoundError();
       c.set('tenant', { kind: 'company', company });
       c.set('logger', c.get('logger').child({ companyId: company.id }));

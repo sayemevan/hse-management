@@ -1,35 +1,37 @@
 'use client';
 
-import type { UserListItemDto, UserListStatus } from '@hse/shared';
+import { INVITABLE_ROLES, USER_STATUS_FILTERS, type UserListItemDto } from '@hse/shared';
 import { Mail, Search, UserPlus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
+import { PageNav } from '@/components/ui/page-nav';
 import { Spinner } from '@/components/ui/spinner';
 import { useDateFormat } from '@/modules/i18n/use-date-format';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
-import { cn } from '@/utils/cn';
 
+import { loadProjectOptions } from '@/modules/access/role-people';
 import { useLoad } from '@/modules/app/use-load';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
 import { companyService } from '@/modules/company-admin/company.service';
 
+import { FilterBar } from '@/modules/filters/filter-bar';
+import { type FilterDef, useOptions } from '@/modules/filters/filter-defs';
+import { useUrlFilters } from '@/modules/filters/use-url-filters';
+
 import { InviteUserDialog } from './invite-user-dialog';
+import { LockLeft } from './lock-left';
+import { UserStatusBadge } from './user-status-badge';
 import { usersService } from './users.service';
 
-const STATUS_STYLES: Record<UserListStatus, string> = {
-  active: 'bg-success-surface text-success-foreground',
-  invitation_pending: 'bg-info-surface text-info-foreground',
-  invitation_expired: 'bg-warning-surface text-warning-foreground',
-  suspended: 'bg-danger-surface text-danger-foreground',
-  locked: 'bg-danger-surface text-danger-foreground',
-};
+/** US-082 FR-1: kept in the address. */
+const FILTERS = ['search', 'status', 'role', 'project', 'page'] as const;
 
 type ListState =
   | { status: 'loading' }
@@ -49,9 +51,10 @@ export function UsersScreen() {
   const troles = useTranslations('roles');
   const errorMessage = useErrorMessage();
   const { date } = useDateFormat();
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const filters = useUrlFilters(FILTERS);
+  const query = filters.values.search ?? '';
+  const page = Math.max(1, Number(filters.values.page) || 1);
+  const [search, setSearch] = useState(query);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [cancelTarget, setCancelTarget] = useState<UserListItemDto | null>(null);
@@ -62,8 +65,33 @@ export function UsersScreen() {
   const seatInfo = seats.status === 'ready' ? seats.value : null;
   const atLimit = seatInfo !== null && seatInfo.limit !== null && seatInfo.used >= seatInfo.limit;
 
-  const fetchPage = useCallback(() => usersService.list(query, page), [query, page]);
-  const list = useLoad(fetchPage, `${query}:${String(page)}`);
+  const projects = useOptions(loadProjectOptions);
+  const defs = useMemo(
+    (): FilterDef[] => [
+      {
+        kind: 'select',
+        name: 'status',
+        label: t('filter.status'),
+        options: USER_STATUS_FILTERS.map((value) => ({ value, label: t(`filter.${value}`) })),
+      },
+      {
+        kind: 'select',
+        name: 'role',
+        label: t('role'),
+        options: INVITABLE_ROLES.map((value) => ({ value, label: troles(value) })),
+      },
+      // Not every project is offered to everyone, so an unknown one stays in force.
+      { kind: 'select', name: 'project', label: t('filter.project'), options: projects, partial: true },
+    ],
+    [t, troles, projects],
+  );
+  const filtered = defs.some((def) => def.kind === 'select' && filters.values[def.name]);
+  const fetchPage = useCallback(() => {
+    const values = JSON.parse(filters.key) as Record<string, string>;
+    const { search: text = '', page: number, ...more } = values;
+    return usersService.list(text, Math.max(1, Number(number) || 1), more);
+  }, [filters.key]);
+  const list = useLoad(fetchPage, filters.key);
   const load = list.reload;
   const state: ListState =
     list.status === 'ready'
@@ -78,15 +106,16 @@ export function UsersScreen() {
         : { status: 'loading' };
 
   // Search as the user types, after a short pause.
+  const { set } = filters;
   useEffect(() => {
+    if (search.trim() === query) return;
     const timer = setTimeout(() => {
-      setPage(1);
-      setQuery(search);
+      set({ search: search.trim() || null });
     }, 300);
     return () => {
       clearTimeout(timer);
     };
-  }, [search]);
+  }, [search, query, set]);
 
   const resend = async (user: UserListItemDto) => {
     setBusyId(user.id);
@@ -177,6 +206,7 @@ export function UsersScreen() {
           }}
         />
       </div>
+      <FilterBar filters={filters} defs={defs} />
 
       {state.status === 'loading' ? (
         <div className="flex items-center gap-3" role="status">
@@ -196,14 +226,14 @@ export function UsersScreen() {
 
       {state.status === 'ready' && state.items.length === 0 ? (
         <Card>
-          <p className="text-muted-foreground">{query ? t('noResults') : t('empty')}</p>
+          <p className="text-muted-foreground">{query || filtered ? t('noResults') : t('empty')}</p>
         </Card>
       ) : null}
 
       {state.status === 'ready' && state.items.length > 0 ? (
         <>
           <p className="text-sm text-muted-foreground">{t('count', { count: state.total })}</p>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-3 lg:hidden">
             {state.items.map((user) => {
               const pending =
                 user.status === 'invitation_pending' || user.status === 'invitation_expired';
@@ -218,16 +248,10 @@ export function UsersScreen() {
                         >
                           <bdi>{user.fullName}</bdi>
                         </Link>
-                        <span
-                          className={cn(
-                            'rounded-full px-2 py-0.5 text-xs font-medium',
-                            STATUS_STYLES[user.status],
-                          )}
-                        >
-                          {t(`status.${user.status}`)}
-                        </span>
+                        <UserStatusBadge status={user.status} />
+                        <LockLeft until={user.lockedUntil} />
                       </div>
-                      <bdi dir="ltr" className="truncate text-start text-sm text-muted-foreground">
+                      <bdi dir="ltr" className="truncate self-start text-sm text-muted-foreground">
                         {user.email}
                       </bdi>
                       <span className="text-sm text-muted-foreground">
@@ -280,33 +304,89 @@ export function UsersScreen() {
               );
             })}
           </ul>
-          {state.totalPages > 1 ? (
-            <nav aria-label={t('pages')} className="flex items-center gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => {
-                  setPage((current) => current - 1);
-                }}
-              >
-                {t('previous')}
-              </Button>
-              <span className="text-sm text-muted-foreground">
-                {t('pageOf', { page, total: state.totalPages })}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= state.totalPages}
-                onClick={() => {
-                  setPage((current) => current + 1);
-                }}
-              >
-                {t('next')}
-              </Button>
-            </nav>
-          ) : null}
+          <div className="hidden overflow-x-auto rounded-xl border border-border bg-background lg:block">
+            <table className="w-full text-sm">
+              <thead className="bg-muted text-muted-foreground">
+                <tr>
+                  {[t('fullName'), t('role'), t('filter.projects'), t('filter.status'), t('filter.lastSignIn')].map(
+                    (label) => (
+                      <th key={label} scope="col" className="px-4 py-3 text-start font-medium">
+                        {label}
+                      </th>
+                    ),
+                  )}
+                  <th scope="col" className="px-4 py-3">
+                    <span className="sr-only">{t('filter.invitation')}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.items.map((user) => {
+                  const pending =
+                    user.status === 'invitation_pending' || user.status === 'invitation_expired';
+                  return (
+                    <tr key={user.id} className="border-t border-border hover:bg-muted">
+                      <td className="px-4 py-3">
+                        <Link
+                          href={`/settings/users/${user.id}`}
+                          className="font-semibold text-primary underline-offset-4 hover:underline"
+                        >
+                          <bdi>{user.fullName}</bdi>
+                        </Link>
+                        <span className="block text-muted-foreground">
+                          <bdi dir="ltr">{user.email}</bdi>
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">{roleNames(user)}</td>
+                      <td className="px-4 py-3">{user.projectCount}</td>
+                      <td className="px-4 py-3">
+                        <span className="flex flex-col items-start gap-1">
+                          <UserStatusBadge status={user.status} />
+                          <LockLeft until={user.lockedUntil} />
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {pending
+                          ? t('filter.expires', { date: date(user.invitationExpiresAt) })
+                          : date(user.lastLoginAt)}
+                      </td>
+                      <td className="px-4 py-3">
+                        {pending ? (
+                          <span className="flex justify-end gap-2">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              disabled={readOnly || busyId === user.id}
+                              onClick={() => void resend(user)}
+                            >
+                              {t('resend')}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={readOnly || busyId === user.id}
+                              onClick={() => {
+                                setCancelTarget(user);
+                              }}
+                            >
+                              {t('cancelInvitation')}
+                            </Button>
+                          </span>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <PageNav
+            page={page}
+            totalPages={state.totalPages}
+            onPage={(next) => {
+              filters.set({ page: next > 1 ? String(next) : null });
+            }}
+          />
         </>
       ) : null}
 

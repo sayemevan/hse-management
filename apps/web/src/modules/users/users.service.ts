@@ -9,8 +9,13 @@ export interface UserPage {
 
 /** The Company Administrator's user list and invitations (US-006). */
 export const usersService = {
-  async list(search: string, page: number): Promise<UserPage> {
-    const query = new URLSearchParams({ page: String(page), pageSize: '25' });
+  async list(
+    search: string,
+    page: number,
+    /** US-082: status, role and project. */
+    more: Readonly<Record<string, string>> = {},
+  ): Promise<UserPage> {
+    const query = new URLSearchParams({ ...more, page: String(page), pageSize: '25' });
     if (search.trim()) query.set('search', search.trim());
     const response = await authorizedRequest<UserListItemDto[]>(`/users?${query.toString()}`);
     return { items: response.data, meta: response.meta as PaginationMeta | undefined };

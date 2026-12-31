@@ -1,9 +1,10 @@
 import type { Language } from '@hse/shared';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
-import { company, type CompanyRow } from './company.schema';
+import { normalizedColumn, searchCondition } from '../../platform/search';
+import { company, type CompanyRow, type CompanyStatus, isOperating } from './company.schema';
 
 export interface NewCompany {
   id: string;
@@ -80,6 +81,33 @@ export class CompanyRepository {
       .select()
       .from(company)
       .where(inArray(company.id, [...ids]))
+      .all();
+  }
+
+  /**
+   * T-179: the companies in operation among `ids`. Jobs that remind or email use this one, so a
+   * suspended company hears nothing. Jobs that keep records true don't ask.
+   */
+  async findOperatingByIds(ids: readonly string[]): Promise<CompanyRow[]> {
+    return (await this.findManyByIds(ids)).filter(({ status }) => isOperating(status));
+  }
+
+  /** T-179, for one message: a suspended company gets no email. */
+  async mayBeContacted(id: string): Promise<boolean> {
+    return (await this.findById(id))?.status !== 'suspended';
+  }
+
+  /** US-117: the platform's Companies list, by name or address. */
+  search(text: string | undefined, status: CompanyStatus | undefined): Promise<CompanyRow[]> {
+    return this.db
+      .select()
+      .from(company)
+      .where(
+        and(
+          status ? eq(company.status, status) : undefined,
+          searchCondition(normalizedColumn(sql`${company.name} || ' ' || ${company.slug}`), text),
+        ),
+      )
       .all();
   }
 

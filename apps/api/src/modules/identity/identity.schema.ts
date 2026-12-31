@@ -49,6 +49,7 @@ export const SESSION_REVOKE_REASONS = [
   'password_reset',
   'token_reuse',
   'admin',
+  'company_suspended',
 ] as const;
 export type SessionRevokeReason = (typeof SESSION_REVOKE_REASONS)[number];
 
@@ -74,6 +75,11 @@ export const user = sqliteTable(
     passwordChangedAt: timestamp('password_changed_at'),
     // Optional link to a workforce profile (D-09). Unique; no database foreign key (T-53).
     workforceMemberId: text('workforce_member_id'),
+    // Sprint 19 (US-082): the last change of status, and the address given up on archiving.
+    statusReason: text('status_reason'),
+    statusChangedAt: timestamp('status_changed_at'),
+    statusChangedBy: text('status_changed_by'),
+    archivedEmail: text('archived_email'),
     ...auditColumns(),
     ...softDeleteColumns(),
   },

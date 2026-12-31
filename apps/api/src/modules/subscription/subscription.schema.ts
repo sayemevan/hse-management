@@ -65,6 +65,35 @@ export const subscription = sqliteTable(
   ],
 );
 
+/** Trial extensions by the System Owner (US-116, T-180). Never changed or deleted (triggers). */
+export const subscriptionExtension = sqliteTable(
+  'subscription_extension',
+  {
+    ...primaryKey(),
+    companyId: text('company_id')
+      .notNull()
+      .references(() => company.id),
+    subscriptionId: text('subscription_id')
+      .notNull()
+      .references(() => subscription.id),
+    previousEnd: integer('previous_end', { mode: 'timestamp_ms' }).notNull(),
+    newEnd: integer('new_end', { mode: 'timestamp_ms' }).notNull(),
+    days: integer('days').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    createdBy: text('created_by').notNull(),
+  },
+  (table) => [
+    index('subscription_extension_company_idx').on(table.companyId, table.createdAt),
+    // Two extensions from the same end can't both succeed (US-116 FR-6).
+    uniqueIndex('subscription_extension_previous_unique').on(
+      table.subscriptionId,
+      table.previousEnd,
+    ),
+  ],
+);
+export type SubscriptionExtensionRow = typeof subscriptionExtension.$inferSelect;
+
 /** Payment-proof submissions and their review (PLT-13, PLT-14, T-27). */
 export const payment = sqliteTable(
   'payment',

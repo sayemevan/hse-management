@@ -38,6 +38,22 @@ export class ApiClientError extends Error {
   }
 }
 
+type Listener = () => void;
+const suspendedListeners = new Set<Listener>();
+
+/** US-117: called when any answer says that this company is suspended. */
+export function onCompanySuspended(listener: Listener): () => void {
+  suspendedListeners.add(listener);
+  return () => suspendedListeners.delete(listener);
+}
+
+function failureOf(payload: ApiFailure, status: number): ApiClientError {
+  if (payload.error.code === ErrorCode.COMPANY_SUSPENDED) {
+    for (const listener of suspendedListeners) listener();
+  }
+  return ApiClientError.fromFailure(payload, status);
+}
+
 export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -88,7 +104,7 @@ export async function apiRequest<TData>(
 
   const payload: unknown = await response.json().catch(() => null);
 
-  if (isApiFailure(payload)) throw ApiClientError.fromFailure(payload, response.status);
+  if (isApiFailure(payload)) throw failureOf(payload, response.status);
   if (!response.ok || !isApiSuccess<TData>(payload)) {
     throw new ApiClientError(
       ErrorCode.INTERNAL_ERROR,
@@ -122,6 +138,6 @@ export async function apiBlob(path: string, accessToken: string | null): Promise
   }
   if (response.ok) return response.blob();
   const payload: unknown = await response.json().catch(() => null);
-  if (isApiFailure(payload)) throw ApiClientError.fromFailure(payload, response.status);
+  if (isApiFailure(payload)) throw failureOf(payload, response.status);
   throw new ApiClientError(ErrorCode.INTERNAL_ERROR, UNEXPECTED_RESPONSE_MESSAGE, response.status);
 }

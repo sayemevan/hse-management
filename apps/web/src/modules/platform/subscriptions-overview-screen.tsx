@@ -13,6 +13,7 @@ import { Select } from '@/components/ui/select';
 import { useLoad } from '@/modules/app/use-load';
 import { SubscriptionStateBadge } from '@/modules/billing/status-badges';
 
+import { CompanyStatusBadge } from './company-status-badge';
 import { platformPaymentsService } from './platform-payments.service';
 import { usePlatformDate } from './use-platform-date';
 
@@ -99,10 +100,16 @@ export function SubscriptionsOverviewScreen() {
               className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4 shadow-sm"
             >
               <span className="flex items-start justify-between gap-3">
-                <span className="font-semibold">
+                <Link
+                  href={`/platform/companies/${item.companyId}`}
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
                   <bdi>{item.companyName}</bdi>
+                </Link>
+                <span className="flex flex-col items-end gap-1">
+                  <SubscriptionStateBadge state={item.state} />
+                  {item.suspended ? <CompanyStatusBadge status="suspended" /> : null}
                 </span>
-                <SubscriptionStateBadge state={item.state} />
               </span>
               <span className="text-sm text-muted-foreground">
                 <bdi dir="ltr">{item.companySlug}</bdi>

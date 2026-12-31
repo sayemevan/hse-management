@@ -489,6 +489,30 @@ List exports (US-070), `format: "xlsx"` only: `actions.list`, `inspections.list`
 
 Record reports: `inspections.record` (submitted or later), `permits.record` (approved or later), `safety_events.record` (reviewed). Jobs: `reports.recover` on the frequent runner, `reports.purge` on the daily runner before `files.purge`.
 
+## Endpoints (Sprint 19)
+
+Part 1, administration. A company's own routes answer 404 on the platform's address and the other way round.
+
+| Method and path                                                              | Who                              | Notes                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /users`                                                                 | `users.view`                     | New filters `status` (`active`, `pending`, `suspended`, `archived`; without it everyone but archived), `role`, `project`. Each user with status, number of projects, lock.              |
+| `GET /users/{id}`                                                            | `users.view`                     | Also status with reason, who and when; `actions` this reader may take now, and `blockedBy`.                                                                                                |
+| `PATCH /users/{id}`                                                          | `users.status.change`            | Name and phone.                                                                                                                                                                           |
+| `GET /users/{id}/open-work`                                                  | `users.status.change`            | Open actions, inspections and investigations, by project.                                                                                                                                 |
+| `POST /users/{id}/suspend`, `/reactivate`, `/archive`, `/restore`            | `users.status.change`            | `expectedStatus`; `reason` for suspend and archive. 409 `USER_STATUS_CONFLICT` with the present status, 409 `CANNOT_ACT_ON_SELF`, `EMAIL_TAKEN_SINCE`; 403 `USER_HAS_MORE_RIGHTS`.          |
+| `POST /users/{id}/password-reset`, `/unlock`                                 | `users.access.reset`             | `blockCurrent` ends the present password and all sessions. The answer has the masked address, never the link. 5 links an hour per user.                                                   |
+| `GET /users/{id}/sessions`; `DELETE` the same, or one `/{sessionId}`         | `users.access.reset`             | Devices without the IP address.                                                                                                                                                           |
+| `GET /roles/{roleCode}/holders`                                              | `roles.view` and `users.view`    | `project`, `ending` (those that end within 30 days first).                                                                                                                                |
+| `GET /roles/{roleCode}/history`                                              | `roles.view`                     | Permissions added and removed, from the audit log. `before` for the next page.                                                                                                            |
+| `GET /audit-log`, `GET /audit-log/{id}`                                      | `audit.view`                     | `from`, `to` (at most 92 days; without them the last 7), `person`, `group`, `action`, `project`, `outcome`, `entity` (`type:id`), `before`. 50 a page. Opening it is recorded once per person and hour.    |
+| `GET /platform/audit-log`, `GET /platform/audit-log/{id}`                    | `platform.audit.view`            | As above with `company` for `project`. Platform entries, and the security and subscription entries of companies. Never a work record.                                                     |
+| `GET /platform/companies`, `GET /platform/companies/{id}`                    | `platform.companies.view`        | `search`, `status`, `state`. The page has contact, plan, usage, administrators, payments, extensions and suspensions.                                                                       |
+| `POST /platform/companies/{id}/suspend`, `/lift-suspension`                  | `platform.companies.suspend`     | `reason`, `sendReason`, `confirmSlug`; `note`. 409 `COMPANY_STATUS_CONFLICT`.                                                                                                               |
+| `POST /platform/companies/{id}/trial-extension`                              | `platform.trials.extend`         | `days` (1 to 30, 60 in total), `reason`, `expectedTrialEnd`. 409 `TRIAL_NOT_EXTENDABLE` with `reason`, 422 `TRIAL_EXTENSION_LIMIT` with `daysLeft`.                                       |
+| `GET /platform/plans`, `PUT /platform/plans/{code}/prices`                   | `platform.plans.edit`            | Riyals without VAT as text, or `null` for "price on request"; `updatedAt`. 409 `PLAN_CHANGED`.                                                                                             |
+
+Every request of a suspended company answers 403 `COMPANY_SUSPENDED`, also with a session from before.
+
 ## TODO
 
 - [ ] OpenAPI generation strategy (from Zod schemas)

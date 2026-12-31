@@ -1,3 +1,5 @@
+export * from './audit/audit-contracts';
+export * from './audit/audit-registry';
 // Public surface of @hse/shared. Apps import only from '@hse/shared'.
 export * from './access/access-contracts';
 export * from './access/permissions';
@@ -10,6 +12,7 @@ export * from './auth/auth-contracts';
 export * from './auth/password-policy';
 export * from './billing/periods';
 export * from './billing/subscription-contracts';
+export * from './billing/platform-company-contracts';
 export * from './comments/comment-contracts';
 export * from './charts/chart';
 export * from './company/company-contracts';
@@ -53,6 +56,7 @@ export * from './signatures/signature-contracts';
 export * from './toolbox-talks/toolbox-talk-contracts';
 export * from './toolbox-talks/toolbox-talk-seeds';
 export * from './users/user-contracts';
+export * from './users/user-administration-contracts';
 export * from './utils/date';
 export * from './utils/id';
 export * from './workforce/workforce-contracts';

@@ -137,10 +137,21 @@ const REVIEWED_ALLOWED = [
   'DELETE /me/saved-filters/:filterId',
   // Sprint 18: files of one's own records stay possible (PLT-45).
   'POST /report-runs',
+  // Sprint 19 (O-360): ending or securing access never waits for a payment.
+  'POST /users/:id/suspend',
+  'POST /users/:id/reactivate',
+  'POST /users/:id/archive',
+  'POST /users/:id/unlock',
+  'POST /users/:id/password-reset',
+  'DELETE /users/:id/sessions',
+  'DELETE /users/:id/sessions/:sessionId',
 ];
 
 /** Company write routes that read-only mode blocks (every other one). */
 const REVIEWED_BLOCKED = [
+  // Sprint 19 (O-360)
+  'PATCH /users/:id',
+  'POST /users/:id/restore',
   'POST /users/invitations',
   'POST /users/:id/invitation/resend',
   'DELETE /users/:id/invitation',

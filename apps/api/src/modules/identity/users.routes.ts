@@ -15,6 +15,7 @@ import { validate } from '../../core/http/validation';
 import { rateLimitByIp } from '../../core/middleware/rate-limit.middleware';
 import { requireCompanyPermission } from './company-permission';
 import { identityServicesFor, validateIdentitySession } from './identity.factory';
+import { permissionResolverFor } from './permission-matrix';
 import { setRefreshCookie } from './refresh-cookie';
 
 const signedIn = authenticate(validateIdentitySession);
@@ -28,8 +29,17 @@ export const userRoutes = new Hono<AppEnv>()
     requireCompanyPermission('users.view'),
     validate('query', userListQuerySchema),
     async (c) => {
-      const { search, page, pageSize } = c.req.valid('query');
-      const result = await identityServicesFor(c).invitations.list(search, { page, pageSize });
+      const { page, pageSize, ...filter } = c.req.valid('query');
+      const tenant = c.get('tenant');
+      const granted = await permissionResolverFor(c).companyPermissions(
+        c.get('principal').userId,
+        tenant.kind === 'company' ? tenant.company.id : '',
+      );
+      const result = await identityServicesFor(c).invitations.list(
+        filter,
+        { page, pageSize },
+        granted.has('users.access.reset'),
+      );
       return ok(c, result.items, {
         meta: { ...buildPaginationMeta({ page, pageSize }, result.total) },
       });

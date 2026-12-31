@@ -120,6 +120,11 @@ export const NOTIFICATION_TYPES = [
   // Sprint 18 (O-347)
   'report.ready',
   'report.failed',
+  // Sprint 19 (US-082)
+  'user.suspended',
+  'user.archived',
+  // Sprint 19 (US-116)
+  'subscription.trial_extended',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

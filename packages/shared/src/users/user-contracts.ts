@@ -27,6 +27,10 @@ export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 export const USER_LIMITS = {
   fullNameMin: 2,
   fullNameMax: 100,
+  reasonMin: 3,
+  reasonMax: 300,
+  /** US-115 FR-4: links an administrator can send to one person in an hour. */
+  adminResetsPerHour: 5,
   searchMax: 100,
 } as const;
 
@@ -60,8 +64,15 @@ export const acceptInvitationRequestSchema = z.object({
 });
 export type AcceptInvitationRequest = z.input<typeof acceptInvitationRequestSchema>;
 
+/** US-082 FR-1. Without a status: everyone except archived. */
+export const USER_STATUS_FILTERS = ['active', 'pending', 'suspended', 'archived'] as const;
+export type UserStatusFilter = (typeof USER_STATUS_FILTERS)[number];
+
 export const userListQuerySchema = z.object({
   search: z.string().trim().max(USER_LIMITS.searchMax).optional(),
+  status: z.enum(USER_STATUS_FILTERS).optional(),
+  role: z.enum(INVITABLE_ROLES).optional(),
+  project: z.uuid().optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
@@ -78,7 +89,7 @@ export type ResetPasswordRequest = z.input<typeof resetPasswordRequestSchema>;
 // ---- Responses -------------------------------------------------------------------------
 
 export type UserListStatus =
-  'active' | 'invitation_pending' | 'invitation_expired' | 'suspended' | 'locked';
+  'active' | 'invitation_pending' | 'invitation_expired' | 'suspended' | 'locked' | 'archived';
 
 export interface UserListItemDto {
   id: string;
@@ -93,6 +104,8 @@ export interface UserListItemDto {
   invitationSentAt: number | null;
   invitationExpiresAt: number | null;
   lastLoginAt: number | null;
+  /** Epoch ms while failed sign-ins lock the account; only for holders of `users.access.reset`. */
+  lockedUntil: number | null;
 }
 
 export interface InvitationPreviewDto {

@@ -6,7 +6,7 @@ import {
   type PlanDto,
   type SubscriptionState,
 } from '@hse/shared';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/client';
 import type { Statement } from '../../database/unit-of-work';
@@ -213,6 +213,40 @@ export class SubscriptionService {
       })
       .where(eq(subscription.id, row.id));
     return { statement, state };
+  }
+
+  /** US-116: the subscription as it stands with another trial end. */
+  withTrialEnd(
+    access: SubscriptionAccess,
+    trialEndsAt: number,
+    settings: LifecycleSettings,
+  ): SubscriptionAccess {
+    const row = { ...access.subscription, trialEndsAt: new Date(trialEndsAt) };
+    const plans = new Map(
+      [access.plan, access.nextPlan].flatMap((item) => (item ? [[item.id, item] as const] : [])),
+    );
+    return this.describe(row, access.pendingPayment, plans, settings) ?? access;
+  }
+
+  /** US-085: prices of one plan, only on the version that was read (T-58 pattern). */
+  setPrices(
+    row: PlanRow,
+    prices: { monthlyPriceHalalas: number | null; annualPriceHalalas: number | null },
+    actorId: string,
+    now: number,
+  ): Statement[] {
+    return [
+      this.db
+        .select({
+          ok: sql<number>`case when ${plan.updatedAt} = ${row.updatedAt.getTime()} then 1 else json('plan changed') end`,
+        })
+        .from(plan)
+        .where(eq(plan.id, row.id)),
+      this.db
+        .update(plan)
+        .set({ ...prices, updatedAt: new Date(now), updatedBy: actorId })
+        .where(eq(plan.id, row.id)),
+    ];
   }
 
   /** FR-4: records the effective state and applies a plan whose period has started. */

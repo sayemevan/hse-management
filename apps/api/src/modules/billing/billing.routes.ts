@@ -33,7 +33,7 @@ import { PaymentService } from './payment.service';
 const signedIn = authenticate(validateIdentitySession);
 const idParam = z.object({ id: z.uuid() });
 
-function contextFor(c: Context<AppEnv>): BillingContext {
+export function billingContextFor(c: Context<AppEnv>): BillingContext {
   return new BillingContext({
     db: createDatabase(c.env.DB),
     config: c.get('config'),
@@ -71,10 +71,10 @@ function serveReceipt(c: Context<AppEnv>, opened: OpenedFile) {
 /** `/api/v1/subscription` — the company's subscription page and payments (PLT-13). */
 export const subscriptionRoutes = new Hono<AppEnv>()
   .get('/', signedIn, requireCompanyPermission('subscription.view'), async (c) =>
-    ok(c, await new PaymentService(contextFor(c)).summary(tenantCompany(c), companyLanguage(c))),
+    ok(c, await new PaymentService(billingContextFor(c)).summary(tenantCompany(c), companyLanguage(c))),
   )
   .get('/payments', signedIn, requireCompanyPermission('subscription.pay'), async (c) =>
-    ok(c, await new PaymentService(contextFor(c)).list(tenantCompany(c), companyLanguage(c))),
+    ok(c, await new PaymentService(billingContextFor(c)).list(tenantCompany(c), companyLanguage(c))),
   )
   .post('/payments', signedIn, requireCompanyPermission('subscription.pay'), async (c) => {
     const form = await c.req.formData().catch(() => null);
@@ -90,7 +90,7 @@ export const subscriptionRoutes = new Hono<AppEnv>()
     if (!(receipt instanceof File)) issues.push({ path: 'file', message: 'required' });
     if (!fields.success || !(receipt instanceof File)) throw new ValidationError(issues);
 
-    const payment = await new PaymentService(contextFor(c)).submit(
+    const payment = await new PaymentService(billingContextFor(c)).submit(
       tenantCompany(c),
       c.get('principal'),
       fields.data,
@@ -105,7 +105,7 @@ export const subscriptionRoutes = new Hono<AppEnv>()
     requireCompanyPermission('subscription.pay'),
     validate('param', idParam),
     async (c) => {
-      await new PaymentService(contextFor(c)).withdraw(
+      await new PaymentService(billingContextFor(c)).withdraw(
         tenantCompany(c),
         c.get('principal'),
         c.req.valid('param').id,
@@ -127,7 +127,7 @@ export const platformPaymentRoutes = new Hono<AppEnv>()
     validate('query', paymentListQuery),
     async (c) => {
       const { status, page, pageSize } = c.req.valid('query');
-      const service = new PaymentReviewService(contextFor(c));
+      const service = new PaymentReviewService(billingContextFor(c));
       const [result, pending] = await Promise.all([
         service.list(status, { page, pageSize }, requestLanguage(c)),
         service.countPending(),
@@ -143,7 +143,7 @@ export const platformPaymentRoutes = new Hono<AppEnv>()
     async (c) =>
       ok(
         c,
-        await new PaymentReviewService(contextFor(c)).detail(
+        await new PaymentReviewService(billingContextFor(c)).detail(
           c.req.valid('param').id,
           requestLanguage(c),
         ),
@@ -155,7 +155,7 @@ export const platformPaymentRoutes = new Hono<AppEnv>()
     requirePlatformPermission('platform.payments.review'),
     validate('param', idParam),
     async (c) => {
-      const opened = await new PaymentReviewService(contextFor(c)).openFile(
+      const opened = await new PaymentReviewService(billingContextFor(c)).openFile(
         c.req.valid('param').id,
       );
       if (!opened) throw new NotFoundError();
@@ -171,7 +171,7 @@ export const platformPaymentRoutes = new Hono<AppEnv>()
     async (c) =>
       ok(
         c,
-        await new PaymentReviewService(contextFor(c)).confirm(
+        await new PaymentReviewService(billingContextFor(c)).confirm(
           c.req.valid('param').id,
           c.req.valid('json'),
           c.get('principal'),
@@ -187,7 +187,7 @@ export const platformPaymentRoutes = new Hono<AppEnv>()
     validate('param', idParam),
     validate('json', rejectPaymentRequestSchema),
     async (c) => {
-      await new PaymentReviewService(contextFor(c)).reject(
+      await new PaymentReviewService(billingContextFor(c)).reject(
         c.req.valid('param').id,
         c.req.valid('json').reason,
         c.get('principal'),
@@ -205,7 +205,7 @@ export const platformSubscriptionRoutes = new Hono<AppEnv>().get(
   async (c) =>
     ok(
       c,
-      await new PaymentReviewService(contextFor(c)).subscriptions(
+      await new PaymentReviewService(billingContextFor(c)).subscriptions(
         c.req.valid('query').state,
         requestLanguage(c),
       ),

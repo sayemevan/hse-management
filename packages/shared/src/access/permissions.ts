@@ -61,7 +61,8 @@ export type PermissionModule =
   | 'emergency'
   | 'documents'
   | 'dashboard'
-  | 'reports';
+  | 'reports'
+  | 'audit';
 
 export interface PermissionDefinition {
   readonly code: string;
@@ -552,6 +553,22 @@ export const PERMISSIONS = [
     scope: 'project',
     defaults: [CA, HD, HM, PM, SO, SE, CO, AU],
   },
+  // Sprint 19 (D-88: O-386)
+  {
+    code: 'users.status.change',
+    module: 'users',
+    scope: 'company',
+    defaults: [CA],
+    lockedFor: [CA],
+  },
+  {
+    code: 'users.access.reset',
+    module: 'users',
+    scope: 'company',
+    defaults: [CA],
+    lockedFor: [CA],
+  },
+  { code: 'audit.view', module: 'audit', scope: 'company', defaults: [CA, HD, AU] },
   // Platform scope (not editable by companies)
   {
     code: 'platform.registrations.view',
@@ -579,6 +596,37 @@ export const PERMISSIONS = [
   },
   {
     code: 'platform.subscriptions.view',
+    module: 'platform',
+    scope: 'platform',
+    defaults: ['system_owner'],
+  },
+  // Sprint 19 (D-88: O-386)
+  {
+    code: 'platform.companies.view',
+    module: 'platform',
+    scope: 'platform',
+    defaults: ['system_owner'],
+  },
+  {
+    code: 'platform.companies.suspend',
+    module: 'platform',
+    scope: 'platform',
+    defaults: ['system_owner'],
+  },
+  {
+    code: 'platform.trials.extend',
+    module: 'platform',
+    scope: 'platform',
+    defaults: ['system_owner'],
+  },
+  {
+    code: 'platform.plans.edit',
+    module: 'platform',
+    scope: 'platform',
+    defaults: ['system_owner'],
+  },
+  {
+    code: 'platform.audit.view',
     module: 'platform',
     scope: 'platform',
     defaults: ['system_owner'],

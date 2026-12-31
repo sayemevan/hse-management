@@ -1,6 +1,7 @@
 import type { Bindings } from '../../src/core/context/app-context';
 import { Logger } from '../../src/core/logging/logger';
 import { createDatabase } from '../../src/database/client';
+import { CompanyRepository } from '../../src/modules/company';
 import { type EmailSender, type OutgoingEmail, processEmailJob } from '../../src/platform/email';
 import { type JobMessage, jobMessageSchema } from '../../src/platform/jobs';
 
@@ -63,6 +64,8 @@ export class Mailbox {
           sender,
           from: 'test@localhost',
           logger: new Logger('error'),
+          mayContact: (companyId) =>
+            new CompanyRepository(createDatabase(this.env.DB)).mayBeContacted(companyId),
         },
         job,
       );

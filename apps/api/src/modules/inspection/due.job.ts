@@ -60,7 +60,7 @@ export const inspectionDueJob: ScheduledJob = {
       )
       .all();
     const companyIds = [...new Set([...overdue, ...waiting].map((row) => row.companyId))];
-    const companies = await new CompanyRepository(db).findManyByIds(companyIds);
+    const companies = await new CompanyRepository(db).findOperatingByIds(companyIds);
 
     for (const company of companies) {
       try {

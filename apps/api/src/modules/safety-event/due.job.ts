@@ -77,7 +77,7 @@ export const safetyEventDueJob: ScheduledJob = {
         ...waiting.map((r) => r.companyId),
       ]),
     ];
-    const companies = await new CompanyRepository(db).findManyByIds(companyIds);
+    const companies = await new CompanyRepository(db).findOperatingByIds(companyIds);
 
     for (const company of companies) {
       try {

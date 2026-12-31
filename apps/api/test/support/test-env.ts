@@ -49,8 +49,7 @@ async function applyMigrations(db: D1Database): Promise<void> {
       .split('--> statement-breakpoint')
       .map((statement) => statement.trim())
       .filter((statement) => statement.length > 0);
-    for (const statement of statements) {
-      await db.prepare(statement).run();
-    }
+    // One batch per file: a round trip per statement made every test file start slowly.
+    await db.batch(statements.map((statement) => db.prepare(statement)));
   }
 }

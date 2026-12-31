@@ -27,6 +27,8 @@ import { cn } from '@/utils/cn';
 
 import { accessService } from './access.service';
 import { ProjectRoleDialog } from './project-role-dialog';
+import { UserSecuritySection } from './user-security-section';
+import { UserStatusSection } from './user-status-section';
 
 const STATE_STYLES = {
   active: 'bg-success-surface text-success-foreground',
@@ -93,7 +95,9 @@ function Details({
   const { user } = useAuth();
   const { calendarDate, date } = useDateFormat();
   const readOnly = useReadOnly();
-  const canAssign = !readOnly && hasPermission(user, 'users.roles.assign');
+  // Someone without access has no roles to give (US-082).
+  const inUse = detail.status === 'active' || detail.status === 'invited';
+  const canAssign = inUse && !readOnly && hasPermission(user, 'users.roles.assign');
   const [roleOpen, setRoleOpen] = useState(false);
   const [newRole, setNewRole] = useState<CompanyRole>(
     (detail.companyRole as CompanyRole | null) ?? 'worker',
@@ -192,15 +196,28 @@ function Details({
         <h1 className="text-2xl font-semibold">
           <bdi>{detail.fullName}</bdi>
         </h1>
-        <bdi dir="ltr" className="text-start text-muted-foreground">
+        <bdi dir="ltr" className="self-start text-muted-foreground">
           {detail.email}
         </bdi>
+        {detail.phone ? (
+          <bdi dir="ltr" className="self-start text-muted-foreground">
+            {detail.phone}
+          </bdi>
+        ) : null}
         <span className="text-sm text-muted-foreground">
           {t('lastSignIn', { date: date(detail.lastLoginAt) })}
         </span>
       </div>
 
       {notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}
+
+      <UserStatusSection
+        detail={detail}
+        onChange={onChange}
+        onNotice={(text) => {
+          setNotice({ tone: 'success', text });
+        }}
+      />
 
       <Card className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-col gap-1">
@@ -271,6 +288,17 @@ function Details({
           </div>
         ) : null}
       </section>
+
+      {detail.status === 'active' &&
+      detail.id !== user?.id &&
+      hasPermission(user, 'users.access.reset') ? (
+        <UserSecuritySection
+          detail={detail}
+          onReload={async () => {
+            onChange(await accessService.user(detail.id));
+          }}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={roleOpen}

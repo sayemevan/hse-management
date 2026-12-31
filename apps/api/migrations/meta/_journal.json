@@ -246,6 +246,20 @@
       "when": 1798873200000,
       "tag": "0034_sprint18_report_needs",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1798706246496,
+      "tag": "0035_sprint19_administration",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1798706253452,
+      "tag": "0036_sprint19_seed_permissions_triggers",
+      "breakpoints": true
     }
   ]
 }

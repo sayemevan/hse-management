@@ -124,6 +124,83 @@ export class RoleRepository {
     return row?.value ?? 0;
   }
 
+  /**
+   * T-176: fails the whole batch unless the company still has an active administrator. Column
+   * names are written out: Drizzle drops the table names of a query without a join.
+   */
+  guardAdministratorRemains(companyId: string, now: number): Statement {
+    return this.db
+      .select({
+        ok: sql<number>`case when exists (
+          select 1 from user_role r inner join user u on u.id = r.user_id
+          where r.company_id = ${companyId}
+            and r.scope_level = 'company'
+            and r.role_code = 'company_administrator'
+            and u.status = 'active'
+            and (r.valid_from is null or r.valid_from <= ${now})
+            and (r.valid_until is null or r.valid_until > ${now})
+        ) then 1 else json('no administrator left') end`,
+      })
+      .from(sql`(select 1)`);
+  }
+
+  /** US-083: one line per assignment in force or scheduled, of people who aren't archived. */
+  async listHolders(
+    companyId: string,
+    roleCode: RoleCode,
+    query: {
+      projectId?: string | undefined;
+      endingFirstUntil?: number | undefined;
+      now: number;
+      limit: number;
+      offset: number;
+    },
+  ) {
+    const filter = and(
+      eq(userRole.companyId, companyId),
+      eq(userRole.roleCode, roleCode),
+      or(isNull(userRole.validUntil), gt(userRole.validUntil, new Date(query.now))),
+      isNull(user.deletedAt),
+      query.projectId ? eq(userRole.projectId, query.projectId) : undefined,
+    );
+    const until = query.endingFirstUntil;
+    const [rows, total] = await Promise.all([
+      this.db
+        .select({
+          id: userRole.id,
+          userId: userRole.userId,
+          fullName: user.fullName,
+          status: user.status,
+          scopeLevel: userRole.scopeLevel,
+          projectId: userRole.projectId,
+          validFrom: userRole.validFrom,
+          validUntil: userRole.validUntil,
+        })
+        .from(userRole)
+        .innerJoin(user, eq(user.id, userRole.userId))
+        .where(filter)
+        .orderBy(
+          ...(until === undefined
+            ? []
+            : [
+                sql`case when ${userRole.validUntil} <= ${until} then ${userRole.validUntil} else 9e15 end`,
+              ]),
+          sql`${user.fullName} collate nocase`,
+          userRole.id,
+        )
+        .limit(query.limit)
+        .offset(query.offset)
+        .all(),
+      this.db
+        .select({ value: sql<number>`count(*)` })
+        .from(userRole)
+        .innerJoin(user, eq(user.id, userRole.userId))
+        .where(filter)
+        .get(),
+    ]);
+    return { rows, total: total?.value ?? 0 };
+  }
+
   /** US-009 FR-1: active users holding each role (company or project) now. */
   async userCountsByRole(companyId: string, now: number): Promise<Map<RoleCode, number>> {
     const at = new Date(now);

@@ -91,15 +91,20 @@ describe('GET /tenant', () => {
     expect(result.body.data).toEqual({ context: 'platform', companyHostSeparator: '.' });
   });
 
-  it.each(['pending_verification', 'suspended'] as const)(
-    'hides a %s company behind the same not-found answer',
-    async (status) => {
-      const company = await seedCompany(harness.env, { status });
-      const result = await new TestClient(harness.env, company.host).call('GET', '/tenant');
-      expect(result.status).toBe(404);
-      expect(result.body.error.code).toBe('TENANT_NOT_FOUND');
-    },
-  );
+  it('hides a company that is not approved yet behind the same not-found answer', async () => {
+    const company = await seedCompany(harness.env, { status: 'pending_verification' });
+    const result = await new TestClient(harness.env, company.host).call('GET', '/tenant');
+    expect(result.status).toBe(404);
+    expect(result.body.error.code).toBe('TENANT_NOT_FOUND');
+  });
+
+  it('says that a company is suspended, and nothing else (US-117 FR-4)', async () => {
+    const company = await seedCompany(harness.env, { status: 'suspended' });
+    const result = await new TestClient(harness.env, company.host).call('GET', '/tenant');
+    expect(result.status).toBe(403);
+    expect(result.body.error.code).toBe('COMPANY_SUSPENDED');
+    expect(JSON.stringify(result.body)).not.toContain(company.slug);
+  });
 
   it('answers unknown and reserved subdomains with 404', async () => {
     for (const host of ['nobody-here.localhost', 'admin.localhost']) {

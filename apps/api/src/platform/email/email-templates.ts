@@ -265,6 +265,47 @@ export const EMAIL_TEMPLATES = {
           },
   }),
 
+  // Sprint 19 (US-082, US-115): the link an administrator sends. Never says a password.
+  'auth.password_reset_by_admin': define({
+    data: z.object({
+      fullName: z.string(),
+      companyName: z.string(),
+      minutes: z.number().int().positive(),
+      kind: z.enum(['link', 'blocked', 'restored']),
+    }),
+    secrets: z.object({ resetUrl: z.url() }),
+    content: (language, data, secrets) =>
+      language === 'ar'
+        ? {
+            subject: `تعيين كلمة المرور — ${data.companyName}`,
+            heading: `مرحبًا ${data.fullName}،`,
+            paragraphs: [
+              {
+                link: `أرسل إليك أحد مسؤولي ${data.companyName} رابطًا لتعيين كلمة مرور جديدة.`,
+                blocked: `أوقف أحد مسؤولي ${data.companyName} كلمة مرورك الحالية وسجّل خروجك من جميع الأجهزة. اختر كلمة مرور جديدة لتسجيل الدخول من جديد.`,
+                restored: `أعاد أحد مسؤولي ${data.companyName} تفعيل حسابك. اختر كلمة مرور جديدة لتسجيل الدخول.`,
+              }[data.kind],
+              `يعمل هذا الرابط لمدة ${data.minutes} دقيقة ومرة واحدة فقط.`,
+            ],
+            action: { label: 'تعيين كلمة مرور جديدة', url: secrets.resetUrl },
+            footer: 'إذا كان لديك سؤال، فتواصل مع مسؤول شركتك.',
+          }
+        : {
+            subject: `Set your password — ${data.companyName}`,
+            heading: `Hello ${data.fullName},`,
+            paragraphs: [
+              {
+                link: `An administrator of ${data.companyName} sent you a link to choose a new password.`,
+                blocked: `An administrator of ${data.companyName} has blocked your password and signed you out everywhere. Choose a new password to sign in again.`,
+                restored: `An administrator of ${data.companyName} has restored your account. Choose a new password to sign in.`,
+              }[data.kind],
+              `This link works for ${data.minutes} minutes and only once.`,
+            ],
+            action: { label: 'Set a new password', url: secrets.resetUrl },
+            footer: 'If you have a question, contact your company administrator.',
+          },
+  }),
+
   'auth.password_changed': define({
     data: z.object({
       fullName: z.string(),

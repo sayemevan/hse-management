@@ -1,6 +1,7 @@
 import { LANGUAGES } from '@hse/shared';
 import { DATE_FORMATS, TIME_FORMATS } from '@hse/shared';
-import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 import { auditColumns, primaryKey } from '../../database/columns';
 
@@ -11,6 +12,11 @@ export const COMPANY_STATUSES = [
   'suspended',
 ] as const;
 export type CompanyStatus = (typeof COMPANY_STATUSES)[number];
+
+/** Companies in operation: people can sign in, and jobs may contact them (T-178, T-179). */
+export function isOperating(status: CompanyStatus): boolean {
+  return status === 'active' || status === 'read_only';
+}
 
 /**
  * Tenant record (PLT-02). Created when a registration is approved (US-011.3); the
@@ -55,5 +61,33 @@ export const companySettings = sqliteTable('company_settings', {
   ...auditColumns(),
 });
 
+/**
+ * Suspensions by the System Owner (US-117). The reason and the start never change; only the
+ * "lifted" columns are filled, once (triggers). One open suspension per company.
+ */
+export const companySuspension = sqliteTable(
+  'company_suspension',
+  {
+    ...primaryKey(),
+    companyId: text('company_id')
+      .notNull()
+      .references(() => company.id),
+    reason: text('reason').notNull(),
+    reasonSent: integer('reason_sent', { mode: 'boolean' }).notNull(),
+    suspendedAt: integer('suspended_at', { mode: 'timestamp_ms' }).notNull(),
+    suspendedBy: text('suspended_by').notNull(),
+    liftedAt: integer('lifted_at', { mode: 'timestamp_ms' }),
+    liftedBy: text('lifted_by'),
+    liftNote: text('lift_note'),
+  },
+  (table) => [
+    index('company_suspension_company_idx').on(table.companyId, table.suspendedAt),
+    uniqueIndex('company_suspension_one_open')
+      .on(table.companyId)
+      .where(sql`${table.liftedAt} is null`),
+  ],
+);
+
+export type CompanySuspensionRow = typeof companySuspension.$inferSelect;
 export type CompanyRow = typeof company.$inferSelect;
 export type CompanySettingsRow = typeof companySettings.$inferSelect;

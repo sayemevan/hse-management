@@ -27,6 +27,13 @@ export const AUDIT_ACTIONS = [
   'user.invitation_revoked',
   'user.invitation_accepted',
   'user.profile.updated',
+  'user.suspended',
+  'user.reactivated',
+  'user.archived',
+  'user.restored',
+  'user.details.updated',
+  'auth.account.unlocked',
+  'auth.password_reset.sent_by_admin',
   'auth.password_reset.requested',
   'auth.password.reset',
   // Company (US-012 – US-014)
@@ -34,6 +41,8 @@ export const AUDIT_ACTIONS = [
   'company.settings.updated',
   'company.logo.updated',
   'company.logo.removed',
+  'company.suspended',
+  'company.suspension_lifted',
   // Files (PLT-07)
   'file.uploaded',
   'file.deleted',
@@ -48,6 +57,10 @@ export const AUDIT_ACTIONS = [
   'subscription.grace_started',
   'subscription.read_only_started',
   'subscription.read_only_ended',
+  'subscription.trial_extended',
+  'plan.prices_changed',
+  // The page that reads this log (PLT-47)
+  'audit.viewed',
   // Roles, permissions & projects (Sprint 5)
   'user.role.changed',
   'user.project_role.added',

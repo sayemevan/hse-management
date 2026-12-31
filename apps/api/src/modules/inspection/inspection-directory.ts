@@ -1,5 +1,5 @@
 import type { InspectionStatus, InspectionVerdict } from '@hse/shared';
-import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 
 import type { Principal } from '../../core/auth/principal';
 import type { Database } from '../../database/client';
@@ -40,6 +40,23 @@ export class InspectionDirectory {
     private readonly db: Database,
     private readonly resolver: PermissionResolver,
   ) {}
+
+  /** US-082 FR-7: inspections the person has to carry out, by project. */
+  openCountsFor(companyId: string, userId: string) {
+    return this.db
+      .select({ projectId: inspection.projectId, count: sql<number>`count(*)` })
+      .from(inspection)
+      .where(
+        and(
+          eq(inspection.companyId, companyId),
+          eq(inspection.inspectorId, userId),
+          inArray(inspection.status, ['draft', 'in_progress']),
+          isNull(inspection.cancelledAt),
+        ),
+      )
+      .groupBy(inspection.projectId)
+      .all();
+  }
 
   /** The inspection's project, if the principal may view the inspection now. */
   async viewableProject(principal: Principal, companyId: string, inspectionId: string): Promise<string | null> {

@@ -27,12 +27,17 @@ export {
   limitsOf,
   PlanLimitService,
 } from './plan-limit.service';
+export { TrialExtensionRepository } from './trial-extension.repository';
 export {
+  CompanyStatusConflictError,
   PaymentAlreadyPendingError,
   PaymentAlreadyReviewedError,
+  PlanChangedError,
   PlanLimitReachedError,
   PlanNotAvailableError,
   SubscriptionReadOnlyError,
+  TrialExtensionLimitError,
+  TrialNotExtendableError,
 } from './subscription.errors';
 export {
   payment,

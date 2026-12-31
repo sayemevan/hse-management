@@ -10,6 +10,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { TabList } from '@/components/ui/tab-list';
 import { Spinner } from '@/components/ui/spinner';
 import { useLoad } from '@/modules/app/use-load';
 import { useAuth } from '@/modules/auth/auth-provider';
@@ -17,7 +18,13 @@ import { hasPermission } from '@/modules/auth/require-permission';
 import { useReadOnly } from '@/modules/billing/use-subscription-state';
 import { useErrorMessage } from '@/modules/i18n/use-error-message';
 
+import { useUrlFilters } from '@/modules/filters/use-url-filters';
+
 import { accessService } from './access.service';
+import { RoleHistory } from './role-history';
+import { RolePeople } from './role-people';
+
+const TAB_PARAM = ['tab'] as const;
 
 interface Notice {
   tone: 'success' | 'danger';
@@ -98,6 +105,12 @@ function RoleEditor({
   );
   const [confirm, setConfirm] = useState<'save' | 'reset' | null>(null);
   const [saving, setSaving] = useState(false);
+  // US-083, US-084: the people need `users.view` too.
+  const tabs = (['permissions', 'people', 'history'] as const).filter(
+    (name) => name !== 'people' || hasPermission(user, 'users.view'),
+  );
+  const address = useUrlFilters(TAB_PARAM);
+  const tab = tabs.find((name) => name === address.values.tab) ?? 'permissions';
 
   const changes = role.permissions.filter((item) => granted.has(item.code) !== item.granted);
 
@@ -156,7 +169,18 @@ function RoleEditor({
 
       {notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}
 
-      {groups.map((group) => (
+      <TabList
+        label={troles(role.code as 'worker')}
+        tabs={tabs.map((name) => ({ value: name, label: t(`tabs.${name}`) }))}
+        value={tab}
+        onChange={(name) => {
+          address.set({ tab: name === 'permissions' ? null : name });
+        }}
+      />
+      {tab === 'people' ? <RolePeople code={role.code} /> : null}
+      {tab === 'history' ? <RoleHistory code={role.code} /> : null}
+
+      {(tab === 'permissions' ? groups : []).map((group) => (
         <section key={group.scope} className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t(`scope.${group.scope}`)}</h2>
           {group.modules.map(({ module, items }) => (
@@ -210,7 +234,7 @@ function RoleEditor({
         </section>
       ))}
 
-      {canEdit && role.customised && changes.length === 0 ? (
+      {tab === 'permissions' && canEdit && role.customised && changes.length === 0 ? (
         <Button
           variant="secondary"
           className="self-start"

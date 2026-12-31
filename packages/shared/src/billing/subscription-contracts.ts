@@ -193,6 +193,9 @@ export interface PlatformPaymentDetailDto extends PaymentDto {
 }
 
 export interface PlatformSubscriptionDto {
+  companyId: string;
+  /** US-117: marked in the list. */
+  suspended: boolean;
   companyName: string;
   companySlug: string;
   planName: string;

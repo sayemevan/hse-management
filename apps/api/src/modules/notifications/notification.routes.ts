@@ -96,6 +96,8 @@ type Target =
 
 const reportRunRoute = (row: NotificationRow) => `/reports/runs?run=${row.entityId ?? ''}`;
 
+const userRoute = (row: NotificationRow) => `/settings/users/${row.entityId ?? ''}`;
+
 const TARGETS: Record<NotificationType, Target> = {
   'project.member.added': { kind: 'project', permission: 'projects.view', suffix: '' },
   'project.member.joined': {
@@ -235,6 +237,14 @@ const TARGETS: Record<NotificationType, Target> = {
   // Sprint 18 (O-347): one's own run; the page itself says when the file is no longer open to them.
   'report.ready': { kind: 'company', permission: null, route: reportRunRoute },
   'report.failed': { kind: 'company', permission: null, route: reportRunRoute },
+  // Sprint 19 (US-082)
+  'user.suspended': { kind: 'company', permission: 'users.view', route: userRoute },
+  'subscription.trial_extended': {
+    kind: 'company',
+    permission: 'subscription.view',
+    route: () => '/settings/subscription',
+  },
+  'user.archived': { kind: 'company', permission: 'users.view', route: userRoute },
 };
 
 async function openTarget(c: Context<AppEnv>, row: NotificationRow): Promise<NotificationOpenDto> {

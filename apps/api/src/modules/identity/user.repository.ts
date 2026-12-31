@@ -1,5 +1,5 @@
-import type { Language } from '@hse/shared';
-import { and, count, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
+import type { Language, UserStatusFilter } from '@hse/shared';
+import { and, count, desc, eq, exists, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 
 import type { TenantContext } from '../../core/context/tenant';
 import { inJson, normalizedColumn, searchCondition } from '../../platform/search';
@@ -45,6 +45,23 @@ export const NO_PASSWORD = '!';
 
 /** Users that take a seat in the plan (O-26). */
 const SEAT_STATUSES: UserStatus[] = ['active', 'pending_invitation', 'locked', 'suspended'];
+
+/** US-082 FR-1. */
+export interface UserListFilter {
+  search?: string | undefined;
+  status?: UserStatusFilter | undefined;
+  /** Company role in force. */
+  role?: RoleCode | undefined;
+  /** A role on this project, in force or scheduled. */
+  project?: string | undefined;
+}
+
+const FILTER_STATUS: Record<UserStatusFilter, UserStatus> = {
+  active: 'active',
+  pending: 'pending_invitation',
+  suspended: 'suspended',
+  archived: 'archived',
+};
 
 export interface LoginSuccessUpdate {
   now: number;
@@ -144,6 +161,31 @@ export class UserRepository {
       .get();
   }
 
+  /**
+   * A user as an administrator sees them (US-082): archived people too, but not cancelled
+   * invitations, which never were users.
+   */
+  async findForAdministration(id: string, companyId: string): Promise<UserRow | undefined> {
+    return this.db
+      .select()
+      .from(user)
+      .where(
+        and(
+          eq(user.id, id),
+          eq(user.companyId, companyId),
+          or(isNull(user.deletedAt), isNotNull(user.archivedEmail)),
+        ),
+      )
+      .get();
+  }
+
+  async emailExists(email: string): Promise<boolean> {
+    return (
+      (await this.db.select({ id: user.id }).from(user).where(eq(user.email, email)).get()) !==
+      undefined
+    );
+  }
+
   /** Users counted against the plan limit (O-26). */
   async countSeats(companyId: string): Promise<number> {
     const row = await this.db
@@ -160,16 +202,44 @@ export class UserRepository {
     return row?.value ?? 0;
   }
 
-  /** US-006 FR-9: the company's users, newest first, with any open invitation and their roles. */
+  /**
+   * US-006 FR-9, US-082 FR-1: the company's users, newest first, with any open invitation and
+   * their roles. Archived people only when asked for; cancelled invitations never.
+   */
   async listForCompany(
     companyId: string,
-    search: string | undefined,
+    query: UserListFilter,
     page: { limit: number; offset: number },
   ): Promise<{ rows: CompanyUserRow[]; total: number }> {
+    const now = new Date();
+    const holds = (scope: ReturnType<typeof and>) =>
+      exists(
+        this.db
+          .select({ one: sql`1` })
+          .from(userRole)
+          .where(
+            and(
+              eq(userRole.userId, user.id),
+              eq(userRole.companyId, companyId),
+              or(isNull(userRole.validUntil), gt(userRole.validUntil, now)),
+              scope,
+            ),
+          ),
+      );
     const filter = and(
       eq(user.companyId, companyId),
-      isNull(user.deletedAt),
-      searchCondition(normalizedColumn(sql`${user.fullName} || ' ' || ${user.email}`), search),
+      query.status === 'archived' ? isNotNull(user.archivedEmail) : isNull(user.deletedAt),
+      query.status ? eq(user.status, FILTER_STATUS[query.status]) : undefined,
+      query.role
+        ? holds(and(eq(userRole.scopeLevel, 'company'), eq(userRole.roleCode, query.role)))
+        : undefined,
+      query.project
+        ? holds(and(eq(userRole.scopeLevel, 'project'), eq(userRole.projectId, query.project)))
+        : undefined,
+      searchCondition(
+        normalizedColumn(sql`${user.fullName} || ' ' || ${user.email}`),
+        query.search,
+      ),
     );
     const [totalRow, rows] = await Promise.all([
       this.db.select({ value: count() }).from(user).where(filter).get(),
@@ -269,6 +339,99 @@ export class UserRepository {
       .where(and(eq(user.id, userId), eq(user.status, 'pending_invitation')));
   }
 
+  // ---- Administration (US-082, US-115) ---------------------------------------------------
+
+  /** Suspend or reactivate, only from the status that was read. A failed lock ends too. */
+  changeStatus(
+    account: UserRow,
+    status: 'active' | 'suspended',
+    reason: string | null,
+    actorId: string,
+    now: number,
+  ): Statement {
+    return this.db
+      .update(user)
+      .set({
+        status,
+        ...statusStamp(reason, actorId, now),
+        ...(status === 'active' ? { failedLoginCount: 0, lockedUntil: null } : {}),
+      })
+      .where(and(eq(user.id, account.id), eq(user.status, account.status)));
+  }
+
+  /** O-356: the address is kept aside and becomes free (the column is unique, D-08). */
+  archive(account: UserRow, reason: string, actorId: string, now: number): Statement {
+    return this.db
+      .update(user)
+      .set({
+        status: 'archived',
+        ...statusStamp(reason, actorId, now),
+        archivedEmail: account.email,
+        email: `${account.email}#archived-${String(now)}`,
+        passwordHash: NO_PASSWORD,
+        workforceMemberId: null,
+        failedLoginCount: 0,
+        lockedUntil: null,
+        deletedAt: new Date(now),
+        deletedBy: actorId,
+      })
+      .where(and(eq(user.id, account.id), eq(user.status, account.status)));
+  }
+
+  /** Back with their company role; the password is set again with a link (US-082 FR-6). */
+  restore(userId: string, email: string, actorId: string, now: number): Statement {
+    return this.db
+      .update(user)
+      .set({
+        status: 'active',
+        ...statusStamp(null, actorId, now),
+        email,
+        archivedEmail: null,
+        deletedAt: null,
+        deletedBy: null,
+      })
+      .where(and(eq(user.id, userId), eq(user.status, 'archived')));
+  }
+
+  /**
+   * T-58 pattern: fails the whole batch unless the change of status above it applied, i.e. the
+   * account has the new status with this change's time stamp.
+   */
+  guardStatusChange(userId: string, status: UserStatus, now: number): Statement {
+    return this.db
+      .select({
+        ok: sql<number>`case when ${user.status} = ${status} and ${user.statusChangedAt} = ${now} then 1 else json('user status changed') end`,
+      })
+      .from(user)
+      .where(eq(user.id, userId));
+  }
+
+  /** US-115 FR-5: no password matches until the person sets a new one. */
+  blockPassword(userId: string, actorId: string, now: number): Statement {
+    return this.db
+      .update(user)
+      .set({
+        passwordHash: NO_PASSWORD,
+        failedLoginCount: 0,
+        lockedUntil: null,
+        updatedAt: new Date(now),
+        updatedBy: actorId,
+      })
+      .where(eq(user.id, userId));
+  }
+
+  updateDetails(
+    userId: string,
+    fields: { fullName?: string; phone?: string | null },
+    actorId: string,
+    now: number,
+  ): Statement {
+    return this.db
+      .update(user)
+      .set({ ...fields, updatedAt: new Date(now), updatedBy: actorId })
+      .where(eq(user.id, userId));
+  }
+
   updateProfile(userId: string, fields: ProfileUpdate, now: number): Statement {
     return this.db
       .update(user)
@@ -282,4 +445,14 @@ export class UserRepository {
       .set({ preferredLanguage: language, updatedAt: new Date(now), updatedBy: userId })
       .where(eq(user.id, userId));
   }
+}
+
+function statusStamp(reason: string | null, actorId: string, now: number) {
+  return {
+    statusReason: reason,
+    statusChangedAt: new Date(now),
+    statusChangedBy: actorId,
+    updatedAt: new Date(now),
+    updatedBy: actorId,
+  };
 }

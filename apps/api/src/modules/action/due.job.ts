@@ -47,7 +47,7 @@ export const actionDueJob: ScheduledJob = {
       after = page.at(-1)?.id ?? null;
     }
     const companyIds = [...new Set([...due, ...owned].map((row) => row.companyId))];
-    const companies = await new CompanyRepository(db).findManyByIds(companyIds);
+    const companies = await new CompanyRepository(db).findOperatingByIds(companyIds);
 
     const canView = async (userId: string, companyId: string, projectId: string) =>
       (await resolver.projectPermissions(userId, companyId, projectId)).has('projects.view');

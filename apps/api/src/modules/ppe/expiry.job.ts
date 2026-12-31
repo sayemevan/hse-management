@@ -35,7 +35,7 @@ export const ppeExpiryJob: ScheduledJob = {
     const audience = new ProjectAudience(db, clock);
     const links = new WorkforceUserLinks(db);
     const rows = await service.expiringIssues(addIsoDays(zonedIsoDate(now, 'UTC'), LOOKAHEAD_DAYS));
-    const companies = await new CompanyRepository(db).findManyByIds([...new Set(rows.map((r) => r.companyId))]);
+    const companies = await new CompanyRepository(db).findOperatingByIds([...new Set(rows.map((r) => r.companyId))]);
 
     for (const company of companies) {
       const today = zonedIsoDate(now, company.timeZone);

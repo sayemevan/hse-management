@@ -28,11 +28,18 @@ export class PasswordResetService {
     if (account?.status !== 'active') return;
 
     const now = this.ctx.now();
-    const recent = await this.ctx.tokens.countIssuedSince(
-      'password_reset',
-      account.id,
-      now - HOUR_MS,
-    );
+    const [issued, byAdministrator] = await Promise.all([
+      this.ctx.tokens.countIssuedSince('password_reset', account.id, now - HOUR_MS),
+      // US-115 FR-4: links sent by an administrator are counted apart.
+      account.companyId
+        ? this.ctx.audit.listForEntity(
+            account.companyId,
+            { type: 'user', id: account.id },
+            { action: 'auth.password_reset.sent_by_admin', since: now - HOUR_MS, limit: 20 },
+          )
+        : [],
+    ]);
+    const recent = issued - byAdministrator.length;
     if (recent >= config.accounts.passwordResetLimitPerHour) {
       this.ctx.deps.logger.info('password reset limit reached', { userId: account.id });
       return;
