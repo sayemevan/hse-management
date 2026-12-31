@@ -46,7 +46,7 @@ export const REPORT_LABELS = {
     completed: { en: 'Completed', ar: 'مكتمل' },
     verified: { en: 'Verified', ar: 'تم التحقق' },
     closed: { en: 'Closed', ar: 'مغلق' },
-    voided: { en: 'Voided', ar: 'ملغى' },
+    voided: { en: 'Voided', ar: 'مُبطَل' },
   },
   verdict: {
     safe: { en: 'Safe to use', ar: 'آمنة للاستخدام' },
@@ -90,10 +90,10 @@ export const REPORT_LABELS = {
     corrective_action: { en: 'Corrective action', ar: 'إجراء تصحيحي' },
     verification: { en: 'Verification', ar: 'تحقق' },
     closed: { en: 'Closed', ar: 'مغلق' },
-    voided: { en: 'Voided', ar: 'ملغى' },
+    voided: { en: 'Voided', ar: 'مُبطَل' },
   },
   eventFamily: {
-    hazard: { en: 'Hazard', ar: 'خطر' },
+    hazard: { en: 'Hazard', ar: 'مصدر خطر' },
     near_miss: { en: 'Near miss', ar: 'حادث وشيك' },
     incident: { en: 'Incident', ar: 'حادث' },
   },
@@ -177,7 +177,7 @@ export const REPORT_LABELS = {
   riskBand: {
     low: { en: 'Low', ar: 'منخفض' },
     medium: { en: 'Medium', ar: 'متوسط' },
-    high: { en: 'High', ar: 'مرتفع' },
+    high: { en: 'High', ar: 'عالٍ' },
     critical: { en: 'Critical', ar: 'حرج' },
   },
   riskKind: {
@@ -261,7 +261,7 @@ export const REPORT_LABELS = {
     awaiting_approval: { en: 'Awaiting approval', ar: 'بانتظار الاعتماد' },
     approved: { en: 'Approved', ar: 'معتمد' },
     review_overdue: { en: 'Review overdue', ar: 'تأخرت المراجعة' },
-    high_residual: { en: 'High residual', ar: 'خطر متبقٍّ مرتفع' },
+    high_residual: { en: 'High residual', ar: 'خطر متبقٍّ عالٍ' },
   },
   riskStatus: {
     draft: { en: 'Draft', ar: 'مسودة' },

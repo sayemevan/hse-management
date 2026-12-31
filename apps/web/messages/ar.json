@@ -95,9 +95,9 @@
     "inspectionTemplates": "نماذج التفتيش",
     "safetySettings": "أنواع أحداث السلامة وقوائمها",
     "riskMatrix": "مصفوفة المخاطر",
-    "report": "الإبلاغ عن خطر أو حادث",
+    "report": "الإبلاغ عن مصدر خطر أو حادث",
     "myReports": "بلاغاتي",
-    "hazardTypes": "أنواع المخاطر",
+    "hazardTypes": "أنواع مصادر الخطر",
     "myRiskAssessments": "تقييمات المخاطر الخاصة بي",
     "permitTemplates": "نماذج التصاريح",
     "myPermits": "تصاريحي",
@@ -228,7 +228,7 @@
     "WORKFORCE_NOT_ASSIGNABLE": "لا يمكن تعيين هذا الشخص وحالته {status, select, suspended {موقوف} inactive {غير نشط} terminated {منتهية خدمته} other {غير نشطة}}.",
     "WORKFORCE_ASSIGNMENT_OVERLAP": "هذا الشخص معيّن في المشروع مسبقًا اعتبارًا من {from}.",
     "WORKFORCE_USER_ALREADY_LINKED": "هذا الحساب مرتبط بملف قوى عاملة آخر.",
-    "WORKFORCE_RECORD_VOIDED": "تم إلغاء هذا السجل أو استبداله، ولا يمكن تعديله.",
+    "WORKFORCE_RECORD_VOIDED": "تم إبطال هذا السجل أو استبداله، ولا يمكن تعديله.",
     "WORKFORCE_LIMIT_REACHED": "وصلت الشركة إلى الحد الأقصى لعدد الملفات ({limit}).",
     "WORKFORCE_ARCHIVE_REFUSED": "{reason, select, status {يمكن أرشفة الأشخاص غير النشطين أو المنتهية خدمتهم فقط.} other {أنهِ أو ألغِ تعيينات هذا الشخص قبل الأرشفة.}}",
     "WORKFORCE_CONTACT_LIMIT": "يمكن إضافة {limit} جهات اتصال للطوارئ كحد أقصى.",
@@ -239,7 +239,7 @@
     "LIST_ITEM_INACTIVE": "اختر عنصرًا نشطًا من القائمة.",
     "LIST_LIMIT_REACHED": "وصلت هذه القائمة إلى حدها الأقصى ({limit}).",
     "ACTION_TRANSITION_NOT_ALLOWED": "لم تعد هذه الخطوة ممكنة. ربما غيّر شخص آخر الإجراء — أعد تحميل الصفحة.",
-    "ACTION_LOCKED": "هذا الإجراء مغلق أو ملغى ولا يمكن تغييره.",
+    "ACTION_LOCKED": "هذا الإجراء مغلق أو مُبطَل ولا يمكن تغييره.",
     "ACTION_OWNER_NOT_ELIGIBLE": "لا يمكن إسناد إجراءات إلى هذا الشخص في هذا المشروع.",
     "ACTION_VERIFIER_IS_PARTICIPANT": "لا يمكنك التحقق من إجراء شاركت في تنفيذه.",
     "ACTION_EVIDENCE_REQUIRED": "أضف صورة أو مستندًا واحدًا على الأقل للإجراء ذي الأولوية العالية أو الحرجة.",
@@ -300,12 +300,12 @@
     "RISK_ASSESSMENT_INCOMPLETE": "التقييم غير مكتمل بعد. راجع النواقص فوق ورقة العمل.",
     "RISK_ASSESSMENT_RESIDUAL_ABOVE_INITIAL": "لا يمكن أن يكون الخطر المتبقي أعلى من الخطر الأولي.",
     "RISK_ASSESSMENT_RESIDUAL_CRITICAL": "لا يمكن اعتماد تقييم فيه خطر متبقٍّ حرج. أضف ضوابط أو غيّر طريقة العمل.",
-    "RISK_ASSESSMENT_APPROVAL_NOTE_REQUIRED": "اكتب ملاحظة لاعتماد خطر متبقٍّ مرتفع.",
+    "RISK_ASSESSMENT_APPROVAL_NOTE_REQUIRED": "اكتب ملاحظة لاعتماد خطر متبقٍّ عالٍ.",
     "RISK_ASSESSMENT_SELF_APPROVAL": "لا يمكن للمالك أو الفريق أو من قدّم التقييم اعتماده.",
     "RISK_ASSESSMENT_REVISION_OPEN": "لهذا التقييم مراجعة قيد الإعداد بالفعل.",
     "RISK_ASSESSMENT_LIMIT": "تم بلوغ الحد الأقصى ({max}).",
     "RISK_ASSESSMENT_FILE_LIMIT": "بلغ هذا التقييم الحد الأقصى للملفات ({max}).",
-    "RISK_HAZARD_TYPE_INACTIVE": "نوع الخطر هذا لم يعد مستخدمًا. اختر نوعًا آخر.",
+    "RISK_HAZARD_TYPE_INACTIVE": "نوع مصدر الخطر هذا لم يعد مستخدمًا. اختر نوعًا آخر.",
     "PERMIT_LOCKED": "لم يعد من الممكن تغيير هذا التصريح.",
     "PERMIT_TRANSITION_NOT_ALLOWED": "هذه الخطوة غير ممكنة الآن. أعد تحميل التصريح.",
     "PERMIT_NOT_EDITOR": "فقط مقدم الطلب أو المسؤول أو المدير يمكنه تغيير هذا التصريح.",
@@ -341,7 +341,7 @@
     "PPE_SIZE_REQUIRED": "اختر مقاسًا لهذه القطعة.",
     "PPE_ITEM_INACTIVE": "هذه القطعة أو فئتها موقوفة.",
     "PPE_NOT_REUSABLE": "هذه القطعة غير قابلة لإعادة الاستخدام، فلا يمكن إرجاعها إلى المخزون.",
-    "PPE_ISSUE_CLOSED": "هذا الصرف مُرجَع أو مُستبدَل أو ملغى من قبل.",
+    "PPE_ISSUE_CLOSED": "هذا الصرف مُرجَع أو مُستبدَل أو مُبطَل من قبل.",
     "PPE_DATE_OUT_OF_RANGE": "يجب أن يكون التاريخ خلال 7 أيام من اليوم وألا يكون في المستقبل.",
     "PPE_LIMIT": "هذا يتجاوز أحد حدود معدات الوقاية. قلّل العدد وحاول مرة أخرى.",
     "PPE_IN_USE": "هذا المقاس أو هذه القطعة في المخزون أو مصروفة، فلا يمكن إزالتها.",
@@ -353,8 +353,8 @@
     "EQUIPMENT_CATEGORY_INACTIVE": "هذه الفئة متوقفة. اختر فئة أخرى.",
     "EQUIPMENT_LIMIT": "الحد الأقصى المسموح هنا هو {max}.",
     "EQUIPMENT_SCHEDULE_EXISTS": "هذا النموذج مجدول بالفعل لهذه المعدة.",
-    "EQUIPMENT_CERTIFICATE_CLOSED": "استُبدلت هذه الشهادة أو أُلغيت بالفعل.",
-    "EQUIPMENT_RECORD_VOIDED": "هذا السجل ملغى.",
+    "EQUIPMENT_CERTIFICATE_CLOSED": "استُبدلت هذه الشهادة أو أُبطلت بالفعل.",
+    "EQUIPMENT_RECORD_VOIDED": "هذا السجل مُبطَل.",
     "EQUIPMENT_HOLD_CLOSED": "أُعيدت المعدة إلى الخدمة بالفعل لهذا السبب. أعد تحميل الصفحة.",
     "EQUIPMENT_EVIDENCE_REQUIRED": "يلزم أولًا تفتيش لاحق معتمد أو إصلاح.",
     "EQUIPMENT_SELF_RELEASE": "يجب أن يعيد شخص آخر هذه المعدة إلى الخدمة.",
@@ -364,7 +364,7 @@
     "WASTE_TYPE_LIMIT": "الحد الأقصى لأنواع النفايات هو {max}.",
     "WASTE_TYPE_IN_USE": "توجد سجلات تستخدم هذا النوع، فلا يمكن تغيير «خطرة».",
     "WASTE_RECORD_LOCKED": "لم يعد بالإمكان تعديل سجل النفايات هذا.",
-    "WASTE_RECORD_VOIDED": "سجل النفايات هذا ملغى.",
+    "WASTE_RECORD_VOIDED": "سجل النفايات هذا مُبطَل.",
     "WASTE_FILE_LIMIT": "الحد الأقصى للملفات هنا هو {max}.",
     "EMERGENCY_CONTACT_LIMIT": "الحد الأقصى لجهات الاتصال في المشروع هو {max}.",
     "EMERGENCY_PLAN_OPEN": "تجري كتابة مراجعة أخرى للخطة بالفعل. أعد تحميل الصفحة.",
@@ -689,12 +689,12 @@
     "hse_directorDescription": "يقود الصحة والسلامة والبيئة على مستوى الشركة.",
     "hse_managerDescription": "يدير أعمال الصحة والسلامة في المشاريع.",
     "project_managerDescription": "يدير مشروعًا وفريقه.",
-    "safety_officerDescription": "ينفذ عمليات التفتيش ويبلّغ عن المخاطر في الموقع.",
+    "safety_officerDescription": "ينفذ عمليات التفتيش ويبلّغ عن مصادر الخطر في الموقع.",
     "site_engineerDescription": "يعمل في الموقع ويتابع الإجراءات.",
     "supervisorDescription": "يشرف على الفرق والعمل اليومي في الموقع.",
     "foremanDescription": "يقود فريق عمل في الموقع.",
     "inspectorDescription": "ينفذ عمليات التفتيش.",
-    "workerDescription": "يبلّغ عن المخاطر ويشارك في اجتماعات السلامة.",
+    "workerDescription": "يبلّغ عن مصادر الخطر ويشارك في اجتماعات السلامة.",
     "clientDescription": "يطّلع على مشاريع العميل (قراءة فقط).",
     "consultantDescription": "يراجع المشاريع ويقدّم المشورة.",
     "auditorDescription": "يراجع السجلات (قراءة فقط)."
@@ -1306,7 +1306,7 @@
         },
         "manage": {
           "label": "إدارة الإجراءات",
-          "meaning": "تعديل الإجراءات وإعادة إسنادها وتغيير تاريخ الاستحقاق أو الأولوية وإدارة المشاركين وإلغاء الإجراءات."
+          "meaning": "تعديل الإجراءات وإعادة إسنادها وتغيير تاريخ الاستحقاق أو الأولوية وإدارة المشاركين وإبطال الإجراءات."
         },
         "verify": {
           "label": "التحقق من الإجراءات",
@@ -1338,7 +1338,7 @@
       "safety_events": {
         "report": {
           "label": "الإبلاغ عن أحداث السلامة",
-          "meaning": "الإبلاغ عن المخاطر والحوادث الوشيكة والحوادث، حتى دون اتصال."
+          "meaning": "الإبلاغ عن مصادر الخطر والحوادث الوشيكة والحوادث، حتى دون اتصال."
         },
         "view": {
           "label": "عرض أحداث السلامة",
@@ -1346,7 +1346,7 @@
         },
         "manage": {
           "label": "مراجعة أحداث السلامة",
-          "meaning": "تصنيف الأحداث وتقييمها وتكليف التحقيقات ورفع الإجراءات والإلغاء."
+          "meaning": "تصنيف الأحداث وتقييمها وتكليف التحقيقات ورفع الإجراءات والإبطال."
         },
         "investigate": {
           "label": "التحقيق في أحداث السلامة",
@@ -1468,7 +1468,7 @@
         },
         "stock": {
           "label": "إدارة مخزون معدات الوقاية",
-          "meaning": "استلام المخزون وتعديله وشطبه، وتحديد حد المخزون المنخفض، وإلغاء عمليات الصرف الخاطئة."
+          "meaning": "استلام المخزون وتعديله وشطبه، وتحديد حد المخزون المنخفض، وإبطال عمليات الصرف الخاطئة."
         }
       },
       "waste": {
@@ -1482,7 +1482,7 @@
         },
         "manage": {
           "label": "إدارة سجلات النفايات",
-          "meaning": "تعديل سجلات النفايات لأي شخص وإلغاؤها."
+          "meaning": "تعديل سجلات النفايات لأي شخص وإبطالها."
         }
       },
       "emergency": {
@@ -1586,7 +1586,7 @@
       "settings": {
         "manage": {
           "label": "إدارة إعدادات تقييم المخاطر",
-          "meaning": "قائمة أنواع المخاطر في الشركة."
+          "meaning": "قائمة أنواع مصادر الخطر في الشركة."
         }
       }
     },
@@ -1745,7 +1745,7 @@
       "action_sent_back": "أُعيد الإجراء {ref} «{title}»: {reason}",
       "action_verified": "تم التحقق من الإجراء {ref} «{title}».",
       "action_closed": "أُغلق الإجراء {ref} «{title}».",
-      "action_voided": "أُلغي الإجراء {ref} «{title}»: {reason}",
+      "action_voided": "أُبطل الإجراء {ref} «{title}»: {reason}",
       "action_due_date_changed": "أصبح تاريخ استحقاق الإجراء {ref} «{title}» {date}.",
       "action_comment_added": "{count, plural, one {تعليق جديد} two {تعليقان جديدان} few {# تعليقات جديدة} other {# تعليقًا جديدًا}} على الإجراء {ref} «{title}».",
       "action_owner_lost_access": "لم يعد مسؤول الإجراء {ref} «{title}» يرى المشروع. أعد إسناده.",
@@ -1770,7 +1770,7 @@
       "safety_event_verification_ready": "{ref} جاهز للإغلاق: أُنجزت جميع الإجراءات.",
       "safety_event_returned": "أُعيد إليك التحقيق في {ref}: {reason}",
       "safety_event_closed": "أُغلق {ref}. اطّلع على النتيجة.",
-      "safety_event_voided": "أُلغي بلاغك {ref}: {reason}",
+      "safety_event_voided": "أُبطل بلاغك {ref}: {reason}",
       "safety_event_investigation_overdue": "تأخر التحقيق في {ref}.",
       "safety_event_review_waiting": "{count, plural, one {بلاغ سلامة واحد بانتظار المراجعة} other {# بلاغات سلامة بانتظار المراجعة}}.",
       "safety_event_comment_added": "تعليق جديد على {ref}.",
@@ -2065,7 +2065,7 @@
       "workforce_record_created": "أضاف {actor} {record}.",
       "workforce_record_updated": "عدّل {actor} {record}.",
       "workforce_record_renewed": "جدّد {actor} {record}.",
-      "workforce_record_voided": "ألغى {actor} {record}.",
+      "workforce_record_voided": "أبطل {actor} {record}.",
       "workforce_contacts_updated": "حدّث {actor} جهات اتصال الطوارئ.",
       "action_created": "أنشأ {actor} الإجراء {ref} «{title}».",
       "action_updated": "عدّل {actor} الإجراء {ref}.",
@@ -2079,7 +2079,7 @@
       "action_verified": "تحقق {actor} من {ref} ({method}).",
       "action_sent_back": "أعاد {actor} الإجراء {ref}: {reason}",
       "action_closed": "أغلق {actor} الإجراء {ref}.",
-      "action_voided": "ألغى {actor} الإجراء {ref}: {reason}",
+      "action_voided": "أبطل {actor} الإجراء {ref}: {reason}",
       "inspection_planned": "خطط {actor} للتفتيش {inspection} ({template}).",
       "inspection_started": "بدأ {actor} التفتيش {inspection} ({template}).",
       "inspection_updated": "عدّل {actor} التفتيش {inspection}.",
@@ -2097,7 +2097,7 @@
       "inspection_finding_action_raised": "أنشأ {actor} الإجراء {ref} للملاحظة {finding} في التفتيش {inspection}.",
       "inspection_finding_no_action": "حدد {actor} أن الملاحظة {finding} في التفتيش {inspection} لا تحتاج إلى إجراء.",
       "inspection_finding_resolved": "تمت معالجة الملاحظة {finding} في التفتيش {inspection} (أُغلق {ref}).",
-      "inspection_finding_reopened": "أصبحت الملاحظة {finding} في التفتيش {inspection} مفتوحة مرة أخرى (أُلغي {ref}).",
+      "inspection_finding_reopened": "أصبحت الملاحظة {finding} في التفتيش {inspection} مفتوحة مرة أخرى (أُبطل {ref}).",
       "safety_event_reported": "أبلغ {actor} عن {event} ({type}).",
       "safety_event_updated": "عدّل {actor} البلاغ {event}.",
       "safety_event_review_started": "بدأ {actor} مراجعة {event}.",
@@ -2110,10 +2110,10 @@
       "safety_event_action_raised": "رفع {actor} الإجراء {ref} من {event}، التوصية {recommendation}.",
       "safety_event_recommendation_no_action": "حدّد {actor} أن التوصية {recommendation} من {event} لا تحتاج إجراءً.",
       "safety_event_recommendation_resolved": "عولجت التوصية {recommendation} من {event} بالإجراء {ref}.",
-      "safety_event_recommendation_reopened": "أُعيد فتح التوصية {recommendation} من {event} (أُلغي {ref}).",
+      "safety_event_recommendation_reopened": "أُعيد فتح التوصية {recommendation} من {event} (أُبطل {ref}).",
       "safety_event_verification_ready": "{event} جاهز للإغلاق.",
       "safety_event_closed": "أغلق {actor} الحدث {event}.",
-      "safety_event_voided": "ألغى {actor} الحدث {event}: {reason}",
+      "safety_event_voided": "أبطل {actor} الحدث {event}: {reason}",
       "safety_event_file_added": "أضاف {actor} ملفًا إلى {event}.",
       "safety_event_file_removed": "أزال {actor} ملفًا من {event}.",
       "safety_event_person_changed": "حدّث {actor} الأشخاص في {event}.",
@@ -2190,7 +2190,7 @@
       "ppe_returned": "سجّل {actor} إرجاع {worker} {quantity} × {item} {size}.",
       "ppe_lost": "سجّل {actor} فقدان {worker} {quantity} × {item} {size}.",
       "ppe_replaced": "استبدل {actor} {item} {size} الخاص بـ {worker}.",
-      "ppe_voided": "ألغى {actor} صرف {item} {size} إلى {worker}.",
+      "ppe_voided": "أبطل {actor} صرف {item} {size} إلى {worker}.",
       "equipment_registered": "سجّل {actor} المعدة {equipment}.",
       "equipment_updated": "عدّل {actor} المعدة {equipment}.",
       "equipment_assigned": "أضاف {actor} المعدة {equipment} إلى المشروع من {day}.",
@@ -2206,10 +2206,10 @@
       "equipment_inspected": "تم تفتيش {equipment}: {verdict}. {inspection}",
       "equipment_inspection_completed": "اعتُمد تفتيش {equipment}؛ الاستحقاق التالي {day}.",
       "equipment_maintenance_added": "سجّل {actor} صيانة {equipment} في {day}: {kind}.",
-      "equipment_maintenance_voided": "ألغى {actor} سجل صيانة للمعدة {equipment} ({kind}، {day}): {reason}",
+      "equipment_maintenance_voided": "أبطل {actor} سجل صيانة للمعدة {equipment} ({kind}، {day}): {reason}",
       "equipment_certificate_added": "أضاف {actor} شهادة إلى {equipment}: {certificate}.",
       "equipment_certificate_renewed": "جدّد {actor} شهادة للمعدة {equipment}: {certificate}.",
-      "equipment_certificate_voided": "ألغى {actor} شهادة للمعدة {equipment} ({certificate}): {reason}",
+      "equipment_certificate_voided": "أبطل {actor} شهادة للمعدة {equipment} ({certificate}): {reason}",
       "equipment_certificate_file_added": "أضاف {actor} ملف شهادة للمعدة {equipment}: {certificate}.",
       "equipment_hold_opened": "أوقفت المعدة {equipment} عن الاستخدام. {hold}. {reason}",
       "equipment_hold_corrected": "عادت {equipment} إلى الخدمة: وجدها التفتيش المعتمد آمنة.",
@@ -2220,7 +2220,7 @@
       "waste_record_updated": "عدّل {actor} سجل النفايات {waste}.",
       "waste_record_file_added": "أضاف {actor} الملف {file} إلى {waste}.",
       "waste_record_file_removed": "أزال {actor} الملف {file} من {waste}.",
-      "waste_record_voided": "ألغى {actor} سجل النفايات {waste}: {reason}",
+      "waste_record_voided": "أبطل {actor} سجل النفايات {waste}: {reason}",
       "waste_record_action_raised": "أنشأ {actor} الإجراء {ref} لسجل النفايات {waste}.",
       "emergency_contact_added": "أضاف {actor} جهة اتصال الطوارئ {contact}.",
       "emergency_contact_updated": "عدّل {actor} جهة اتصال الطوارئ {contact}.",
@@ -2484,7 +2484,7 @@
       "medicalStatus": "الحالة الطبية",
       "medicalNotRecorded": "الفحص الطبي غير مسجل",
       "restrictionsHidden": "توجد قيود — اطلب التفاصيل من مدير الصحة والسلامة والبيئة.",
-      "showHistory": "إظهار المستبدل والملغى",
+      "showHistory": "إظهار المستبدل والمُبطَل",
       "add": {
         "training": "إضافة تدريب",
         "certificate": "إضافة شهادة",
@@ -2505,11 +2505,11 @@
       },
       "openCopy": "فتح النسخة",
       "edit": "تعديل",
-      "void": "إلغاء",
+      "void": "إبطال",
       "state": {
         "current": "حالي",
         "replaced": "مستبدل",
-        "voided": "ملغى"
+        "voided": "مُبطَل"
       },
       "hasCopy": "تم رفع نسخة",
       "noCopy": "لم تُرفع نسخة",
@@ -2520,9 +2520,9 @@
         "medical": "تاريخ الفحص",
         "document": "تاريخ الإصدار"
       },
-      "voidReason": "سبب الإلغاء: {reason}",
+      "voidReason": "سبب الإبطال: {reason}",
       "actions": "إجراءات السجل",
-      "voided": "تم إلغاء السجل، ويبقى في السجل التاريخي.",
+      "voided": "تم إبطال السجل، ويبقى في السجل التاريخي.",
       "saved": "تم حفظ السجل.",
       "editTitle": "تعديل السجل",
       "typeLabel": {
@@ -2556,8 +2556,8 @@
       "copy": "نسخة (اختيارية)",
       "copyHint": "PDF أو JPEG أو PNG، حتى 10 ميغابايت.",
       "removeCopy": "إزالة النسخة الحالية",
-      "voidTitle": "إلغاء هذا السجل؟",
-      "voidBody": "سيبقى في السجل التاريخي كملغى ولن يُحتسب.",
+      "voidTitle": "إبطال هذا السجل؟",
+      "voidBody": "سيبقى في السجل التاريخي كمُبطَل ولن يُحتسب.",
       "reason": "السبب",
       "reasonRequired": "اذكر السبب (5 أحرف على الأقل).",
       "save": "حفظ"
@@ -2660,7 +2660,7 @@
       "completed": "بانتظار التحقق",
       "verified": "تم التحقق",
       "closed": "مغلق",
-      "voided": "ملغى",
+      "voided": "مُبطَل",
       "label": "الحالة"
     },
     "priority": {
@@ -2706,7 +2706,7 @@
     "filters": "مزيد من عوامل التصفية",
     "any": "الكل",
     "filterNoAccess": "المسؤول ليس لديه صلاحية",
-    "filterVoided": "إظهار الملغاة",
+    "filterVoided": "إظهار المُبطَلة",
     "notAccepting": "يمكن إضافة إجراءات جديدة عندما يكون المشروع في مرحلة التجهيز أو نشطًا.",
     "empty": "لا توجد إجراءات هنا بعد.",
     "loadMore": "تحميل المزيد",
@@ -2766,7 +2766,7 @@
       "verifyNote": "ملاحظة (اختيارية)",
       "sendBackReason": "ما الذي لا يزال مطلوبًا؟",
       "closeNote": "ملاحظة الإغلاق (اختيارية)",
-      "voidReason": "لماذا يُلغى هذا الإجراء؟",
+      "voidReason": "لماذا يُبطَل هذا الإجراء؟",
       "ownerReason": "لماذا تعيد إسناده؟",
       "editReason": "السبب (مطلوب عند تغيير الأولوية أو تاريخ الاستحقاق)",
       "title": {
@@ -2776,7 +2776,7 @@
         "verify_and_close": "التحقق والإغلاق",
         "send_back": "إعادة الإجراء",
         "close": "إغلاق الإجراء",
-        "void": "إلغاء الإجراء",
+        "void": "إبطال الإجراء",
         "owner": "تغيير المسؤول",
         "edit": "تعديل الإجراء"
       },
@@ -2787,7 +2787,7 @@
         "verify_and_close": "تحقق وأغلق",
         "send_back": "إعادة",
         "close": "إغلاق الإجراء",
-        "void": "إلغاء",
+        "void": "إبطال",
         "owner": "تغيير",
         "edit": "حفظ"
       },
@@ -2808,7 +2808,7 @@
       "verify_and_close": "تم التحقق من الإجراء وإغلاقه.",
       "send_back": "أُعيد الإجراء إلى المسؤول.",
       "close": "تم إغلاق الإجراء.",
-      "void": "تم إلغاء الإجراء.",
+      "void": "تم إبطال الإجراء.",
       "owner": "تم تغيير المسؤول.",
       "edit": "تم تحديث الإجراء."
     },
@@ -2831,7 +2831,7 @@
       "comments": "التعليقات",
       "history": "السجل"
     },
-    "voidedBanner": "أُلغي هذا الإجراء: {reason}",
+    "voidedBanner": "أُبطل هذا الإجراء: {reason}",
     "closedBanner": "أُغلق في {date} بواسطة {name}. الإجراء للقراءة فقط.",
     "waitingVerification": "تم الإنجاز. بانتظار التحقق من شخص لم يشارك في التنفيذ.",
     "sentBackBanner": "أُعيد الإجراء: {reason}",
@@ -2846,7 +2846,7 @@
     "followUps": "إجراءات المتابعة",
     "edit": "تعديل",
     "createFollowUp": "إنشاء إجراء متابعة",
-    "void": "إلغاء",
+    "void": "إبطال",
     "noUpdates": "لا توجد تحديثات بعد.",
     "updateKind": {
       "start": "بدء التنفيذ",
@@ -2855,7 +2855,7 @@
       "verification": "تحقق",
       "send_back": "إعادة",
       "closure": "إغلاق",
-      "void": "إلغاء"
+      "void": "إبطال"
     },
     "otherFiles": "ملفات أخرى",
     "noHistory": "لا يوجد سجل بعد.",
@@ -2910,7 +2910,7 @@
       "offline": "غير متصل",
       "offlinePending": "{count, plural, one {غير متصل · عنصر واحد معلّق} two {غير متصل · عنصران معلّقان} few {غير متصل · # عناصر معلّقة} many {غير متصل · # عنصرًا معلّقًا} other {غير متصل · # عنصر معلّق}}",
       "syncing": "{count, plural, =0 {جارٍ المزامنة} one {جارٍ مزامنة عنصر واحد} two {جارٍ مزامنة عنصرين} few {جارٍ مزامنة # عناصر} many {جارٍ مزامنة # عنصرًا} other {جارٍ مزامنة # عنصر}}",
-      "attention": "{count, plural, one {عنصر واحد يحتاج إلى انتباه} two {عنصران يحتاجان إلى انتباه} few {# عناصر تحتاج إلى انتباه} many {# عنصرًا يحتاج إلى انتباه} other {# عنصر يحتاج إلى انتباه}}",
+      "attention": "{count, plural, one {عنصر واحد يحتاج إلى متابعة} two {عنصران يحتاجان إلى متابعة} few {# عناصر تحتاج إلى متابعة} many {# عنصرًا يحتاج إلى متابعة} other {# عنصر يحتاج إلى متابعة}}",
       "open": "حالة المزامنة: {status}. افتح مركز المزامنة"
     },
     "update": {
@@ -2940,13 +2940,13 @@
       "keepOpen": "تُرسل العناصر المنتظرة تلقائيًا عند الاتصال. على iPhone، أبقِ التطبيق مفتوحًا حتى يتم إرسالها.",
       "tabs": {
         "pending": "معلّقة",
-        "attention": "تحتاج إلى انتباه",
+        "attention": "تحتاج إلى متابعة",
         "conflicts": "تعارضات",
         "synced": "تمت مزامنتها"
       },
       "empty": {
         "pending": "لا يوجد ما ينتظر الإرسال.",
-        "attention": "لا يوجد ما يحتاج إلى انتباهك.",
+        "attention": "لا يوجد ما يحتاج إلى متابعتك.",
         "conflicts": "لا توجد تعارضات.",
         "synced": "لم تتم مزامنة أي شيء خلال آخر 24 ساعة."
       },
@@ -2980,13 +2980,13 @@
       "sending": "جارٍ الإرسال",
       "waiting_sign_in": "بانتظار تسجيل الدخول",
       "waiting_read_only": "بانتظار: الشركة للقراءة فقط",
-      "needs_attention": "يحتاج إلى انتباه",
+      "needs_attention": "يحتاج إلى متابعة",
       "conflict": "تعارض",
       "synced": "تمت المزامنة"
     },
     "reasons": {
       "network": "لا يوجد اتصال. سيُرسل تلقائيًا.",
-      "dependency": "بانتظار عنصر يحتاج إلى انتباه.",
+      "dependency": "بانتظار عنصر يحتاج إلى متابعة.",
       "forbidden": "لم تعد لديك صلاحية القيام بذلك.",
       "notFound": "السجل لم يعد موجودًا أو لم تعد تستطيع رؤيته.",
       "readOnly": "شركتك في وضع القراءة فقط. سيُرسل عندما تعود الشركة نشطة.",
@@ -3085,7 +3085,7 @@
     "score": {
       "percent": "{value} %",
       "pass": "ناجح",
-      "fail": "راسب"
+      "fail": "لم يجتز"
     },
     "result": {
       "pass": "مطابق",
@@ -3197,10 +3197,10 @@
       "scoringMethod": {
         "none": "بدون",
         "percentage": "نسبة مئوية",
-        "pass_fail": "ناجح / راسب"
+        "pass_fail": "ناجح / لم يجتز"
       },
       "passMark": "درجة النجاح (%)",
-      "passMarkHint": "يرسب التفتيش تحت هذه الدرجة. اتركها فارغة إن لم تكن هناك درجة نجاح.",
+      "passMarkHint": "لا يجتاز التفتيش إذا كانت نتيجته أقل من هذه الدرجة. اتركها فارغة إن لم تكن هناك درجة نجاح.",
       "needsApproval": "يحتاج إلى اعتماد (يعتمد مراجع كل تفتيش)",
       "areaRequired": "المنطقة مطلوبة عند البدء",
       "sections": "الأقسام ({sections}) · البنود ({items})",
@@ -3216,7 +3216,7 @@
         "emptySection": "لا يحتوي هذا القسم على بنود.",
         "tooManyItems": "يمكن أن يحتوي النموذج على 300 بند كحد أقصى.",
         "passMarkNotAllowed": "تحتاج درجة النجاح إلى طريقة تقييم.",
-        "passFailNeedsRule": "يحتاج تقييم ناجح / راسب إلى درجة نجاح أو بند حرج.",
+        "passFailNeedsRule": "يحتاج تقييم ناجح / لم يجتز إلى درجة نجاح أو بند حرج.",
         "duplicateKey": "يتشارك قسمان أو بندان المفتاح نفسه؛ احذف أحدهما وأضفه من جديد."
       },
       "discardTitle": "تجاهل المسودة؟",
@@ -3241,7 +3241,7 @@
       "guidance": "إرشادات",
       "weight": "الوزن (1–10)",
       "defaultPriority": "الأولوية الافتراضية لملاحظته",
-      "critical": "بند حرج (عدم المطابقة يُرسب التفتيش كله في تقييم ناجح / راسب)",
+      "critical": "بند حرج (إذا كان غير مطابق فلن يجتاز التفتيش كله في تقييم ناجح / لم يجتز)",
       "photoOnFail": "صورة مطلوبة عند عدم المطابقة",
       "photoAlways": "صورة مطلوبة دائمًا",
       "removeItem": "حذف البند",
@@ -3413,7 +3413,7 @@
       "noResponsible": "لا يوجد مسؤول بعد",
       "due": "مستحقة في {date}",
       "noActionBecause": "لا حاجة إلى إجراء: {reason}",
-      "voided": "ملغى",
+      "voided": "مُبطَل",
       "actionStatus": {
         "open": "مفتوح",
         "in_progress": "قيد التنفيذ",
@@ -3471,10 +3471,10 @@
       "corrective_action": "إجراء تصحيحي",
       "verification": "تحقق",
       "closed": "مغلق",
-      "voided": "ملغى"
+      "voided": "مُبطَل"
     },
     "family": {
-      "hazard": "خطر",
+      "hazard": "مصدر خطر",
       "near_miss": "حادث وشيك",
       "incident": "حادث"
     },
@@ -3652,7 +3652,7 @@
       "anySeverity": "أي خطورة",
       "family": "النوع",
       "anyFamily": "أي نوع",
-      "showVoided": "إظهار الملغاة",
+      "showVoided": "إظهار المُبطَلة",
       "empty": "لا توجد أحداث سلامة مطابقة.",
       "environment": "بيئي",
       "anyEnvironment": "بيئي أو غير بيئي",
@@ -3679,7 +3679,7 @@
       "report": "البلاغ",
       "received": "الاستلام",
       "reportedLate": "أُبلغ عنه متأخرًا، استُلم {date}",
-      "voidedBanner": "أُلغي هذا الحدث: {reason}",
+      "voidedBanner": "أُبطل هذا الحدث: {reason}",
       "closedBanner": "أُغلق في {date} بواسطة {name}",
       "saved": "تم الحفظ.",
       "assigned": "تم إبلاغ فريق التحقيق.",
@@ -3687,7 +3687,7 @@
       "completed": "اكتمل التحقيق.",
       "closedNotice": "أُغلق الحدث. تم إبلاغ المبلّغ.",
       "returned": "أُعيد التحقيق.",
-      "voided": "أُلغي الحدث.",
+      "voided": "أُبطل الحدث.",
       "recommendations": "التوصيات والإجراءات",
       "recommendationNo": "التوصية {seq}",
       "recommendationKind": {
@@ -3708,7 +3708,7 @@
         "completed": "مكتمل",
         "verified": "تم التحقق",
         "closed": "مغلق",
-        "voided": "ملغى"
+        "voided": "مُبطَل"
       },
       "raiseAction": "رفع إجراء",
       "noActionNeeded": "لا يحتاج إجراءً",
@@ -3725,8 +3725,8 @@
       "return": "إعادة التحقيق",
       "returnTitle": "إعادة التحقيق",
       "reassign": "تغيير فريق التحقيق",
-      "void": "إلغاء",
-      "voidTitle": "إلغاء هذا الحدث",
+      "void": "إبطال",
+      "voidTitle": "إبطال هذا الحدث",
       "voidKind": "السبب",
       "voidKinds": {
         "duplicate": "مكرر",
@@ -3944,7 +3944,7 @@
     "band": {
       "low": "منخفض",
       "medium": "متوسط",
-      "high": "مرتفع",
+      "high": "عالٍ",
       "critical": "حرج"
     },
     "kind": {
@@ -3953,7 +3953,7 @@
       "general": "تقييم مخاطر عام"
     },
     "kindHint": {
-      "jsa": "مهمة مقسّمة إلى خطوات عمل، مع مخاطر كل خطوة وضوابطها.",
+      "jsa": "مهمة مقسّمة إلى خطوات عمل، مع مصادر الخطر في كل خطوة وضوابطها.",
       "jha": "التحليل نفسه خطوة بخطوة، بالاسم الذي يطلبه عملاؤك أو إجراءاتك.",
       "general": "نشاط أو منطقة يُقيَّم نشاطًا نشاطًا."
     },
@@ -3972,9 +3972,9 @@
       "ppe": "معدات الوقاية الشخصية"
     },
     "levelHint": {
-      "elimination": "إزالة الخطر تمامًا.",
+      "elimination": "إزالة مصدر الخطر تمامًا.",
       "substitution": "استبداله بما هو أقل خطورة.",
-      "engineering": "عزل الأشخاص عن الخطر (حواجز، أغطية، تهوية).",
+      "engineering": "عزل الأشخاص عن مصدر الخطر (حواجز، أغطية، تهوية).",
       "administrative": "تغيير طريقة العمل (إجراءات، تصاريح، تدريب، لافتات).",
       "ppe": "حماية العامل بمعدات الوقاية الشخصية."
     },
@@ -3997,7 +3997,7 @@
         "awaiting_approval": "بانتظار الاعتماد",
         "approved": "معتمد",
         "review_overdue": "تأخرت المراجعة",
-        "high_residual": "خطر متبقٍّ مرتفع"
+        "high_residual": "خطر متبقٍّ عالٍ"
       },
       "search": "ابحث بالرقم أو العنوان",
       "kind": "النوع",
@@ -4031,7 +4031,7 @@
       "noSources": "لا توجد تقييمات معتمدة للنسخ.",
       "sourceMeta": "{kind} · {project}",
       "copyTitle": "العنوان (اختياري)",
-      "copyNote": "تُنسخ الخطوات والمخاطر والضوابط، ولا يُنسخ الفريق ولا الملفات ولا التواريخ."
+      "copyNote": "تُنسخ الخطوات ومصادر الخطر والضوابط، ولا يُنسخ الفريق ولا الملفات ولا التواريخ."
     },
     "mine": {
       "title": "تقييمات المخاطر الخاصة بي",
@@ -4068,7 +4068,7 @@
       "moveDown": "تحريك لأسفل",
       "duplicateStep": "تكرار الخطوة",
       "removeStep": "إزالة الخطوة",
-      "addHazard": "إضافة خطر",
+      "addHazard": "إضافة مصدر خطر",
       "addStep": "إضافة خطوة عمل",
       "addActivity": "إضافة نشاط",
       "notRated": "غير مُقيَّم",
@@ -4081,12 +4081,12 @@
       "choose": "اختر",
       "level": "{value} {label}",
       "clearRating": "مسح التقييم",
-      "hazardNo": "الخطر {no}",
-      "hazardType": "نوع الخطر",
-      "chooseHazardType": "اختر نوع الخطر",
+      "hazardNo": "مصدر الخطر {no}",
+      "hazardType": "نوع مصدر الخطر",
+      "chooseHazardType": "اختر نوع مصدر الخطر",
       "hazardDescription": "ما الذي قد يحدث، والضرر الناتج",
-      "duplicateHazard": "تكرار الخطر",
-      "removeHazard": "إزالة الخطر",
+      "duplicateHazard": "تكرار مصدر الخطر",
+      "removeHazard": "إزالة مصدر الخطر",
       "personsAtRisk": "الأشخاص المعرضون للخطر",
       "initialRisk": "الخطر الأولي",
       "residualRisk": "الخطر المتبقي",
@@ -4115,7 +4115,7 @@
       "listSeparator": "، ",
       "responsibleLine": "المسؤول: {name} · {when}",
       "nobody": "غير محدد",
-      "actionVoided": "مُلغى",
+      "actionVoided": "مُبطَل",
       "actionStatus": {
         "open": "مفتوح",
         "in_progress": "قيد التنفيذ",
@@ -4187,13 +4187,13 @@
       "reviewDate": "موعد المراجعة"
     },
     "readiness": {
-      "ready": "جاهز للتقديم: كل خطر مُقيَّم وله ضوابط.",
+      "ready": "جاهز للتقديم: كل مصدر خطر مُقيَّم وله ضوابط.",
       "title": "{count, plural, one {ينقص أمر واحد} two {ينقص أمران} few {تنقص # أمور} many {ينقص # أمرًا} other {ينقص # أمر}} قبل التقديم",
-      "hazardRef": "الخطر {no}",
+      "hazardRef": "مصدر الخطر {no}",
       "stepRef": "الخطوة {no}",
       "codes": {
         "no_steps": "أضف خطوة واحدة على الأقل.",
-        "step_without_hazards": "أضف خطرًا إلى {at}.",
+        "step_without_hazards": "أضف مصدر خطر إلى {at}.",
         "hazard_without_initial": "قيّم الخطر الأولي لـ {at}.",
         "hazard_without_controls": "أضف إجراء تحكم إلى {at}.",
         "hazard_without_residual": "قيّم الخطر المتبقي لـ {at}.",
@@ -4212,7 +4212,7 @@
       "close": "إغلاق",
       "selfApproval": "أنت ضمن هذا التقييم، ولا يوجد معتمد آخر في المشروع: سيُسجَّل الاعتماد كاعتماد ذاتي.",
       "olderMatrix": "قُيِّم على إصدار المصفوفة {version} (الحالي: {current}).",
-      "summary": "المخاطر حسب الفئة",
+      "summary": "مصادر الخطر حسب الفئة",
       "band": "الفئة",
       "initial": "الأولي",
       "residual": "المتبقي",
@@ -4228,10 +4228,10 @@
       },
       "kindLabel": {
         "step": "خطوة:",
-        "hazard": "خطر:",
+        "hazard": "مصدر خطر:",
         "control": "ضابط:"
       },
-      "noteRequired": "ملاحظة الاعتماد (مطلوبة لخطر متبقٍّ مرتفع)",
+      "noteRequired": "ملاحظة الاعتماد (مطلوبة لخطر متبقٍّ عالٍ)",
       "note": "ملاحظة الاعتماد (اختيارية)"
     },
     "raise": {
@@ -4242,10 +4242,10 @@
       "dueOn": "تاريخ الاستحقاق"
     },
     "settings": {
-      "title": "أنواع المخاطر",
-      "add": "إضافة نوع خطر",
-      "edit": "تعديل نوع الخطر",
-      "intro": "أنواع المخاطر التي يختار منها المستخدمون عند تحديد المخاطر في تقييم المخاطر.",
+      "title": "أنواع مصادر الخطر",
+      "add": "إضافة نوع مصدر خطر",
+      "edit": "تعديل نوع مصدر الخطر",
+      "intro": "أنواع مصادر الخطر التي يختار منها المستخدمون عند تحديد مصادر الخطر في تقييم المخاطر.",
       "inactive": "غير مستخدم",
       "inUse": "مستخدم",
       "moveUp": "تحريك لأعلى",
@@ -4491,7 +4491,7 @@
       "nearbyHint": "معتمدة أو سارية في نفس المنطقة وأوقات متداخلة.",
       "nearbyCount": "{count} تصاريح أخرى في هذه المنطقة في نفس الوقت",
       "actions": "الإجراءات",
-      "actionVoided": "ملغى",
+      "actionVoided": "مُبطَل",
       "comments": "التعليقات",
       "commentsLocked": "التعليقات مغلقة على هذا التصريح.",
       "history": "السجل",
@@ -4981,7 +4981,7 @@
         "returned_to_stock": "إرجاع إلى المخزون",
         "written_off": "شطب",
         "adjusted": "تعديل",
-        "void_reversal": "صرف ملغى"
+        "void_reversal": "صرف مُبطَل"
       }
     },
     "issued": {
@@ -5012,7 +5012,7 @@
         "returned": "مُرجَعة",
         "lost": "مفقودة",
         "replaced": "مُستبدَلة",
-        "voided": "ملغاة"
+        "voided": "مُبطَلة"
       }
     },
     "issue": {
@@ -5095,7 +5095,7 @@
       "chain": "صرف سابق: {count}",
       "return": "إرجاع",
       "replace": "استبدال",
-      "void": "إلغاء",
+      "void": "إبطال",
       "returnTitle": "إرجاع قطعة",
       "condition": "الحالة",
       "backToStock": "تعود إلى المخزون.",
@@ -5106,7 +5106,7 @@
       "replaceTitle": "استبدال قطعة",
       "newSize": "المقاس الجديد",
       "returnOld": "أعد القطعة القديمة إلى المخزون",
-      "voidTitle": "إلغاء هذا الصرف؟",
+      "voidTitle": "إبطال هذا الصرف؟",
       "voidNote": "استخدم هذا فقط لصرف سُجّل خطأً. تعود الكمية إلى المخزون.",
       "signFirst": "يجب أن يوقّع العامل داخل المربع أولًا.",
       "workerSigns": "{name}، وقّع هنا"
@@ -5288,7 +5288,7 @@
     "holds": {
       "banner": "لا تستخدمها",
       "kind": {
-        "failed_inspection": "رسبت في التفتيش",
+        "failed_inspection": "لم تجتز التفتيش",
         "reported_unsafe": "بلاغ بأنها غير آمنة"
       },
       "release": "إعادة إلى الخدمة",
@@ -5318,7 +5318,7 @@
       "needsAny": "أعد تفتيشها أولًا واعتمد التفتيش.",
       "needsEither": "أعد تفتيشها أو سجل إصلاحها أولًا.",
       "inspect": "بدء التفتيش",
-      "openFindings": "{count, plural, one {لا تزال ملاحظة واحدة} two {لا تزال ملاحظتان} few {لا تزال # ملاحظات} many {لا تزال # ملاحظة} other {لا تزال # ملاحظة}} من التفتيش الراسب مفتوحة.",
+      "openFindings": "{count, plural, one {لا تزال ملاحظة واحدة} two {لا تزال ملاحظتان} few {لا تزال # ملاحظات} many {لا تزال # ملاحظة} other {لا تزال # ملاحظة}} من التفتيش الذي لم يُجتز مفتوحة.",
       "note": "ما الذي تم فحصه أو إصلاحه؟",
       "missing": "اختر ما يثبت أنها آمنة واكتب ملاحظة من 5 أحرف على الأقل."
     },
@@ -5371,8 +5371,8 @@
       "title": "الشهادات",
       "add": "إضافة شهادة",
       "renew": "تجديد",
-      "void": "إلغاء",
-      "voided": "ملغاة",
+      "void": "إبطال",
+      "voided": "مُبطَلة",
       "replaced": "استُبدلت",
       "menu": "إجراءات الشهادة",
       "none": "لا توجد شهادات.",
@@ -5403,8 +5403,8 @@
       "add": "إضافة سجل",
       "none": "لا توجد صيانة مسجلة.",
       "menu": "إجراءات السجل",
-      "void": "إلغاء",
-      "voided": "ملغى",
+      "void": "إبطال",
+      "voided": "مُبطَل",
       "kind": {
         "preventive": "وقائية",
         "repair": "إصلاح",
@@ -5421,11 +5421,11 @@
       "incomplete": "أدخل ما تم عمله (5 أحرف على الأقل) ومن نفذه والتاريخ."
     },
     "void": {
-      "certificate": "إلغاء هذه الشهادة؟",
-      "maintenance": "إلغاء هذا السجل؟",
+      "certificate": "إبطال هذه الشهادة؟",
+      "maintenance": "إبطال هذا السجل؟",
       "meaning": "يبقى في السجل مع السبب الذي تكتبه.",
       "reason": "السبب",
-      "submit": "إلغاء السجل",
+      "submit": "إبطال السجل",
       "missing": "اكتب سببًا من 5 أحرف على الأقل."
     },
     "inspections": {
@@ -5476,7 +5476,7 @@
     "overview": {
       "title": "البيئة",
       "retry": "حاول مرة أخرى",
-      "reportObservation": "الإبلاغ عن خطر بيئي",
+      "reportObservation": "الإبلاغ عن مصدر خطر بيئي",
       "reportSpill": "الإبلاغ عن انسكاب",
       "recordWaste": "تسجيل نفايات",
       "counts": {
@@ -5509,7 +5509,7 @@
       "proofMissing": "إثبات التخلص ناقص",
       "hazardous": "خطرة",
       "notHazardous": "غير خطرة",
-      "voided": "ملغى",
+      "voided": "مُبطَل",
       "search": "ابحث بالرقم أو الناقل أو المستند",
       "filters": "عوامل التصفية",
       "from": "من",
@@ -5517,16 +5517,16 @@
       "anyType": "أي نوع",
       "anyTreatment": "أي معالجة",
       "anyHazard": "خطرة أو غير خطرة",
-      "showVoided": "إظهار الملغاة",
+      "showVoided": "إظهار المُبطَلة",
       "empty": "لا توجد سجلات نفايات مطابقة.",
       "totals": "الإجمالي",
       "more": "تحميل المزيد",
-      "voidedBy": "ألغاه {name} في {date}: {reason}",
+      "voidedBy": "أبطله {name} في {date}: {reason}",
       "fileFailed": "حُفظ السجل ولم يُحفظ ملفه. أضف الملف مرة أخرى.",
       "raiseAction": "إنشاء إجراء",
-      "void": "إلغاء السجل",
-      "voidTitle": "إلغاء السجل {ref}",
-      "voidMeaning": "يبقى السجل ظاهرًا كملغى ولا يُحتسب في الإجماليات. لا يمكن التراجع عن ذلك.",
+      "void": "إبطال السجل",
+      "voidTitle": "إبطال السجل {ref}",
+      "voidMeaning": "يبقى السجل ظاهرًا كمُبطَل ولا يُحتسب في الإجماليات. لا يمكن التراجع عن ذلك.",
       "reason": "السبب",
       "reasonMissing": "أدخل سببًا من 5 أحرف على الأقل.",
       "recorded": "سُجل",
@@ -5593,7 +5593,7 @@
           "hazardous": "تتطلب النفايات الخطرة الناقل والوجهة ورقم المستند."
         }
       },
-      "locked": "لا يمكن تعديل هذا السجل بعد مرور أكثر من {days} يومًا. إن كان خاطئًا فألغه وسجّله من جديد.",
+      "locked": "لا يمكن تعديل هذا السجل بعد مرور أكثر من {days} يومًا. إن كان خاطئًا فأبطله وسجّله من جديد.",
       "date": "تاريخ النقل",
       "hazardousFilter": "الخطورة"
     },
@@ -6240,7 +6240,7 @@
       "person": "شخص كهذا"
     },
     "ended": {
-      "voided": "ملغى",
+      "voided": "مُبطَل",
       "cancelled": "ملغى",
       "rejected": "مرفوض",
       "retired": "خارج الاستخدام"
@@ -6497,12 +6497,12 @@
   "dashboard": {
     "projectTitle": "لوحة معلومات المشروع",
     "needsYou": "بانتظارك الآن",
-    "nothing": "لا شيء يحتاج إلى انتباهك اليوم.",
+    "nothing": "لا شيء يحتاج إلى متابعتك اليوم.",
     "today": "اليوم في مشاريعي",
     "todayOne": "اليوم في مشروعي",
     "byProject": "حسب المشروع",
     "allProjects": "عرض كل المشاريع ({count})",
-    "attention": "يحتاج إلى انتباه",
+    "attention": "يحتاج إلى متابعة",
     "nothingOverdue": "لا شيء متأخر.",
     "now": "الآن",
     "upcoming": "خلال الأيام السبعة القادمة",
@@ -6513,7 +6513,7 @@
     "noActivity": "لا توجد أنشطة بعد.",
     "updated": "الأرقام بتاريخ",
     "refresh": "تحديث",
-    "needsAttention": "يحتاج إلى انتباه",
+    "needsAttention": "يحتاج إلى متابعة",
     "notShown": "غير معروض لك",
     "offline": "تحتاج الأرقام إلى اتصال.",
     "failed": "تعذّر تحميل الأرقام.",
@@ -6559,7 +6559,7 @@
       "workforce_attention": "عمال يحتاجون إلى متابعة",
       "permits_in_force": "تصاريح سارية",
       "permits_pending": "تصاريح قيد الانتظار",
-      "open_hazards": "مخاطر مفتوحة",
+      "open_hazards": "مصادر خطر مفتوحة",
       "open_incidents": "حوادث مفتوحة",
       "inspections_today": "عمليات تفتيش مخططة اليوم",
       "open_actions": "إجراءات مفتوحة",
@@ -6595,7 +6595,7 @@
       "showTable": "عرض كجدول",
       "showChart": "عرض كرسم بياني",
       "series": {
-        "hazard": "مخاطر",
+        "hazard": "مصادر خطر",
         "near_miss": "حوادث وشيكة",
         "incident": "حوادث",
         "raised": "مُنشأة",
@@ -6696,7 +6696,7 @@
       "inspections_findings": "ما كشفته عمليات التفتيش، والبنود الأكثر عدم مطابقة.",
       "permits_summary": "التصاريح حسب الفئة، ومدة انتظار كل خطوة اعتماد.",
       "permits_register": "كل تصاريح الفترة، لأغراض التدقيق.",
-      "safety_events_summary": "المخاطر والحوادث الوشيكة والحوادث حسب الشهر والخطورة والسبب.",
+      "safety_events_summary": "مصادر الخطر والحوادث الوشيكة والحوادث حسب الشهر والخطورة والسبب.",
       "safety_events_register": "كل أحداث الفترة، حدث في كل صف.",
       "actions_summary": "الإجراءات المُنشأة والمغلقة والمتأخرة، وسرعة إغلاقها.",
       "actions_register": "الإجراءات المفتوحة أو المتأخرة أو المغلقة، إجراء في كل صف.",

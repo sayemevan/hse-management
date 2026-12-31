@@ -361,12 +361,15 @@ All Arabic texts of the sprint were read beside the English: files, labels and t
 
 A native speaker who knows the trade hasn't read them yet.
 
-**For the PO to decide.** These words are used in the whole app, so nothing was changed:
+**Five words changed in the whole app**, approved by the PO on 2026-12-31:
 
-| Question | Now | Proposal |
+| Meaning | Before | Now |
 | --- | --- | --- |
-| Hazard and risk | Both خطر, plural المخاطر | Hazard: مصدر خطر, plural مصادر الخطر |
-| Voided and cancelled | Both ملغى | Voided: مُبطَل |
-| High | عالية for actions and events, مرتفع for risks | عالٍ / عالية everywhere |
-| An inspection that failed its score | راسب, as in a school exam | لم يجتز |
-| Needs attention | يحتاج إلى انتباه on the dashboard, يحتاج إلى متابعة for people | يحتاج إلى متابعة everywhere |
+| Hazard | خطر, plural المخاطر | مصدر خطر, plural مصادر الخطر |
+| Voided | ملغى | مُبطَل; the button "Void" is إبطال |
+| High, for a risk | مرتفع | عالٍ (عالية for severity and priority, as before) |
+| An inspection that failed its score | راسب | لم يجتز |
+| Needs attention | انتباه or متابعة | يحتاج إلى متابعة |
+
+- Unchanged on purpose: خطر where the English says risk, ملغى for cancelled, خطرة for hazardous waste, and تحليل مخاطر العمل, the usual name of a JHA.
+- The event type Hazard, the band High and the starter checklist are copied into a company when it is created. A company created before this change keeps the old words there.

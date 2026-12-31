@@ -50,7 +50,7 @@ export const RISK_LIMITS = {
 const BAND_LABELS: Record<RiskBandKey, RiskText> = {
   low: { en: "Low", ar: "منخفض" },
   medium: { en: "Medium", ar: "متوسط" },
-  high: { en: "High", ar: "مرتفع" },
+  high: { en: "High", ar: "عالٍ" },
   critical: { en: "Critical", ar: "حرج" },
 };
 

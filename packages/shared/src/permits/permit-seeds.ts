@@ -401,7 +401,7 @@ export const SEED_PERMIT_TEMPLATES: readonly SeedPermitTemplate[] = [
     name: t("Excavation", "الحفريات"),
     description: t(
       "Digging, trenching and ground breaking where services or collapse are a hazard.",
-      "الحفر وفتح الخنادق وكسر الأرض حيث تشكل الخدمات أو الانهيار خطرًا.",
+      "الحفر وفتح الخنادق وكسر الأرض حيث تشكل الخدمات أو الانهيار مصدر خطر.",
     ),
     content: content({
       fields: [number("depth", t("Depth", "العمق"), "m")],

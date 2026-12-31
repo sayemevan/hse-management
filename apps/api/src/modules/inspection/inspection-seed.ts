@@ -42,7 +42,7 @@ const SECTIONS: readonly { title: LocalizedText; items: readonly Item[] }[] = [
       ['Walkways clear', 'الممرات خالية من العوائق'],
       ['Materials stored safely', 'المواد مخزنة بأمان'],
       ['Waste segregated and removed', 'النفايات مفرزة ومزالة'],
-      ['No trip hazards', 'لا توجد مخاطر تعثر'],
+      ['No trip hazards', 'لا توجد مصادر خطر للتعثر'],
     ],
   },
   {
@@ -97,7 +97,7 @@ export function starterContent(newId: () => string): TemplateContent {
   return {
     description: {
       en: 'A daily walk-round of the site covering the main hazards.',
-      ar: 'جولة يومية في الموقع تغطي المخاطر الرئيسية.',
+      ar: 'جولة يومية في الموقع تغطي مصادر الخطر الرئيسية.',
     },
     results: ['pass', 'fail', 'not_applicable'],
     scoring: { method: 'percentage', passMark: 85 },

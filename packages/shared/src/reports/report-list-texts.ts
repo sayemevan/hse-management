@@ -67,7 +67,7 @@ export const LIST_TEXTS = {
   inspectionsPerMonth: ['Planned and submitted per month', 'المخططة والمُرسلة شهريًا'],
   planned: ['Planned', 'مخططة'],
   passed: ['Passed', 'ناجحة'],
-  failed: ['Failed', 'راسبة'],
+  failed: ['Failed', 'لم تجتز'],
   byInspector: ['By inspector', 'حسب المفتش'],
   assigned: ['Assigned', 'المسندة'],
   sentBack: ['Sent back', 'أُعيدت'],
@@ -118,7 +118,7 @@ export const LIST_TEXTS = {
   // Safety events
   eventSummary: ['Safety event summary', 'ملخص أحداث السلامة'],
   eventRegister: ['Safety event register', 'سجل أحداث السلامة'],
-  hazards: ['Hazards', 'المخاطر'],
+  hazards: ['Hazards', 'مصادر الخطر'],
   nearMisses: ['Near misses', 'الحوادث الوشيكة'],
   incidents: ['Incidents', 'الحوادث'],
   criticalHigh: ['Critical and High', 'حرجة وعالية'],
@@ -126,7 +126,7 @@ export const LIST_TEXTS = {
   overdueInvestigations: ['Overdue investigations', 'تحقيقات متأخرة'],
   readingNumbers: [
     'Reading the numbers: more reported hazards and near misses can mean better reporting, not worse safety.',
-    'قراءة الأرقام: قد تعني زيادة البلاغات عن المخاطر والحوادث الوشيكة إبلاغًا أفضل، لا سلامة أسوأ.',
+    'قراءة الأرقام: قد تعني زيادة البلاغات عن مصادر الخطر والحوادث الوشيكة إبلاغًا أفضل، لا سلامة أسوأ.',
   ],
   notReviewed: [
     'Severity is the reviewed one, or the reported one until the review. Not reviewed yet: {count}.',
@@ -226,7 +226,7 @@ export const LIST_TEXTS = {
   reviewValid: ['Valid', 'ساري'],
   reviewSoon: ['Review due within 30 days', 'تحين مراجعته خلال 30 يومًا'],
   reviewOverdue: ['Past its review date', 'تجاوز موعد المراجعة'],
-  highResidual: ['High and Critical remaining risk', 'خطر متبقٍ مرتفع وحرج'],
+  highResidual: ['High and Critical remaining risk', 'خطر متبقٍّ عالٍ وحرج'],
   remainingRisk: ['Remaining risk', 'الخطر المتبقي'],
   notRated: ['Not rated', 'غير مُقيَّم'],
 
@@ -248,7 +248,7 @@ export const LIST_TEXTS = {
   viewCurrentPermits: ['Current and recent permits', 'التصاريح الحالية والحديثة'],
   noProject: ['On no project', 'ليست في أي مشروع'],
   onlyMine: ['Only mine', 'الخاصة بي فقط'],
-  withVoided: ['With voided records', 'مع السجلات الملغاة'],
+  withVoided: ['With voided records', 'مع السجلات المُبطَلة'],
   withCancelled: ['With cancelled records', 'مع السجلات الملغاة'],
   withOlder: ['With older and ended records', 'مع السجلات الأقدم والمنتهية'],
   ownerNoAccess: ['Owner has no access', 'المسؤول ليس لديه صلاحية'],

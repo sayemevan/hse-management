@@ -271,7 +271,7 @@ export const SEED_EVENT_TYPES: readonly SeedEventType[] = [
   {
     key: "hazard",
     en: "Hazard",
-    ar: "خطر",
+    ar: "مصدر خطر",
     family: "hazard",
     investigation: "by_severity",
     minSeverity: null,

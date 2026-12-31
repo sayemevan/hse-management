@@ -136,12 +136,12 @@ describe("O-177 time rules, T-91 numbers, T-90 labels", () => {
   it("renders the outbox label in the reader language", () => {
     const label = outboxLabel({
       typeNameEn: "Hazard",
-      typeNameAr: "خطر",
+      typeNameAr: "مصدر خطر",
       reference: null,
       title: "Open trench",
     });
     expect(displayLabel(label, "en")).toBe("Hazard · Open trench");
-    expect(displayLabel(label, "ar-SA")).toBe("خطر · Open trench");
+    expect(displayLabel(label, "ar-SA")).toBe("مصدر خطر · Open trench");
     const numbered = outboxLabel({
       typeNameEn: "Hazard",
       typeNameAr: null,
