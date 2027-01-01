@@ -175,6 +175,32 @@ export async function refreshProjectPack(
   });
 }
 
+/**
+ * For a form that is open: shows the pack on the device at once, then, online, the server's
+ * current one, so a place added a moment ago can be chosen. Returns a function that stops it.
+ */
+export function showProjectPack(
+  userId: string,
+  projectId: string,
+  online: boolean,
+  show: (pack: OfflinePackDto | null) => void,
+): () => void {
+  let stopped = false;
+  const showStored = async () => {
+    const row = await readReference<OfflinePackDto>(userId, 'project-pack', projectId);
+    if (!stopped) show(row?.data ?? null);
+  };
+  void (async () => {
+    await showStored();
+    if (!online || stopped) return;
+    await refreshProjectPack(userId, projectId, { force: true });
+    await showStored();
+  })().catch(() => undefined);
+  return () => {
+    stopped = true;
+  };
+}
+
 const projectPacks = () => referencePacks().filter((pack) => pack.scope === 'project');
 
 /** T-72: the packs business modules registered for a project; the old copy stays when one fails. */

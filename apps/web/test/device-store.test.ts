@@ -1,9 +1,9 @@
 import { OFFLINE_LIMITS } from '@hse/shared';
 import { IDBFactory } from 'fake-indexeddb';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { deviceStore, resetDeviceStore, writeMeta } from '../src/modules/offline/device-store';
-import { projectsToKeep, usableOfflineProfile } from '../src/modules/offline/offline-profile';
+import { deviceStore, readReference, resetDeviceStore, writeMeta, writeReference } from '../src/modules/offline/device-store';
+import { projectsToKeep, showProjectPack, usableOfflineProfile } from '../src/modules/offline/offline-profile';
 import {
   discard,
   discardAll,
@@ -15,6 +15,11 @@ import {
   readBlob,
 } from '../src/modules/offline/outbox';
 import { targetSize } from '../src/modules/offline/photo';
+
+vi.mock('@/modules/auth/auth-session', () => ({
+  syncAccessToken: async () => 'token',
+  authorizedRequest: vi.fn(),
+}));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -131,5 +136,61 @@ describe('photo size (T-74)', () => {
     expect(targetSize(4000, 3000)).toEqual({ width: 2560, height: 1920 });
     expect(targetSize(3000, 4000)).toEqual({ width: 1920, height: 2560 });
     expect(targetSize(1200, 800)).toEqual({ width: 1200, height: 800 });
+  });
+});
+
+describe('the project pack of an open form (PLT-26)', () => {
+  const packWith = (...areas: string[]) => ({
+    project: { id: 'p1', code: 'P1', name: 'One', status: 'active' },
+    places: { areas: areas.map((name) => ({ id: name, name, active: true, children: [] })) },
+    members: [],
+    generatedAt: 1,
+  });
+  const store = (data: unknown) =>
+    writeReference({ userId: 'u1', packKey: 'project-pack', scopeId: 'p1', data, etag: '"old"', fetchedAt: Date.now() });
+  const names = (show: ReturnType<typeof vi.fn>) =>
+    show.mock.calls.map(([pack]) => pack?.places.areas.map((a: { name: string }) => a.name) ?? null);
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the stored pack, then an area added since, however fresh the stored pack is', async () => {
+    await store(packWith('Block A'));
+    const fetched = vi.fn(async () => Response.json({ data: packWith('Block A', 'Block B') }, { headers: { ETag: '"new"' } }));
+    vi.stubGlobal('fetch', fetched);
+    const show = vi.fn();
+    showProjectPack('u1', 'p1', true, show);
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(2));
+    expect(names(show)).toEqual([['Block A'], ['Block A', 'Block B']]);
+    expect(fetched.mock.calls[0]).toMatchObject([
+      expect.stringContaining('/projects/p1/offline-pack'),
+      { headers: { 'if-none-match': '"old"' } },
+    ]);
+    expect((await readReference('u1', 'project-pack', 'p1'))?.etag).toBe('"new"');
+  });
+
+  it('keeps the stored pack when the server cannot be reached, and never asks offline', async () => {
+    await store(packWith('Block A'));
+    const failing = vi.fn(async () => Promise.reject(new TypeError('network')));
+    vi.stubGlobal('fetch', failing);
+    const show = vi.fn();
+    showProjectPack('u1', 'p1', true, show);
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(2));
+    expect(names(show)).toEqual([['Block A'], ['Block A']]);
+    showProjectPack('u1', 'p1', false, show);
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(3));
+    expect(failing).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows nothing more once the form moved on to another project', async () => {
+    await store(packWith('Block A'));
+    let answer: (response: Response) => void = () => undefined;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))));
+    const show = vi.fn();
+    const stop = showProjectPack('u1', 'p1', true, show);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    stop();
+    answer(Response.json({ data: packWith('Block B') }));
+    await vi.waitFor(async () => expect((await readReference<ReturnType<typeof packWith>>('u1', 'project-pack', 'p1'))?.data.places.areas[0]?.name).toBe('Block B'));
+    expect(show).toHaveBeenCalledTimes(1);
   });
 });

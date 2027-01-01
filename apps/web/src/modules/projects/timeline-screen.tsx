@@ -2,7 +2,6 @@
 
 import {
   PROJECT_ACTIVITY_GROUPS,
-  ACTIVITY_LONG_VALUE,
   type ActivityEntryDto,
   type ActivityGroup,
   localized,
@@ -21,6 +20,7 @@ import { cn } from '@/utils/cn';
 
 import { usePositionName, useRecordLabel } from '@/modules/workforce/workforce-ui';
 
+import { changeValue, shownFields } from './activity-change';
 import { useCurrentProject } from './project-context';
 import { projectContextService } from './structure.service';
 
@@ -75,7 +75,11 @@ export function useActivitySentence() {
         position: s.positionName
           ? positionName({ id: '', name: s.positionName, seedKey: s.positionKey ?? null })
           : '',
-        status: s.status ? workforceStatus(s.status as 'active') : '',
+        // Safety event snapshots also carry a status: what was saved, not the status of a worker.
+        status:
+          s.status && entry.action.startsWith('workforce.')
+            ? workforceStatus(s.status as 'active')
+            : '',
         record: s.recordKind
           ? recordLabel({
               kind: s.recordKind as 'training',
@@ -354,21 +358,38 @@ export function TimelineDays({
 function Changes({ entry }: { entry: ActivityEntryDto }) {
   const t = useTranslations('timeline');
   const fields = useTranslations('timeline.fields');
+  const texts = useTranslations();
+  const { dateTime, calendarDate } = useDateFormat();
   if (!entry.changes || entry.action === 'project.created') return null;
-  const keys = Object.keys(entry.changes.after).filter(
-    (key) => key !== 'note' || entry.changes?.after.note,
-  );
+  const { before, after } = entry.changes;
+  const keys = shownFields(after);
   if (keys.length === 0) return null;
-  const show = (value: unknown) =>
-    value === null || value === undefined || value === ''
-      ? '—'
-      : value === ACTIVITY_LONG_VALUE
-        ? t('longValue')
-        : ltr(
-            typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
-              ? String(value)
-              : JSON.stringify(value),
-          );
+  const show = (key: string, raw: unknown): string => {
+    const value = changeValue(entry.action, key, raw);
+    switch (value.kind) {
+      case 'empty':
+        return '—';
+      case 'long':
+        return t('longValue');
+      case 'opaque':
+        return t('opaqueValue');
+      case 'boolean':
+        return t(value.value ? 'yes' : 'no');
+      case 'day':
+        return ltr(calendarDate(value.value));
+      case 'instant':
+        return ltr(dateTime(value.value));
+      case 'code': {
+        const path = value.path as 'projectStatus.active';
+        return texts.has(path) ? texts(path) : ltr(value.value);
+      }
+      case 'text':
+        return ltr(value.value);
+    }
+  };
+  /** Two ids or structures: "changed" says it all. */
+  const opaque = (key: string) =>
+    [before[key], after[key]].some((raw) => changeValue(entry.action, key, raw).kind === 'opaque');
   return (
     <details className="text-sm">
       <summary className="min-h-10 cursor-pointer font-medium text-primary">
@@ -381,10 +402,9 @@ function Changes({ entry }: { entry: ActivityEntryDto }) {
               {t('fieldLabel', { field: fields.has(key) ? fields(key as 'name') : key })}
             </dt>
             <dd>
-              {t('change', {
-                before: show(entry.changes?.before[key]),
-                after: show(entry.changes?.after[key]),
-              })}
+              {opaque(key)
+                ? t('opaqueValue')
+                : t('change', { before: show(key, before[key]), after: show(key, after[key]) })}
             </dd>
           </div>
         ))}

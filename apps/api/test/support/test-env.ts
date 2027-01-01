@@ -35,6 +35,7 @@ export async function startIntegrationEnv(): Promise<IntegrationEnv> {
     ...proxy.env,
     ...TEST_VARS,
     AUTH_RATE_LIMITER: allowAllRateLimiter,
+    SESSION_RATE_LIMITER: allowAllRateLimiter,
     JOBS: jobs.asQueue(),
   };
   return { env, jobs, mailbox: new Mailbox(env, jobs), dispose: () => proxy.dispose() };

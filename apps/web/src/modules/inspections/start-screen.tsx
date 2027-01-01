@@ -29,8 +29,7 @@ import { useAuth } from '@/modules/auth/auth-provider';
 import { authorizedRequest } from '@/modules/auth/auth-session';
 import { readEquipmentPack } from '@/modules/equipment/equipment-offline';
 import { AvailabilityBadge } from '@/modules/equipment/equipment-ui';
-import { readReference } from '@/modules/offline/device-store';
-import { refreshModulePacks, refreshProjectPack, storedProfile } from '@/modules/offline/offline-profile';
+import { refreshModulePacks, showProjectPack, storedProfile } from '@/modules/offline/offline-profile';
 import { useSync } from '@/modules/offline/sync-provider';
 import { useCompany } from '@/modules/tenant/tenant-provider';
 
@@ -101,19 +100,27 @@ export function StartInspectionScreen() {
 
   useEffect(() => {
     if (!user || !projectId) return;
+    return showProjectPack(user.id, projectId, online, setPack);
+  }, [user, projectId, online]);
+
+  useEffect(() => {
+    if (!user || !projectId) return;
+    let stopped = false;
     void (async () => {
-      if (online) {
-        await refreshProjectPack(user.id, projectId, {});
-        await refreshModulePacks(user.id, projectId, { force: true });
-      }
-      const row = await readReference<OfflinePackDto>(user.id, 'project-pack', projectId);
+      if (online) await refreshModulePacks(user.id, projectId, { force: true });
       const items = (await readEquipmentPack(user.id, projectId))?.items ?? [];
       const linked = items.find((e) => e.id === asked);
-      setPack(row?.data ?? null);
+      if (stopped) return;
       setEquipment(items);
-      setAreaId(linked?.place.areaId ?? '');
-      setLocationId(linked?.place.locationId ?? '');
+      // Without a linked item, keep the area: it may have been chosen while this was loading.
+      if (linked) {
+        setAreaId(linked.place.areaId ?? '');
+        setLocationId(linked.place.locationId ?? '');
+      }
     })();
+    return () => {
+      stopped = true;
+    };
   }, [user, projectId, online, asked]);
 
   if (!user || projects === null) {
@@ -185,7 +192,7 @@ export function StartInspectionScreen() {
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {projects.length === 0 ? <Alert tone="warning">{t('noProjects')}</Alert> : null}
       <FormField id={projectFieldId} label={t('project')}>
-        <Select id={projectFieldId} value={projectId} onChange={(e) => { setProjectId(e.target.value); setEquipmentId(''); }}>
+        <Select id={projectFieldId} value={projectId} onChange={(e) => { setProjectId(e.target.value); setEquipmentId(''); setAreaId(''); setLocationId(''); }}>
           <option value="">{t('chooseProject')}</option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>

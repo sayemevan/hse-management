@@ -174,50 +174,45 @@ export class TemplateService {
     const statements: Statement[] = SEED_CATEGORIES.map((category, index) => {
       const id = generateId();
       categoryIds.set(category.key, id);
-      return this.db
-        .insert(inspectionCategory)
-        .values({
-          id,
-          companyId: tenant.id,
-          nameEn: category.en,
-          nameAr: category.ar,
-          nameKeyEn: nameKey(category.en),
-          nameKeyAr: nameKey(category.ar),
-          position: index + 1,
-          active: true,
-          seedKey: category.key,
-          createdAt: now,
-          createdBy: null,
-          updatedAt: now,
-          updatedBy: null,
-        })
-        .onConflictDoNothing();
+      // A conflict must fail the whole batch: the template below refers to these ids.
+      return this.db.insert(inspectionCategory).values({
+        id,
+        companyId: tenant.id,
+        nameEn: category.en,
+        nameAr: category.ar,
+        nameKeyEn: nameKey(category.en),
+        nameKeyAr: nameKey(category.ar),
+        position: index + 1,
+        active: true,
+        seedKey: category.key,
+        createdAt: now,
+        createdBy: null,
+        updatedAt: now,
+        updatedBy: null,
+      });
     });
     const templateId = generateId();
     const versionId = generateId();
     const content = starterContent(generateId);
     statements.push(
-      this.db
-        .insert(inspectionTemplate)
-        .values({
-          id: templateId,
-          companyId: tenant.id,
-          categoryId: categoryIds.get(STARTER_TEMPLATE.categoryKey) ?? '',
-          nameEn: STARTER_TEMPLATE.nameEn,
-          nameAr: STARTER_TEMPLATE.nameAr,
-          nameKeyEn: nameKey(STARTER_TEMPLATE.nameEn),
-          nameKeyAr: nameKey(STARTER_TEMPLATE.nameAr),
-          status: 'active',
-          currentVersionId: versionId,
-          retiredAt: null,
-          retiredBy: null,
-          seedKey: STARTER_TEMPLATE.key,
-          createdAt: now,
-          createdBy: null,
-          updatedAt: now,
-          updatedBy: null,
-        })
-        .onConflictDoNothing(),
+      this.db.insert(inspectionTemplate).values({
+        id: templateId,
+        companyId: tenant.id,
+        categoryId: categoryIds.get(STARTER_TEMPLATE.categoryKey) ?? '',
+        nameEn: STARTER_TEMPLATE.nameEn,
+        nameAr: STARTER_TEMPLATE.nameAr,
+        nameKeyEn: nameKey(STARTER_TEMPLATE.nameEn),
+        nameKeyAr: nameKey(STARTER_TEMPLATE.nameAr),
+        status: 'active',
+        currentVersionId: versionId,
+        retiredAt: null,
+        retiredBy: null,
+        seedKey: STARTER_TEMPLATE.key,
+        createdAt: now,
+        createdBy: null,
+        updatedAt: now,
+        updatedBy: null,
+      }),
       this.db.insert(inspectionTemplateVersion).values({
         id: versionId,
         companyId: tenant.id,

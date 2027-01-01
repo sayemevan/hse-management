@@ -49,7 +49,7 @@ export const authRoutes = new Hono<AppEnv>()
   .post(
     '/refresh',
     requireSameOrigin(),
-    rateLimitByIp('AUTH_RATE_LIMITER', 'refresh'),
+    rateLimitByIp('SESSION_RATE_LIMITER', 'refresh'),
     async (c) => {
       const token = readRefreshCookie(c);
       if (!token) throw new SessionExpiredError();

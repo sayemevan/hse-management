@@ -48,7 +48,7 @@ The system shall:
 6. Return an access token (15 minutes, configurable) in the response body and set the refresh token as an `HttpOnly; Secure; SameSite=Strict` cookie (T-1).
 7. Provide `POST /auth/refresh`, which validates the refresh cookie, checks the session is still valid and not idle-expired, **rotates** the refresh token, and returns a new access token. Reusing an already-rotated refresh token revokes the whole session (token theft detection).
 8. On every authenticated request, check the session row (T-2): revoked, idle-expired or absolute-expired sessions get 401; suspended users get 401 immediately.
-9. Apply per-IP rate limiting to `/auth/login` and `/auth/refresh` (T-7).
+9. Apply per-IP rate limiting to `/auth/login` (10 a minute) and `/auth/refresh` (300 a minute, on its own limiter: every page load refreshes, and an office shares one IP address) (T-7). When a refresh is limited, the web app waits and tries again; it never shows the sign-in page for it.
 10. Provide `GET /auth/me` returning the signed-in user's profile and role assignments (full permissions arrive with Sprint 5).
 
 ## Validation Rules

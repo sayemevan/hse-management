@@ -43,7 +43,7 @@ A pack is registered with `registerReferencePack({ key, scope: 'user' | 'project
 
 Sprint 10 adds inspection templates; Sprint 11 hazard categories.
 
-**Which projects are kept:** the user's **pinned** projects for offline (a "Keep on this device" switch on the project page) plus the last **3 projects opened**, at most **10**. Packs refresh when the app is online and a pack is older than its `maxAgeHours` (default 12 h), when the user opens the project, and from **Refresh offline data** in the sync centre.
+**Which projects are kept:** the user's **pinned** projects for offline (a "Keep on this device" switch on the project page) plus the last **3 projects opened**, at most **10**. Packs refresh when the app is online and a pack is older than its `maxAgeHours` (default 12 h), when the user opens the project, and from **Refresh offline data** in the sync centre. The report and start-inspection forms show the stored pack at once and, online, always ask the server for the current one.
 
 ## Actors
 

@@ -17,7 +17,7 @@ import { forgetOfflineSession, usableOfflineProfile } from '@/modules/offline/of
 
 import { forgetSearches } from '@/modules/search/recent-searches';
 
-import { clearAccessToken, onSessionEnded, refreshAccessToken } from './auth-session';
+import { clearAccessToken, onSessionEnded, refreshAccessToken, restoreAccessToken } from './auth-session';
 import { authService } from './auth.service';
 
 export type AuthStatus = 'loading' | 'signed-out' | 'signed-in' | 'expired';
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const effect = { cancelled: false };
     void (async () => {
       try {
-        const restored = (await refreshAccessToken()) ? await authService.me() : null;
+        const restored = (await restoreAccessToken()) ? await authService.me() : null;
         if (effect.cancelled) return;
         setUserState(restored);
         setStatus(restored ? 'signed-in' : 'signed-out');

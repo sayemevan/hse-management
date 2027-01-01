@@ -32,9 +32,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/modules/auth/auth-provider";
 import { authorizedRequest } from "@/modules/auth/auth-session";
-import { readReference } from "@/modules/offline/device-store";
 import {
-  refreshProjectPack,
+  showProjectPack,
   storedProfile,
 } from "@/modules/offline/offline-profile";
 import { type CompressedPhoto, compressPhoto } from "@/modules/offline/photo";
@@ -105,6 +104,10 @@ export function ReportScreen() {
     action: useId(),
     damage: useId(),
     environment: useId(),
+    what: useId(),
+    spill: useId(),
+    severity: useId(),
+    people: useId(),
   };
   const [projects, setProjects] = useState<OfflineProjectDto[] | null>(null);
   const [settings, setSettings] = useState<SafetySettingsPackDto | null>(null);
@@ -189,15 +192,7 @@ export function ReportScreen() {
 
   useEffect(() => {
     if (!user || !projectId) return;
-    void (async () => {
-      if (online) await refreshProjectPack(user.id, projectId, {});
-      const row = await readReference<OfflinePackDto>(
-        user.id,
-        "project-pack",
-        projectId,
-      );
-      setPack(row?.data ?? null);
-    })();
+    return showProjectPack(user.id, projectId, online, setPack);
   }, [user, projectId, online]);
 
   const types = settings?.types ?? [];
@@ -281,41 +276,51 @@ export function ReportScreen() {
     ...(followUpOf ? { followUpOf } : {}),
   });
 
-  const validate = (): string | null => {
-    if (!project || !type) return t("required");
+  /** The first thing that is missing, and the field to go to. */
+  const validate = (): { message: string; field: string } | null => {
+    const problem = (field: string, message: string) => ({ field, message });
+    if (!project) return problem(ids.project, t("required"));
+    if (!type) return problem(ids.what, t("required"));
     if (title.trim().length < SAFETY_EVENT_LIMITS.titleMin)
-      return t("titleShort");
+      return problem(ids.title, t("titleShort"));
     if (description.trim().length < SAFETY_EVENT_LIMITS.descriptionMin)
-      return t("descriptionShort");
-    if (!severity) return t("severityRequired");
+      return problem(ids.description, t("descriptionShort"));
+    if (!severity) return problem(ids.severity, t("severityRequired"));
     if (!severityAtLeast(severity, type.minSeverity))
-      return t("severityMinimum", { level: ts(type.minSeverity ?? "low") });
-    if (type.areaRequired && !areaId) return t("areaRequired");
+      return problem(
+        ids.severity,
+        t("severityMinimum", { level: ts(type.minSeverity ?? "low") }),
+      );
+    if (type.areaRequired && !areaId)
+      return problem(ids.area, t("areaRequired"));
     if (
       type.family === "near_miss" &&
       potentialOutcome.trim().length < SAFETY_EVENT_LIMITS.potentialOutcomeMin
     ) {
-      return t("outcomeRequired");
+      return problem(ids.outcome, t("outcomeRequired"));
     }
     if (type.environmentKind === "spill" && "problem" in spillResult)
-      return tsp(`problems.${spillResult.problem}`);
+      return problem(ids.spill, tsp(`problems.${spillResult.problem}`));
     if (
       type.injuryDetails &&
       !people.some((p) => p.role === "injured" && p.name.trim())
     )
-      return t("injuredRequired");
+      return problem(ids.people, t("injuredRequired"));
     if (
       new Date(when).getTime() >
       Date.now() + SAFETY_EVENT_LIMITS.futureToleranceMs
     )
-      return t("future");
+      return problem(ids.when, t("future"));
     return null;
   };
 
   const send = async () => {
     const problem = validate();
     if (problem || !project || !type) {
-      setError(problem);
+      setError(problem?.message ?? t("required"));
+      const field = problem ? document.getElementById(problem.field) : null;
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
       return;
     }
     setSaving(true);
@@ -360,7 +365,7 @@ export function ReportScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-5 pb-28">
+    <div className="flex flex-col gap-5 pb-48">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       {!online ? <Alert tone="info">{t("offline")}</Alert> : null}
       {!online && serious ? (
@@ -392,7 +397,7 @@ export function ReportScreen() {
         </Select>
       </FormField>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset id={ids.what} tabIndex={-1} className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">{t("what")}</legend>
         <div className="grid grid-cols-3 gap-2">
           {SAFETY_EVENT_FAMILIES.map((f) => {
@@ -482,7 +487,9 @@ export function ReportScreen() {
             <p className="text-sm text-muted-foreground">{t("environmentHelp")}</p>
           ) : null}
           {environmentKind === "spill" ? (
-            <SpillFields value={spill} onChange={setSpill} />
+            <div id={ids.spill} tabIndex={-1}>
+              <SpillFields value={spill} onChange={setSpill} />
+            </div>
           ) : null}
           {family === "near_miss" ? (
             <FormField id={ids.outcome} label={t("couldHave")}>
@@ -587,7 +594,11 @@ export function ReportScreen() {
             ) : null}
           </div>
 
-          <fieldset className="flex flex-col gap-2">
+          <fieldset
+            id={ids.severity}
+            tabIndex={-1}
+            className="flex flex-col gap-2"
+          >
             <legend className="mb-2 text-sm font-medium">
               {family === "incident" ? t("howSerious") : t("howSeriousCould")}
             </legend>
@@ -667,7 +678,11 @@ export function ReportScreen() {
           ) : null}
 
           {family !== "hazard" ? (
-            <fieldset className="flex flex-col gap-3 rounded-xl border border-border p-3">
+            <fieldset
+              id={ids.people}
+              tabIndex={-1}
+              className="flex flex-col gap-3 rounded-xl border border-border p-3"
+            >
               <legend className="px-1 text-sm font-medium">
                 {type.injuryDetails ? tp("titleInjured") : tp("titleInvolved")}
               </legend>
@@ -966,23 +981,25 @@ export function ReportScreen() {
         </>
       ) : null}
 
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-border bg-background p-4">
-        <Button
-          className="flex-1"
-          disabled={saving || !type || !project}
-          onClick={() => void send()}
-        >
-          {saving ? <Spinner /> : null}
-          {t("send")}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={saving || !project}
-          onClick={() => void keepDraft()}
-        >
-          {t("saveDraft")}
-        </Button>
+      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-3 border-t border-border bg-background p-4">
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <div className="flex gap-2">
+          <Button
+            className="flex-1"
+            disabled={saving || !type || !project}
+            onClick={() => void send()}
+          >
+            {saving ? <Spinner /> : null}
+            {t("send")}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={saving || !project}
+            onClick={() => void keepDraft()}
+          >
+            {t("saveDraft")}
+          </Button>
+        </div>
       </div>
     </div>
   );

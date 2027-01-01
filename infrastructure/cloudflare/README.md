@@ -19,7 +19,8 @@ Resource inventory for the stack in ADR-001. Data residency is still an open que
 | `FILES`             | R2            | `hse-files`      | Attachments, photos, documents (metadata in D1)               |
 | `CACHE`             | KV            | —                | Settings, temporary data such as the tenant lookup cache      |
 | `JOBS`              | Queue         | `hse-jobs`       | Email sending (PLT-05); later notifications, images, reports  |
-| `AUTH_RATE_LIMITER` | Rate limiting | namespace `1001` | 10 requests / minute / IP for sign-in and token refresh (T-7) |
+| `AUTH_RATE_LIMITER` | Rate limiting | namespace `1001` | 10 requests / minute / IP for sign-in, registration, invitations and password reset (T-7) |
+| `SESSION_RATE_LIMITER` | Rate limiting | namespace `1002` | 300 requests / minute / IP for token refresh: one per page load, and an office shares one IP (T-7) |
 
 The API Worker is also the **queue consumer** for `hse-jobs` (batches of up to 10, 5 s batch timeout, 5 retries with backoff). Each email message is sent through Resend and recorded in `email_outbox`.
 

@@ -68,12 +68,18 @@
   "images": { "binding": "IMAGES" },
   // PDFs outside development need Browser Run: "browser": { "binding": "BROWSER" }. It is added
   // after its test at Cloudflare (docs/stories/sprint-18/PDF_SPIKE_RESULTS.md).
-  // Per-IP limiter for sign-in and token refresh (T-7). namespace_id is any account-unique number.
+  // Per-IP limiters (T-7): one for sign-in, and a higher one for token refresh, which every page
+  // load needs and which cannot be guessed. namespace_id is any account-unique number.
   "ratelimits": [
     {
       "name": "AUTH_RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 10, "period": 60 },
+    },
+    {
+      "name": "SESSION_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 300, "period": 60 },
     },
   ],
   "queues": {
@@ -151,6 +157,11 @@
           "name": "AUTH_RATE_LIMITER",
           "namespace_id": "1001",
           "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "SESSION_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 300, "period": 60 },
         },
       ],
       "queues": {

@@ -167,6 +167,28 @@ describe('POST /auth/login (US-001)', () => {
     expect(result.body.error.code).toBe('RATE_LIMITED');
   });
 
+  it('limits staying signed in apart from signing in (T-7)', async () => {
+    const denyAll: RateLimit = { limit: () => Promise.resolve({ success: false }) };
+    const account = await seedUser(harness.env, { companyId: company.id });
+
+    const signedIn = new TestClient(harness.env, company.host);
+    await signedIn.login(account.email, account.password);
+    const signInLimited = new TestClient(
+      { ...harness.env, AUTH_RATE_LIMITER: denyAll },
+      company.host,
+    );
+    signInLimited.cookie = signedIn.cookie;
+    expect((await signInLimited.call('POST', '/auth/refresh', { token: null })).status).toBe(200);
+    expect((await signInLimited.login(account.email, account.password)).status).toBe(429);
+
+    const refreshLimited = new TestClient(
+      { ...harness.env, SESSION_RATE_LIMITER: denyAll },
+      company.host,
+    );
+    expect((await refreshLimited.login(account.email, account.password)).status).toBe(200);
+    expect((await refreshLimited.call('POST', '/auth/refresh', { token: null })).status).toBe(429);
+  });
+
   it('upgrades a hash created with fewer iterations on successful sign-in', async () => {
     const account = await seedUser(harness.env, { companyId: company.id });
     const stronger = { ...harness.env, PASSWORD_HASH_ITERATIONS: '20000' };

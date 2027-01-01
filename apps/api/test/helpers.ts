@@ -53,6 +53,7 @@ export function testEnv(overrides: Partial<Bindings> = {}): Bindings {
     CACHE: {} as KVNamespace,
     JOBS: {} as Queue,
     AUTH_RATE_LIMITER: allowAllRateLimiter,
+    SESSION_RATE_LIMITER: allowAllRateLimiter,
     ...overrides,
   };
 }

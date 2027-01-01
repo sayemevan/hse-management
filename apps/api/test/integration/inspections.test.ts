@@ -284,6 +284,22 @@ describe('US-031 inspection templates', () => {
     expect(starter?.itemCount).toBe(28);
   });
 
+  it('a new company whose first requests arrive together gets every answer and one set of templates', async () => {
+    for (let round = 0; round < 3; round += 1) {
+      const t = await team();
+      const paths = ['/inspection-templates', '/inspection-categories', '/inspection-templates/offline-pack'];
+      const answers = await Promise.all(
+        [...paths, ...paths].map((path) => t.admin.raw('GET', path).then((r) => r.status)),
+      );
+      expect(answers).toEqual(answers.map(() => 200));
+      const n = (table: string) => count(`SELECT count(*) AS n FROM ${table} WHERE company_id = ?`, t.target.id);
+      const before = [await n('inspection_category'), await n('inspection_template'), await n('inspection_template_version')];
+      expect(before).toEqual([12, 4, 4]);
+      await categories(t.admin);
+      expect([await n('inspection_category'), await n('inspection_template'), await n('inspection_template_version')]).toEqual(before);
+    }
+  });
+
   it('creates, saves and publishes a template; refuses an empty one and non-managers', async () => {
     const t = await team();
     const [category] = await categories(t.admin);

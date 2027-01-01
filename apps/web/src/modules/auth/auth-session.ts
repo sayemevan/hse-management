@@ -61,6 +61,25 @@ export function refreshAccessToken(): Promise<boolean> {
   return refreshInFlight;
 }
 
+const RESTORE_RETRY_MS = 5_000;
+const RESTORE_TRIES = 13;
+
+/**
+ * `refreshAccessToken` for opening the app. "Too many requests" says nothing about the session,
+ * so it waits and tries again (for up to a minute) instead of asking for the password.
+ */
+export async function restoreAccessToken(retryMs = RESTORE_RETRY_MS): Promise<boolean> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await refreshAccessToken();
+    } catch (error) {
+      const limited = error instanceof ApiClientError && error.code === ErrorCode.RATE_LIMITED;
+      if (!limited || attempt >= RESTORE_TRIES) throw error;
+      await new Promise((resolve) => setTimeout(resolve, retryMs));
+    }
+  }
+}
+
 /**
  * PLT-27 / PLT-28: a token for the sync engine without telling the screens the session ended
  * (the queue waits for sign-in instead). Network failures throw, as `refreshAccessToken`.
