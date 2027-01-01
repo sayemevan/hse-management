@@ -1,7 +1,17 @@
 # Cloudflare resources
 
-Resource inventory for the stack in ADR-001. Nothing is provisioned yet; environments, the
-base domain and data residency are open questions (Q-04, Q-36, F-01a).
+Resource inventory for the stack in ADR-001. Data residency is still an open question (Q-04).
+
+## Production (test use), first deployed 2027-01-01
+
+`https://hse.amarform.com`, companies at `<slug>-hse.amarform.com`. Settings: `env.production` in both `wrangler.jsonc` files. Resources: `hse-db-production` (APAC), `hse-files-production`, `hse-cache-production`, `hse-jobs-production`.
+
+- **Free Workers plan, for one test company.** `PASSWORD_HASH_ITERATIONS` is lowered to 40000 because of the 10 ms CPU limit. Pages measured 24–59 ms once warm (336 ms cold): they were served, but Cloudflare may stop requests over the limit. Before real customers: Workers Paid, and 100000 again.
+- Turnstile widget `HSE Platform`, site key `0x4AAAAAAHMMYwq8B5zWdOkJ` (public), for `hse.amarform.com` and `site-tech-hse.amarform.com`.
+- Deploy the API: `npx wrangler deploy --env production` in `apps/api`.
+- Deploy the web app, in `apps/web`: set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the key above and `API_PROXY_ORIGIN` to empty (otherwise `.env.local` is used), run `npx opennextjs-cloudflare build`, then `npx wrangler deploy --env production`.
+
+## Bindings
 
 | Binding             | Type          | Local name       | Used for                                                      |
 | ------------------- | ------------- | ---------------- | ------------------------------------------------------------- |
@@ -57,7 +67,7 @@ For `hse.amarform.com` with companies at `<slug>-hse.amarform.com`, set `BASE_DO
 
 - proxied DNS for `hse`, and a proxied wildcard `*`. DNS has no `*-hse` wildcard; without `*`, every company needs its own record. Names with their own record keep it. Check first that the site doesn't already use a wildcard.
 - Workers routes `hse.amarform.com/api/*` and `*-hse.amarform.com/api/*` → `hse-api`; `hse.amarform.com/*` and `*-hse.amarform.com/*` → `hse-web`. Never `*.amarform.com/*`, which would take over the other site's subdomains.
-- **Not tried at Cloudflare yet**: confirm with one test company that the `*-hse` routes match and that the other subdomains still answer as before.
+- Tried at Cloudflare on 2027-01-01: the `*-hse` routes match, and `amarform.com` and its other subdomains still answer as before.
 - The free certificate covers one level (`*.amarform.com`), so it covers these addresses.
 
 Changing the base domain or the separator later changes every company's address: people sign in and install the app again, unsent offline work must be synced before, and old links need a redirect.

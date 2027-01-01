@@ -9,4 +9,16 @@
     "binding": "ASSETS",
   },
   "observability": { "enabled": true },
+  "env": {
+    // /api/* on the same hosts goes to hse-api (T-4, D-85).
+    "production": {
+      "name": "hse-web",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "hse.amarform.com/*", "zone_name": "amarform.com" },
+        { "pattern": "*-hse.amarform.com/*", "zone_name": "amarform.com" },
+      ],
+    },
+  },
 }

@@ -83,4 +83,87 @@
       { "queue": "hse-jobs", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 5 },
     ],
   },
+
+  // Bindings and vars are not inherited, so each environment declares all of them.
+  "env": {
+    // https://hse.amarform.com, companies at <slug>-hse.amarform.com (D-85).
+    "production": {
+      "name": "hse-api",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "hse.amarform.com/api/*", "zone_name": "amarform.com" },
+        { "pattern": "*-hse.amarform.com/api/*", "zone_name": "amarform.com" },
+      ],
+      "vars": {
+        "APP_ENV": "production",
+        "LOG_LEVEL": "info",
+        "CORS_ALLOWED_ORIGINS": "https://hse.amarform.com",
+        "BASE_DOMAIN": "hse.amarform.com",
+        "COMPANY_HOST_SEPARATOR": "-",
+        "TRUST_FORWARDED_HOST": "false",
+        "TENANT_CACHE_TTL_SECONDS": "300",
+        "JWT_ISSUER": "hse-api",
+        "JWT_AUDIENCE": "hse-web",
+        "JWT_ACCESS_TOKEN_TTL_SECONDS": "900",
+        "SESSION_IDLE_TIMEOUT_SECONDS": "28800",
+        "SESSION_ABSOLUTE_LIFETIME_SECONDS": "2592000",
+        "SESSION_ACTIVITY_WRITE_INTERVAL_SECONDS": "300",
+        "REFRESH_REUSE_GRACE_SECONDS": "30",
+        "LOGIN_MAX_FAILED_ATTEMPTS": "5",
+        "LOGIN_LOCK_DURATION_SECONDS": "900",
+        // TEST ONLY: lowered from 100000 to fit the free plan's 10 ms of CPU per request. Set it
+        // back to 100000 with Workers Paid, before real customers; hashes upgrade at next sign-in.
+        "PASSWORD_HASH_ITERATIONS": "40000",
+        "PLATFORM_URL": "https://hse.amarform.com",
+        "EMAIL_PROVIDER": "resend",
+        "EMAIL_FROM": "HSE Platform <no-reply@hse.amarform.com>",
+        "BOT_CHECK": "turnstile",
+        "TRIAL_DAYS": "14",
+        "REGISTRATION_VERIFY_TTL_HOURS": "24",
+        "REGISTRATION_UNVERIFIED_RETENTION_DAYS": "7",
+        "REGISTRATION_RESUBMIT_TTL_DAYS": "30",
+        "REGISTRATION_RESEND_LIMIT_PER_HOUR": "3",
+        "INVITATION_TTL_DAYS": "7",
+        "PASSWORD_RESET_TTL_MINUTES": "60",
+        "PASSWORD_RESET_LIMIT_PER_HOUR": "3",
+        "GRACE_DAYS": "14",
+        "PENDING_PROOF_HOLD_DAYS": "5",
+        // Placeholders until the Product Owner supplies the real account (F-09).
+        "BILLING_BANK_NAME": "Example Bank (placeholder)",
+        "BILLING_BENEFICIARY": "HSE Platform (placeholder)",
+        "BILLING_IBAN": "SA00 0000 0000 0000 0000 0000",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "hse-db-production",
+          "database_id": "e9d8d27b-afea-4ec8-9296-29633cc89e25",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "hse-files-production" }],
+      "kv_namespaces": [{ "binding": "CACHE", "id": "2f98ef58db6c4771b7421f3d8930deee" }],
+      "images": { "binding": "IMAGES" },
+      "browser": { "binding": "BROWSER" },
+      "ratelimits": [
+        {
+          "name": "AUTH_RATE_LIMITER",
+          "namespace_id": "1001",
+          "simple": { "limit": 10, "period": 60 },
+        },
+      ],
+      "queues": {
+        "producers": [{ "binding": "JOBS", "queue": "hse-jobs-production" }],
+        "consumers": [
+          {
+            "queue": "hse-jobs-production",
+            "max_batch_size": 10,
+            "max_batch_timeout": 1,
+            "max_retries": 5,
+          },
+        ],
+      },
+    },
+  },
 }
